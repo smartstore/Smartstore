@@ -6,6 +6,14 @@
 
 $dashboard-resize-handle-size: 10px;
 
+#dashboard-picker [data-show-widget]:has(> .dropdown-item-addon:not([hidden])) {
+    padding-inline-end: var(--dropdown-item-padding-x);
+
+    > .dropdown-item-addon {
+        color: var(--link-color);
+    }
+}
+
 .dashboard-widget-overlay,
 .dashboard-resize {
     touch-action: none;

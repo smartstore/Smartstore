@@ -409,16 +409,18 @@
         function updateControls() {
             document.querySelectorAll('[data-show-widget]').forEach(button => {
                 const widget = widgetsById.get(button.dataset.showWidget);
-                button.hidden = !widget || !position(widget).hidden;
+                const canRestore = !!widget && !widget.isRequired && position(widget).hidden === true;
+                const status = button.querySelector('.dropdown-item-addon');
+                status.hidden = !canRestore;
+                button.title = canRestore ? status.querySelector('.sr-only').textContent : '';
+                button.hidden = !button.dataset.addWidget && !canRestore;
+                button.disabled = !!widget && !canRestore;
             });
+
             $('#dashboard-undo').prop('disabled', !undo.length);
             $('#dashboard-redo').prop('disabled', !redo.length);
             $(form.elements.save).prop('disabled', !dirty || previewing || leaving);
             $('#dashboard-cancel').prop('disabled', previewing || leaving);
-            document.querySelectorAll('[data-add-widget]').forEach(button => {
-                const descriptor = config.widgets.find(w => w.systemName === button.dataset.addWidget);
-                button.disabled = !descriptor?.allowMultipleInstances && layout.widgets.some(w => w.widgetSystemName === button.dataset.addWidget);
-            });
         }
 
         function start(event, widget, kind) {
@@ -1081,60 +1083,68 @@
                 }
             });
         });
-        $('[data-show-widget]').on('click', function () {
-            const widget = widgetsById.get(this.dataset.showWidget);
-            if (!widget || !position(widget).hidden) return;
+        $('[data-show-widget], [data-add-widget]').on('click', function () {
+            if (previewing || leaving) return;
 
-            const before = capture();
-            position(widget).hidden = false;
-            arrange(widget.id);
-            render(false, true);
-            remember(before);
-        });
-        $('[data-add-widget]').on('click', function () {
-            remember(capture(), true);
-            submit(config.previewUrl, 'add', this.dataset.addWidget, true);
-        });
-        function selectBreakpoint(button) {
-            finish(true);
-            previewBreakpoint = button.dataset.dashboardBreakpoint;
-            viewport.style.maxWidth = previewBreakpoint === 'xxl' ? '' : getComputedStyle(button).getPropertyValue('--dashboard-preview-width').trim();
-            breakpointButtons.forEach(item => {
-                const selected = item === button;
-                item.classList.toggle('active', selected);
-                item.setAttribute('aria-checked', String(selected));
-            });
-            document.getElementById('dashboard-breakpoint-toggle').replaceChildren(
-                ...[...button.children].map(child => child.cloneNode(true)));
-            breakpoint = currentBreakpoint();
-            if (!previewBreakpoint) {
-                document.getElementById('dashboard-breakpoint-toggle').querySelector('span').textContent += ' · ' + breakpoint.toUpperCase();
+            const widget = widgetsById.get(this.dataset.showWidget);
+            if (widget) {
+                if (widget.isRequired || !position(widget).hidden) return;
+
+                const before = capture();
+                position(widget).hidden = false;
+                arrange(widget.id);
+                render(false, true);
+                remember(before);
             }
+            else if (this.dataset.addWidget) {
+                remember(capture(), true);
+                submit(config.previewUrl, 'add', this.dataset.addWidget, true);
+            }
+        });
+        const previewWidths = new Map(breakpointButtons.map(button => [
+            button.dataset.dashboardBreakpoint, getComputedStyle(button).getPropertyValue('--dashboard-preview-width').trim()
+        ]));
+        let widestBreakpoint;
+        let viewportWidth;
+
+        function applyPreview() {
+            if (previewBreakpoint === widestBreakpoint) previewBreakpoint = '';
+            viewport.style.maxWidth = previewWidths.get(previewBreakpoint) || '';
+            const width = viewport.getBoundingClientRect().width;
+            const tier = currentBreakpoint();
+            if (width === viewportWidth && tier === breakpoint) return;
+
+            finish(true);
+            viewportWidth = width;
+            breakpoint = tier;
+            breakpointButtons.forEach(button => {
+                const selected = button.dataset.dashboardBreakpoint === breakpoint;
+                button.classList.toggle('active', selected);
+                button.setAttribute('aria-pressed', String(selected));
+            });
             render();
         }
-        breakpointButtons.forEach(button => button.addEventListener('click', () => selectBreakpoint(button)));
-        selectBreakpoint(breakpointButtons.find(button => button.dataset.dashboardBreakpoint === previewBreakpoint) || breakpointButtons[0]);
-        viewport.classList.remove('invisible');
 
-        let viewportWidth = viewport.getBoundingClientRect().width;
-        const resizeObserver = new ResizeObserver(() => {
-            const parentStyle = getComputedStyle(viewport.parentElement);
-            const availableWidth = viewport.parentElement.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight);
+        function updateAvailableWidth(width) {
             breakpointButtons.forEach(button => {
-                const width = parseFloat(getComputedStyle(button).getPropertyValue('--dashboard-preview-width')) || 0;
-                button.disabled = width > availableWidth;
+                const tier = button.dataset.dashboardBreakpoint;
+                button.disabled = tier !== 'xs' && parseFloat(previewWidths.get(tier)) > width;
+                if (!button.disabled) widestBreakpoint = tier;
+                else if (tier === previewBreakpoint) previewBreakpoint = '';
             });
-            if (breakpointButtons.some(button => button.disabled && button.dataset.dashboardBreakpoint === previewBreakpoint)) {
-                selectBreakpoint(breakpointButtons[0]);
-            }
+            applyPreview();
+        }
+        breakpointButtons.forEach(button => button.addEventListener('click', () => {
+            previewBreakpoint = button.dataset.dashboardBreakpoint;
+            applyPreview();
+        }));
 
-            const width = viewport.getBoundingClientRect().width;
-            if (width === viewportWidth) return;
-
-            viewportWidth = width;
-            selectBreakpoint(breakpointButtons.find(button => button.dataset.dashboardBreakpoint === previewBreakpoint));
+        // Measure the unconstrained dashboard before applying a transferred preview.
+        updateAvailableWidth(viewport.getBoundingClientRect().width);
+        viewport.classList.remove('invisible');
+        const resizeObserver = new ResizeObserver(([entry]) => {
+            updateAvailableWidth(entry.contentRect.width);
         });
-        resizeObserver.observe(viewport);
         resizeObserver.observe(viewport.parentElement);
 
         if (addedWidgetId) {

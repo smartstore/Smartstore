@@ -68,6 +68,10 @@
 // Dropdown icon color and spacing
 // ==============================================================
 
+.dropdown-menu:has(.icon, .icon-stack) {
+    --dropdown-item-padding-x: var(--dropdown-icon-item-padding-x, 12px);
+}
+
 .dropdown-divider {
     margin-inline: calc(var(--dropdown-padding-x) * -1);
 }
@@ -85,7 +89,6 @@
     gap:  cssmax(8px, calc(var(--dropdown-item-padding-x) * 0.75));
 
     &:has(> :is(.icon, .icon-stack)) {
-        --dropdown-item-padding-x: var(--dropdown-icon-item-padding-x, 12px);
         gap: var(--dropdown-icon-item-gap, 10px);
     }
 

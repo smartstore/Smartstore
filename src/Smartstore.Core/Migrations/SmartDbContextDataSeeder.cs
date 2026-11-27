@@ -118,12 +118,13 @@ public class SmartDbContextDataSeeder : IDataSeeder<SmartDbContext>
 
     private static void MigrateDashboardResources(LocaleResourcesBuilder builder)
     {
-        builder.AddOrUpdate("Admin.Dashboard.Editor.Dashboard.Global", "Dashboard for everyone", "Dashboard für alle");
+        builder.AddOrUpdate("Admin.Dashboard.Editor.Dashboard.Global", "Shared dashboard", "Gemeinsames Dashboard");
         builder.AddOrUpdate("Admin.Dashboard.Editor.Dashboard.User", "My dashboard", "Mein Dashboard");
         builder.AddOrUpdate("Admin.Dashboard.Editor.Customize", "Customize dashboard", "Dashboard anpassen");
         builder.AddOrUpdate("Admin.Dashboard.Editor.View", "Dashboard view", "Dashboard-Ansicht");
         builder.AddOrUpdate("Admin.Dashboard.Editor.HideWidget", "Hide in this view", "In dieser Ansicht ausblenden");
-        builder.AddOrUpdate("Admin.Dashboard.Editor.ShowWidget", "Show again", "Wieder einblenden");
+        builder.AddOrUpdate("Admin.Dashboard.Editor.ShowWidget", "Show again for this layout width", "Für diese Layoutbreite wieder einblenden");
+        builder.AddOrUpdate("Admin.Dashboard.Editor.ShowWidgetShort", "Show", "Einblenden");
         builder.AddOrUpdate("Admin.Dashboard.Editor.RemoveWidget", "Remove from all views", "Aus allen Ansichten entfernen");
         builder.AddOrUpdate("Admin.Dashboard.Editor.RemoveWidgetConfirm", 
             "Really remove this widget from all responsive views?", 
@@ -132,8 +133,9 @@ public class SmartDbContextDataSeeder : IDataSeeder<SmartDbContext>
             "Remove the customization immediately and return to the default dashboard? Unsaved changes will be discarded.",
             "Die Anpassung jetzt entfernen und zur Dashboard-Vorgabe zurückkehren? Ungespeicherte Änderungen werden verworfen.");
         builder.AddOrUpdate("Admin.Dashboard.Editor.Widgets", "Add widget", "Widget hinzufügen");
-        builder.AddOrUpdate("Admin.Dashboard.Editor.ResetPersonal", "Reset to the shared dashboard", "Auf gemeinsame Vorgabe zurücksetzen");
-        builder.AddOrUpdate("Admin.Dashboard.Editor.ResetGlobal", "Reset to the default dashboard", "Auf Standard zurücksetzen");
+        builder.AddOrUpdate("Admin.Dashboard.Editor.ResetPersonal", "Reset to the shared layout", "Auf gemeinsames Layout zurücksetzen");
+        builder.AddOrUpdate("Admin.Dashboard.Editor.ResetGlobal", "Reset to the system default", "Auf Systemstandard zurücksetzen");
+        builder.AddOrUpdate("Admin.Dashboard.Editor.Cancel.Hint", "End editing without saving", "Bearbeitung beenden, ohne zu speichern");
         builder.AddOrUpdate("Admin.Dashboard.Editor.SaveGlobal", "Save for everyone", "Für alle speichern");
         builder.AddOrUpdate("Admin.Dashboard.Editor.SaveGlobalConfirm",
             "This dashboard will be saved as the shared default for all users. Personal dashboards will be retained. Do you want to continue?",

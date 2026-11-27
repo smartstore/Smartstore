@@ -106,15 +106,12 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
         style: {}, classList: { remove() {} }, parentElement: { clientWidth: previewWidths[breakpoint] },
         getBoundingClientRect: () => ({ width: Math.min(parseFloat(viewport.style.maxWidth) || Infinity, viewport.parentElement.clientWidth) })
     };
-    const breakpointButtons = ['', ...Object.keys(previewWidths)].map(tier => ({
-        dataset: { dashboardBreakpoint: tier }, children: [{ cloneNode: () => ({ textContent: tier.toUpperCase() || 'Automatic' }) }], classList: { toggle() {} },
+    const breakpointButtons = Object.keys(previewWidths).map(tier => ({
+        dataset: { dashboardBreakpoint: tier },
+        classList: { toggle(name, value) { this[name] = value; } },
         setAttribute(name, value) { this[name] = value; },
         addEventListener(name, callback) { this[name] = callback; }
     }));
-    const breakpointToggle = {
-        replaceChildren(label) { this.label = label; },
-        querySelector() { return this.label; }
-    };
     let resize;
     const container = {
         parentElement: viewport,
@@ -130,7 +127,8 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
             { id: 'a', widgetSystemName: 'Test', allowMove: true, isRequired: required,
                 positions: [{ breakpoint: 'xs', column: 2, row: 1, size: { columnSpan: 4, rowSpan: 1 } }] }
         ] },
-        maxHeight: 310, widgets: [{ systemName: 'Test', allowedSizes }], layer, dirty, editUrl: '/admin?edit=true', cancelUrl: '/admin'
+        maxHeight: 310, widgets: [{ systemName: 'Test', allowedSizes, allowMultipleInstances: !!belowPosition }],
+        layer, dirty, editUrl: '/admin?edit=true', cancelUrl: '/admin', previewUrl: '/admin/Home/DashboardPreview'
     };
 
     if (belowPosition) {
@@ -154,6 +152,15 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
     let confirmation;
     let submissions = 0;
     const navigations = [];
+    const showButtons = config.layout.widgets.map(widget => {
+        const actionLabel = { textContent: 'Show again for this layout width' };
+        const status = { hidden: true, textContent: 'Show ' + actionLabel.textContent, querySelector: () => actionLabel };
+        return {
+            dataset: { showWidget: widget.id, addWidget: belowPosition ? '' : widget.widgetSystemName },
+            querySelector: () => status
+        };
+    });
+    const pick = button => controls.get('[data-show-widget], [data-add-widget]').click.call(button);
     const form = {
         action: 'https://example.test/admin/Home/DashboardSave',
         elements: Object.fromEntries(['changesJson', 'reset', 'command', 'widgetSystemName', 'save'].map(name => [name, { value: '' }]))
@@ -165,10 +172,12 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
             'dashboard-editor-data': { textContent: JSON.stringify(config) },
             'dashboard-grid': container,
             content: scrollContainer,
-            'dashboard-draft-form': form,
-            'dashboard-breakpoint-toggle': breakpointToggle
+            'dashboard-draft-form': form
         })[id],
-        querySelectorAll: selector => selector === '[data-dashboard-breakpoint]' ? breakpointButtons : [],
+        querySelectorAll: selector => ({
+            '[data-dashboard-breakpoint]': breakpointButtons,
+            '[data-show-widget]': showButtons
+        })[selector] || [],
         addEventListener: (name, callback) => {
             const list = handlers.get(name) || [];
             list.push(callback);
@@ -193,7 +202,7 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
         return controls.get(selector);
     }
     const sandbox = {
-        Smartstore: { Admin: {} }, jQuery: jquery, document, structuredClone, URL,
+        Smartstore: { Admin: {} }, jQuery: jquery, document, structuredClone, URL, crypto: require('node:crypto'),
         HTMLFormElement: { prototype: { submit() { submissions++; } } },
         confirm2(options) { confirmation = options; return { find: () => ({ text() {} }) }; },
         window: { matchMedia: () => ({ matches: reducedMotion }), innerWidth: 1200, innerHeight: 900, scrollY: 0, location: { href: 'https://example.test/admin?dashboardHistory=test', assign(url) { navigations.push(url); } },
@@ -218,9 +227,8 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
             gridTemplateRows: '150px 150px 150px 150px', gridTemplateColumns: Array(12).fill(100).join(' '),
             getPropertyValue(name) {
                 if (name === '--dashboard-preview-width') return previewWidths[el.dataset?.dashboardBreakpoint] ? previewWidths[el.dataset.dashboardBreakpoint] + 'px' : '';
-                if (name === '--dashboard-breakpoint') return viewport.style.maxWidth
-                    ? Object.keys(previewWidths).find(tier => previewWidths[tier] === parseFloat(viewport.style.maxWidth))
-                    : Object.keys(previewWidths).filter(tier => previewWidths[tier] <= viewport.parentElement.clientWidth).pop() || 'xs';
+                if (name === '--dashboard-breakpoint') return Object.keys(previewWidths)
+                    .filter(tier => previewWidths[tier] <= viewport.getBoundingClientRect().width).pop() || 'xs';
                 return '';
             }
         }),
@@ -243,12 +251,26 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
         finishFade: () => finishFade(),
         cancelFade: () => cancelFade(new Error('Animation cancelled')),
         remove() { controls.get(container)['.dashboard-remove'].call({ closest: () => element }); },
-        hide() { return controls.get(container)['.dashboard-hide'].call({ closest: () => element }); },
-        show() { controls.get('[data-show-widget]').click.call({ dataset: { showWidget: 'a' } }); },
+        hide(id = 'a') { return controls.get(container)['.dashboard-hide'].call({ closest: () => id === 'a' ? element : belowElement }); },
+        show(id = 'a') { pick(showButtons.find(button => button.dataset.showWidget === id)); },
+        add() { pick({ dataset: { addWidget: 'Test' } }); },
+        pickerRow: id => showButtons.find(button => button.dataset.showWidget === id),
+        hiddenWidgetEntries() {
+            return showButtons.filter(button => !button.hidden && !button.disabled && !button.querySelector().hidden)
+                .map(button => button.dataset.showWidget);
+        },
         selectBreakpoint: tier => breakpointButtons.find(button => button.dataset.dashboardBreakpoint === tier).click(),
         previewWidth: () => viewport.style.maxWidth,
-        previewLabel: () => breakpointToggle.label.textContent,
-        resize(width) { viewport.parentElement.clientWidth = width; resize(); },
+        selectedBreakpoint() {
+            const selected = breakpointButtons.filter(button => button.classList.active);
+            assert.equal(selected.length, 1);
+            for (const button of breakpointButtons) assert.equal(button['aria-pressed'], String(button === selected[0]));
+            return selected[0].dataset.dashboardBreakpoint;
+        },
+        resize(width) {
+            viewport.parentElement.clientWidth = width;
+            resize([{ contentRect: { width } }]);
+        },
         breakpointDisabled: tier => breakpointButtons.find(button => button.dataset.dashboardBreakpoint === tier).disabled,
         style: element.style,
         belowStyle: belowElement.style,
@@ -259,6 +281,7 @@ function createEditor({ deferFade = false, reducedMotion = false, required = fal
         hasConfirmation: () => !!confirmation,
         submissions: () => submissions,
         submitted: () => JSON.parse(form.elements.changesJson.value),
+        submittedCommand: () => form.elements.command.value,
         undo: () => controls.get('#dashboard-undo').click(),
         redo: () => controls.get('#dashboard-redo').click(),
         cancel: () => controls.get('#dashboard-cancel').click(),
@@ -866,7 +889,7 @@ test('breakpoint preview changes neither dirty state nor undo history', () => {
     assert.equal(editor.newsStyle.gridColumn, '1 / span 12');
     assert.equal(editor.canSave(), false);
     assert.equal(editor.canUndo(), false);
-    editor.selectBreakpoint('');
+    editor.selectBreakpoint('xl');
     assert.equal(editor.previewWidth(), '');
     assert.equal(editor.newsStyle.gridColumn, '11 / span 2');
 });
@@ -876,7 +899,7 @@ test('editing a preview only changes that breakpoint and survives switching back
     editor.selectBreakpoint('md');
     editor.drag('width', { clientX: 510 });
     assert.equal(editor.style.gridColumn, '3 / span 6');
-    editor.selectBreakpoint('');
+    editor.selectBreakpoint('xl');
     assert.equal(editor.style.gridColumn, '3 / span 4');
     editor.save();
     const positions = editor.submitted().widgets[0].positions;
@@ -889,6 +912,7 @@ test('an unavailable preview returns to automatic without creating changes', () 
     editor.selectBreakpoint('lg');
     editor.resize(800);
     assert.equal(editor.previewWidth(), '');
+    assert.equal(editor.selectedBreakpoint(), 'md');
     assert.equal(editor.breakpointDisabled('lg'), true);
     assert.equal(editor.breakpointDisabled('md'), false);
     assert.equal(editor.canSave(), false);
@@ -896,7 +920,7 @@ test('an unavailable preview returns to automatic without creating changes', () 
 });
 
 test('saving restores the selected preview once without restoring dirty state or undo', () => {
-    for (const tier of ['', 'xs', 'sm', 'md', 'lg', 'xl']) {
+    for (const tier of ['xs', 'sm', 'md', 'lg', 'xl']) {
         const storage = new Map();
         const editor = createEditor({ storage, dirty: true });
         editor.selectBreakpoint(tier);
@@ -906,6 +930,7 @@ test('saving restores the selected preview once without restoring dirty state or
 
         const reopened = createEditor({ storage });
         assert.equal(reopened.previewWidth(), width);
+        assert.equal(reopened.selectedBreakpoint(), tier);
         assert.equal(reopened.canSave(), false);
         assert.equal(reopened.canUndo(), false);
         assert.equal(storage.size, 0);
@@ -920,17 +945,26 @@ test('unavailable tab storage does not prevent saving a selected preview', () =>
     assert.equal(editor.submissions(), 1);
 });
 
-test('XXL uses all available width and automatic shows the active breakpoint on resize', () => {
-    const editor = createEditor({ breakpoint: 'xxl' });
+test('the selected button follows the container width until a smaller preview is selected', () => {
+    const editor = createEditor({ breakpoint: 'sm' });
+    assert.equal(editor.selectedBreakpoint(), 'sm');
+    assert.equal(editor.breakpointDisabled('md'), true);
     editor.resize(1800);
+    assert.equal(editor.selectedBreakpoint(), 'xxl');
     editor.selectBreakpoint('xxl');
     assert.equal(editor.previewWidth(), '');
-    assert.equal(editor.previewLabel(), 'XXL');
     editor.resize(1300);
     assert.equal(editor.breakpointDisabled('xxl'), true);
-    assert.equal(editor.previewLabel(), 'Automatic · XL');
+    assert.equal(editor.selectedBreakpoint(), 'xl');
+    editor.selectBreakpoint('md');
+    editor.resize(1199.5);
+    assert.equal(editor.selectedBreakpoint(), 'md');
+    assert.equal(editor.breakpointDisabled('xl'), true);
+    editor.resize(320);
+    assert.equal(editor.selectedBreakpoint(), 'xs');
+    assert.equal(editor.breakpointDisabled('xs'), false);
     editor.resize(800);
-    assert.equal(editor.previewLabel(), 'Automatic · MD');
+    assert.equal(editor.selectedBreakpoint(), 'md');
     assert.equal(editor.canSave(), false);
     assert.equal(editor.canUndo(), false);
 });
@@ -938,24 +972,69 @@ test('XXL uses all available width and automatic shows the active breakpoint on 
 test('hiding is local to one tier, survives save, and supports undo, redo and showing again', async () => {
     const editor = createEditor({ news: true });
     editor.selectBreakpoint('sm');
+    assert.deepEqual(editor.hiddenWidgetEntries(), []);
+    assert.equal(editor.pickerRow('a').disabled, true);
+    assert.equal(editor.pickerRow('a').hidden, false);
     await editor.hide();
+    assert.deepEqual(editor.hiddenWidgetEntries(), ['a']);
+    assert.equal(editor.pickerRow('a').title, 'Show again for this layout width');
     assert.equal(editor.hasConfirmation(), false);
     assert.equal(editor.style.display, 'none');
     assert.equal(editor.newsStyle.gridRow, '1 / span 1');
     editor.selectBreakpoint('md');
+    assert.deepEqual(editor.hiddenWidgetEntries(), []);
     assert.equal(editor.style.display, 'grid');
     editor.selectBreakpoint('xs');
     assert.equal(editor.style.display, 'grid');
     editor.selectBreakpoint('sm');
+    assert.deepEqual(editor.hiddenWidgetEntries(), ['a']);
     await editor.undo();
+    assert.deepEqual(editor.hiddenWidgetEntries(), []);
     assert.equal(editor.style.display, 'grid');
     await editor.redo();
+    assert.deepEqual(editor.hiddenWidgetEntries(), ['a']);
     assert.equal(editor.style.display, 'none');
+    editor.show();
+    assert.deepEqual(editor.hiddenWidgetEntries(), []);
+    assert.equal(editor.style.display, 'grid');
+    assert.equal(editor.pickerRow('a').disabled, true);
+    await editor.undo();
     editor.save();
     const widget = editor.submitted().widgets.find(w => w.id === 'a');
     assert.deepEqual(widget.positions.filter(p => p.hidden).map(p => p.breakpoint), ['sm']);
+});
+
+test('restoring a numbered instance only affects that instance at the selected width', async () => {
+    const editor = createEditor({ belowPosition: {}, reducedMotion: true });
+    editor.selectBreakpoint('sm');
+    await editor.hide('a');
+    await editor.hide('b');
+    assert.deepEqual(editor.hiddenWidgetEntries(), ['a', 'b']);
+    editor.selectBreakpoint('md');
+    assert.deepEqual(editor.hiddenWidgetEntries(), []);
+    editor.selectBreakpoint('sm');
+    editor.show('b');
+    assert.equal(editor.belowStyle.display, 'grid');
+    assert.equal(editor.style.display, 'none');
+    assert.deepEqual(editor.hiddenWidgetEntries(), ['a']);
+    await editor.undo();
+    assert.deepEqual(editor.hiddenWidgetEntries(), ['a', 'b']);
+    await editor.redo();
+    assert.deepEqual(editor.hiddenWidgetEntries(), ['a']);
+    assert.equal(editor.submissions(), 0);
+    editor.add();
+    assert.equal(editor.submittedCommand(), 'add');
+    assert.equal(editor.submissions(), 1);
+});
+
+test('a removed singleton can be added from its original row', async () => {
+    const editor = createEditor({ reducedMotion: true });
+    editor.remove();
+    await editor.confirm(true);
+    assert.equal(editor.pickerRow('a').hidden, false);
+    assert.equal(editor.pickerRow('a').disabled, false);
     editor.show();
-    assert.equal(editor.style.display, 'grid');
+    assert.equal(editor.submittedCommand(), 'add');
 });
 
 test('required widgets cannot be hidden through the editor', async () => {

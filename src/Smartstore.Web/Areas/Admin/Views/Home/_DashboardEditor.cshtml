@@ -25,8 +25,50 @@
     <div class="options">
         @if (Model.IsEditing)
         {
-            var presentWidgets = Model.State.Layout.Widgets.Select(x => x.WidgetSystemName).ToHashSet(StringComparer.Ordinal);
+            var instancesByType = Model.Dashboard.Widgets.ToLookup(x => x.Descriptor.SystemName, StringComparer.Ordinal);
+            var addWidgetLabel = T(editorKey + "Widgets").Value;
+            var showWidgetLabel = T(editorKey + "ShowWidget").Value;
             var resetLabel = T(editorKey + (Model.State.Layer == DashboardLayoutLayer.User ? "ResetPersonal" : "ResetGlobal")).Value;
+
+            async Task RenderWidgetChoicesAsync(DashboardWidgetGroupModel group)
+            {
+                foreach (var widget in group.Widgets)
+                {
+                    var instances = instancesByType[widget.SystemName];
+                    var title = widget.Title.Resolve(T);
+                    var icon = widget.IconName ?? "widgets";
+
+                    if (widget.AllowMultipleInstances || !instances.Any())
+                    {
+                        <button type="button" class="dropdown-item" data-add-widget="@widget.SystemName" title="@addWidgetLabel">
+                            <icon name="@icon" />
+                            <span>@title</span>
+                            @if (widget.AllowMultipleInstances)
+                            {
+                                <span class="dropdown-item-addon"><icon name="plus" /></span>
+                            }
+                            <span class="sr-only">@addWidgetLabel</span>
+                        </button>
+                    }
+
+                    int number = 0;
+                    foreach (var item in instances)
+                    {
+                        number++;
+                        <button type="button" class="dropdown-item"
+                                data-show-widget="@item.Instance.Id"
+                                data-add-widget="@(widget.AllowMultipleInstances ? null : widget.SystemName)"
+                                hidden="@widget.AllowMultipleInstances" disabled="@(!widget.AllowMultipleInstances)">
+                            <icon name="@icon" />
+                            <span>@(widget.AllowMultipleInstances ? $"{title} #{number}" : title)</span>
+                            <span class="dropdown-item-addon" hidden>
+                                <icon name="eye-off" />
+                                <span class="sr-only">@showWidgetLabel</span>
+                            </span>
+                        </button>
+                    }
+                }
+            }
 
             <form id="dashboard-draft-form" asp-area="Admin" asp-controller="Home" asp-action="DashboardSave" method="post" class="mb-0">
                 <input type="hidden" name="layer" value="@Model.State.Layer" />
@@ -35,48 +77,29 @@
                 <input type="hidden" name="command" />
                 <input type="hidden" name="widgetSystemName" />
                 <div class="hstack gap-2 text-nowrap" role="toolbar" aria-label="@T(editorKey + "Customize")">
-                    <div class="dropdown">
-                        <button id="dashboard-breakpoint-toggle"
-                                type="button"
-                                class="btn btn-light dropdown-toggle"
-                                data-toggle="dropdown"
-                                aria-haspopup="true"
-                                aria-expanded="false"
-                                aria-controls="dashboard-breakpoints"
-                                title="@T(editorKey + "PreviewWidth")">
-                            <icon name="hi:computer" />
-                            <span>@T("Common.Auto")</span>
-                        </button>
-                        <div id="dashboard-breakpoints"
-                             class="dropdown-menu dropdown-menu-right"
-                             role="menu"
-                             aria-labelledby="dashboard-breakpoint-toggle">
-
-                            <h6 class="dropdown-header">@T(editorKey + "PreviewWidth")</h6>
-                            <button type="button" class="dropdown-item active" data-dashboard-breakpoint="" role="menuitemradio" aria-checked="true">
-                                <icon name="hi:computer" />
-                                <span>@T("Common.Auto")</span>
-                            </button>
-
-                            @foreach (var breakpoint in Enum.GetValues<DashboardBreakpoint>())
+                    <div class="btn-group" role="group" aria-label="@T(editorKey + "PreviewWidth")">
+                        @foreach (var breakpoint in Enum.GetValues<DashboardBreakpoint>())
+                        {
+                            var icon = breakpoint switch
                             {
-                                var icon = breakpoint switch
-                                {
-                                    DashboardBreakpoint.Xs or DashboardBreakpoint.Sm => "hi:smart-phone-01",
-                                    DashboardBreakpoint.Md => "hi:tablet-01",
-                                    DashboardBreakpoint.Lg => "hi:laptop",
-                                    _ => "hi:computer"
-                                };
-                                <button type="button"
-                                        class="dropdown-item"
-                                        data-dashboard-breakpoint="@breakpoint.ToString().ToLowerInvariant()"
-                                        role="menuitemradio"
-                                        aria-checked="false">
-                                    <icon name="@icon" />
-                                    <span>@breakpoint.ToString().ToUpperInvariant()</span>
-                                </button>
-                            }
-                        </div>
+                                DashboardBreakpoint.Xs => "mobile",
+                                DashboardBreakpoint.Sm => "mobile?rotate=90",
+                                DashboardBreakpoint.Md => "tablet",
+                                DashboardBreakpoint.Lg => "laptop",
+                                DashboardBreakpoint.Xl => "monitor",
+                                DashboardBreakpoint.Xxl => "tv",
+                                _ => throw new ArgumentOutOfRangeException(nameof(breakpoint))
+                            };
+                            var label = $"{T(editorKey + "PreviewWidth")} {breakpoint.ToString().ToUpperInvariant()}";
+                            <button type="button"
+                                    class="btn btn-light btn-icon"
+                                    data-dashboard-breakpoint="@breakpoint.ToString().ToLowerInvariant()"
+                                    title="@label"
+                                    aria-label="@label"
+                                    aria-pressed="false">
+                                <icon name="@icon" />
+                            </button>
+                        }
                     </div>
                     <div class="dropdown">
                         <button id="dashboard-picker-toggle"
@@ -85,18 +108,13 @@
                                 data-toggle="dropdown"
                                 aria-haspopup="true"
                                 aria-expanded="false"
-                                aria-controls="dashboard-picker">
+                                aria-controls="dashboard-picker"
+                                title="@addWidgetLabel"
+                                aria-label="@addWidgetLabel">
                             <icon name="plus" />
-                            <span>@T(editorKey + "Widgets")</span>
+                            <span>@T("Admin.ContentManagement.Widgets")</span>
                         </button>
                         <div id="dashboard-picker" class="dropdown-menu dropdown-menu-right" aria-labelledby="dashboard-picker-toggle">
-                            @foreach (var item in Model.Dashboard.Widgets.Where(item => !item.Policy.IsRequired))
-                            {
-                                <button type="button" class="dropdown-item" data-show-widget="@item.Instance.Id" hidden>
-                                    <icon name="@(item.Descriptor.IconName ?? "widgets")" />
-                                    <span>@T(editorKey + "ShowWidget"): @item.Descriptor.Title.Resolve(T)</span>
-                                </button>
-                            }
                             @foreach (var group in Model.WidgetGroups)
                             {
                                 if (group.MenuId.HasValue())
@@ -107,30 +125,14 @@
                                             <span>@group.Title</span>
                                         </button>
                                         <div id="@group.MenuId" class="dropdown-menu">
-                                            @foreach (var widget in group.Widgets)
-                                            {
-                                                var present = !widget.AllowMultipleInstances && presentWidgets.Contains(widget.SystemName);
-
-                                                <button type="button" class="dropdown-item" data-add-widget="@widget.SystemName" disabled="@present">
-                                                    <icon name="@(widget.IconName ?? "widgets")" />
-                                                    <span>@widget.Title.Resolve(T)</span>
-                                                </button>
-                                            }
+                                            @{ await RenderWidgetChoicesAsync(group); }
                                         </div>
                                     </div>
                                 }
                                 else
                                 {
                                     <h6 class="dropdown-header">@group.Title</h6>
-                                    @foreach (var widget in group.Widgets)
-                                    {
-                                        var present = !widget.AllowMultipleInstances && presentWidgets.Contains(widget.SystemName);
-
-                                        <button type="button" class="dropdown-item" data-add-widget="@widget.SystemName" disabled="@present">
-                                            <icon name="@(widget.IconName ?? "widgets")" />
-                                            <span>@widget.Title.Resolve(T)</span>
-                                        </button>
-                                    }
+                                    await RenderWidgetChoicesAsync(group);
                                 }
                             }
                         </div>
@@ -144,22 +146,24 @@
                         </button>
                     </div>
                     <button type="button" class="btn btn-light btn-destructive" id="dashboard-reset" title="@resetLabel" aria-label="@resetLabel">
-                        <icon name="hi:eraser!" />
+                        <icon name="refresh" />
                     </button>
-                    <button type="button" class="btn btn-light" id="dashboard-cancel">@T("Common.Cancel")</button>
+                    <button type="button" class="btn btn-light ml-2" id="dashboard-cancel" title="@T(editorKey + "Cancel.Hint")">@T("Common.Cancel")</button>
                     <div class="btn-group">
-                        <button type="submit" name="save" class="btn btn-light" disabled="@(!Model.IsDirty)">
+                        <button type="submit" name="save" class="btn btn-light btn-to-primary" disabled="@(!Model.IsDirty)">
                             <icon name="disk" />
                             <span>@T("Common.Save")</span>
                         </button>
-                        <button sm-if="Model.CanManageGlobal" type="button" class="btn btn-light dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="@T(editorKey + "View"): @T(editorKey + "Dashboard." + Model.State.Layer)"></button>
-                        <div sm-if="Model.CanManageGlobal" class="dropdown-menu dropdown-menu-right">
-                            <button sm-if="Model.CanPersonalize" type="button" class="dropdown-item" attr-class='(Model.State.Layer == DashboardLayoutLayer.User, "active")' data-dashboard-edit="@DashboardLayoutLayer.User">
-                                @T(editorKey + "Dashboard." + DashboardLayoutLayer.User)
-                            </button>
-                            <button type="button" class="dropdown-item" attr-class='(Model.State.Layer == DashboardLayoutLayer.Global, "active")' data-dashboard-edit="@DashboardLayoutLayer.Global">
-                                @T(editorKey + "Dashboard." + DashboardLayoutLayer.Global)
-                            </button>
+                        <button sm-if="Model.CanManageGlobal" id="dashboard-layer-toggle" type="button" class="btn btn-light dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="menu" aria-expanded="false" aria-label="@T(editorKey + "View"): @T(editorKey + "Dashboard." + Model.State.Layer)"></button>
+                        <div sm-if="Model.CanManageGlobal" class="dropdown-menu dropdown-menu-check dropdown-menu-right" role="menu" aria-labelledby="dashboard-layer-toggle">
+                            @foreach (var layer in new[] { DashboardLayoutLayer.User, DashboardLayoutLayer.Global })
+                            {
+                                var selected = Model.State.Layer == layer;
+                                <button sm-if="@(layer != DashboardLayoutLayer.User || Model.CanPersonalize)" type="button" class="dropdown-item"
+                                        attr-class='(selected, "checked")' role="menuitemradio" aria-checked="@(selected ? "true" : "false")" data-dashboard-edit="@layer">
+                                    @T(editorKey + "Dashboard." + layer)
+                                </button>
+                            }
                         </div>
                     </div>
                 </div>
