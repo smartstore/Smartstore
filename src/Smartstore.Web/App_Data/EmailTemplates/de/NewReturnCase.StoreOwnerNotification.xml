@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MessageTemplate>
+	<To>{{ Email.DisplayName }} &lt;{{ Email.Email }}&gt;</To>
+	<Subject>{{ Store.Name }}. Retouren-Anfrage von '{{ Customer.FullName }}'</Subject>
+	<ModelTypes>ReturnCase, ReturnCase.Customer, OrderItem, OrderItem.Order, OrderItem.Product</ModelTypes>
+	<Body><![CDATA[{% extends 'master' %}
+
+{% block 'body' %}
+<h1>
+  Neue Retouren-Anfrage,
+</h1>
+
+<p>
+  <b>{{ Customer.FullName }}</b> hat eine Retouren-Anfrage geschickt.
+</p>
+
+<p class="mt-4 mb-4 text-center">
+  <a class="btn btn-primary" href="{{ ReturnCase.Url }}">Anfrage bearbeiten</a>
+</p>
+
+<p>
+  <b>Produkt:</b><br />
+  <span>{{ ReturnCase.Quantity }}</span> x <a href="{{ Product.Url }}">{{ Product.Name }}</a>
+</p>
+
+{% if ReturnCase.Reason %}
+<p>
+  <b>Grund:</b><br />
+  <span>{{ ReturnCase.Reason | Escape }}</span>
+</p>
+{% endif %}
+
+{% if ReturnCase.RequestedAction %}
+<p>
+  <b>Gewünschte Aktion:</b><br />
+  <span>{{ ReturnCase.RequestedAction | Escape }}</span>
+</p>
+{% endif %}
+
+{% if ReturnCase.CustomerComments %}
+<table class="w-100 brd bg-light">
+  <tr>
+    <td class="p-3">
+      <h3>Kommentar</h3>
+      {{ ReturnCase.CustomerComments | Escape }}
+    </td>
+  </tr>
+</table>
+{% endif %}
+
+{% endblock %}]]></Body>
+</MessageTemplate>

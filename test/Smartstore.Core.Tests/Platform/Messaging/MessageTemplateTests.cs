@@ -5,6 +5,7 @@ using DotLiquid;
 using DotLiquid.NamingConventions;
 using NUnit.Framework;
 using Smartstore.Core.Tests.Platform.Installation;
+using Smartstore.Utilities.Html;
 
 namespace Smartstore.Core.Tests.Platform.Messaging;
 
@@ -22,6 +23,23 @@ public class MessageTemplateTests
 
         Assert.That(result, Does.Not.Contain("<script>"));
         Assert.That(result, Does.Contain("&lt;script&gt;"));
+    }
+
+    [Test]
+    public void Can_escape_markup_decoded_by_strip_tags()
+    {
+        Template.NamingConvention = new CSharpNamingConvention();
+        var value = HtmlUtility.StripTags("&lt;img src=x onerror=alert(1)&gt;");
+        var template = Template.Parse("{{ Value | Escape }}");
+
+        var result = template.Render(Hash.FromAnonymousObject(new { Value = value }));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(value, Does.StartWith("<img"));
+            Assert.That(result, Does.Not.Contain("<img"));
+        }
+        Assert.That(result, Does.Contain("&lt;img"));
     }
 
     [TestCase("de", "System.ContactUs.xml")]

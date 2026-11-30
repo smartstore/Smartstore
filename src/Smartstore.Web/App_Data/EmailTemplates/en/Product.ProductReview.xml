@@ -28,13 +28,13 @@
   		</span>
     </td>
     {% if ProductReview.Title %}
-    	<td><b>{{ ProductReview.Title }}</b></td>
+      <td><b>{{ ProductReview.Title | Escape }}</b></td>
     {% endif %}
   </tr>
 </table>
 {% if ProductReview.Text %}
   <p class="message">
-    "{{ ProductReview.Text | Truncate: 400 }}"
+    "{{ ProductReview.Text | Truncate: 400 | Escape }}"
   </p>
 {% endif %}
 
