@@ -8,7 +8,7 @@
 
 {% block 'body' %}
 <h1>
-  Hallo {{ GiftCard.RecipientName }},
+  Hallo {{ GiftCard.RecipientName | Escape }},
 </h1>
 
 <p>
@@ -32,7 +32,7 @@
         Persönliche Nachricht
       </h3>
       <p>
-        {{ GiftCard.Message }}
+        {{ GiftCard.Message | Escape }}
       </p>
     </td>
   </tr> 

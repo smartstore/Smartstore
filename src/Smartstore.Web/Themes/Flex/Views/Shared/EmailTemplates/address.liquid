@@ -1,17 +1,17 @@
 <p class="mb-2 text-sm">
-{{ address | FormatAddress | NewlineToBr }}
+{{ address | FormatAddress | Escape | NewlineToBr }}
 </p>
 
 {% if address.Email or address.Phone or address.Fax %}
 <div class="mb-2 text-sm">
 	{% if address.Email  %}
-		<div>{{ address.Email }}</div>
+		<div>{{ address.Email | Escape }}</div>
 	{% endif %}
 	{% if address.Phone  %}
-		<div>{{ 'Order.Phone' | T }}: {{ address.Phone }}</div>
+		<div>{{ 'Order.Phone' | T }}: {{ address.Phone | Escape }}</div>
 	{% endif %}
 	{% if address.Fax  %}
-		<div>{{ 'Order.Fax' | T }}: {{ address.Fax }}</div>
+		<div>{{ 'Order.Fax' | T }}: {{ address.Fax | Escape }}</div>
 	{% endif %}
 </div>
 {% endif %}

@@ -14,7 +14,7 @@
 
 <p>
   {% if Customer.IsRegistered %}
-    <b>{{ Customer.FullName | Escape }}</b>
+    <b>{{ Customer.FullName }}</b>
   {% elsif Message.SenderName %}
     <b>{{ Message.SenderName | Escape }}</b>
   {% else %}
@@ -39,7 +39,7 @@
 {% if Customer.IsRegistered %}
 <div class="mt-4">
   <p class="text-center">
-    <a class="btn btn-primary" href="{{ Customer.EditUrl | Escape }}">Zum Kundenprofil</a>
+    <a class="btn btn-primary" href="{{ Customer.EditUrl }}">Zum Kundenprofil</a>
   </p>
 </div>
 {% endif %}

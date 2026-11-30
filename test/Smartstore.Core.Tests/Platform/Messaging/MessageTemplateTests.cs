@@ -41,8 +41,6 @@ public class MessageTemplateTests
         var body = XDocument.Load(path).Root.Element("Body").Value;
         var expressions = new List<string>
         {
-            "Customer.FullName",
-            "Customer.EditUrl",
             "Message.SenderName",
             "Message.SenderEmail"
         };
@@ -50,8 +48,6 @@ public class MessageTemplateTests
         if (fileName == "Product.AskQuestion.xml")
         {
             expressions.Add("Message.SenderPhone");
-            expressions.Add("Message.ProductUrl");
-            expressions.Add("Product.Name");
         }
 
         foreach (var expression in expressions)

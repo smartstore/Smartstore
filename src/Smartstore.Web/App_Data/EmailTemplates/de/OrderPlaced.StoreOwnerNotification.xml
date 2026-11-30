@@ -65,7 +65,7 @@
 					<td colspan="2">
 					  <h3 class="mt-2">Kundenkommentar</h3>
                 	  <div class="text-sm">
-						{{ Order.CustomerComment }}
+						{{ Order.CustomerComment | Escape }}
 					  </div>  
 					</td>
             	</tr>
