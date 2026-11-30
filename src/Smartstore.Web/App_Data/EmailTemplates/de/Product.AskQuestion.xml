@@ -18,11 +18,11 @@
 
 <p class="mb-1">
   {% if Customer.IsRegistered %}
-  	<b>{{ Customer.FullName }}</b>
+    <b>{{ Customer.FullName | Escape }}</b>
   {% elsif Message.SenderName %}
-  	<b>{{ Message.SenderName }}</b>
+    <b>{{ Message.SenderName | Escape }}</b>
   {% else %}
-  	<b>{{ Message.SenderEmail }}</b>
+    <b>{{ Message.SenderEmail | Escape }}</b>
   {% endif %}
   
   {% if Message.IsQuoteRequest %}
@@ -32,19 +32,19 @@
   {% endif %}
 </p>
 <p>
-  <a href="{{ Message.ProductUrl }}">{{ Product.Name }}</a>
+  <a href="{{ Message.ProductUrl | Escape }}">{{ Product.Name | Escape }}</a>
   <span class="ml-1 small">{{ Message.ProductAttributes }}</span>
 </p>
 
 <p>
   <b>E-Mail:</b><br />
-  <a href="mailto:{{ Message.SenderEmail }}">{{ Message.SenderEmail }}</a>
+  <a href="mailto:{{ Message.SenderEmail | Escape }}">{{ Message.SenderEmail | Escape }}</a>
 </p>
 
 {% if Message.SenderPhone %}
 <p>
   <b>Telefonnr.:</b><br />
-  <span>{{ Message.SenderPhone }}</span>
+  <span>{{ Message.SenderPhone | Escape }}</span>
 </p>
 {% endif %}
 
@@ -59,7 +59,7 @@
 {% if Customer.IsRegistered %}
 <div class="mt-4">
   <p class="text-center">
-    <a class="btn btn-primary" href="{{ Customer.EditUrl }}">Zum Kundenprofil</a>
+    <a class="btn btn-primary" href="{{ Customer.EditUrl | Escape }}">Zum Kundenprofil</a>
   </p>
 </div>
 {% endif %}

@@ -14,18 +14,18 @@
 
 <p>
   {% if Customer.IsRegistered %}
-  	<b>{{ Customer.FullName }}</b>
+    <b>{{ Customer.FullName | Escape }}</b>
   {% elsif Message.SenderName %}
-  	<b>{{ Message.SenderName }}</b>
+    <b>{{ Message.SenderName | Escape }}</b>
   {% else %}
-  	<b>{{ Message.SenderEmail }}</b>
+    <b>{{ Message.SenderEmail | Escape }}</b>
   {% endif %}
   has sent a request.
 </p>
 
 <p>
   <b>Email:</b><br />
-  <a href="mailto:{{ Message.SenderEmail }}">{{ Message.SenderEmail }}</a>
+  <a href="mailto:{{ Message.SenderEmail | Escape }}">{{ Message.SenderEmail | Escape }}</a>
 </p>
 
 <table class="w-100 brd bg-light">
@@ -39,7 +39,7 @@
 {% if Customer.IsRegistered %}
 <div class="mt-4">
   <p class="text-center">
-    <a class="btn btn-primary" href="{{ Customer.EditUrl }}">View customer profile</a>
+    <a class="btn btn-primary" href="{{ Customer.EditUrl | Escape }}">View customer profile</a>
   </p>
 </div>
 {% endif %}
