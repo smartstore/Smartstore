@@ -11,6 +11,7 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
         IReadOnlyList<AIChatMessage> messages = null;
         var topic = AIChatTopic.Text;
         string modelName = null;
+        AITokenUsage usage = null;
         string reasoningEffort = null;
 
         IDictionary<string, object> metadata = null;
@@ -39,6 +40,10 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
             if (string.Equals(propertyName, nameof(AIChat.Topic), StringComparison.OrdinalIgnoreCase))
             {
                 topic = JsonSerializer.Deserialize<AIChatTopic>(ref reader, options);
+            }
+            else if (string.Equals(propertyName, nameof(AIChat.Usage), StringComparison.OrdinalIgnoreCase))
+            {
+                usage = JsonSerializer.Deserialize<AITokenUsage>(ref reader, options);
             }
             else if (string.Equals(propertyName, nameof(AIChat.ModelName), StringComparison.OrdinalIgnoreCase))
             {
@@ -71,6 +76,7 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
         chat.UseModel(modelName)
             .AddMessages([.. messages]);
         chat.ReasoningEffort = reasoningEffort;
+        chat.Usage = usage;
 
         if (metadata != null && metadata.Count > 0)
         {
@@ -99,6 +105,9 @@ internal sealed class AIChatJsonConverter : JsonConverter<AIChat>
             writer.WriteString(
                 nameof(AIChat.ReasoningEffort),
                 value.ReasoningEffort);
+
+            writer.WritePropertyName(nameof(AIChat.Usage));
+            JsonSerializer.Serialize(writer, value.Usage, options);
 
             writer.WritePropertyName(nameof(AIChat.Messages));
             JsonSerializer.Serialize(writer, value.Messages, options);

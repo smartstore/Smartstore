@@ -273,7 +273,7 @@ public abstract class AIProviderBase : Disposable, IAIProvider
     public virtual AIImageOptions GetImageOptions(string modelName)
         => new();
 
-    public virtual Task<string[]> CreateImagesAsync(IAIImageModel prompt, int numImages = 1, CancellationToken cancelToken = default)
+    public virtual Task<AIImageGenerationResult> CreateImagesAsync(IAIImageModel model, int numImages = 1, CancellationToken cancelToken = default)
         => throw new NotSupportedException();
 
     public virtual Task<string> AnalyzeImageAsync(MediaFile file, AIChat chat, CancellationToken cancelToken = default)
@@ -331,6 +331,7 @@ public abstract class AIProviderBase : Disposable, IAIProvider
                 break;
             }
 
+            chat.Usage = AITokenUsage.Add(chat.Usage, response.Usage);
             isComplete = response.FinishReason.EqualsNoCase(CompletedReason);
             //$"- {i} finish:{response.FinishReason} {response.Content.Truncate(200)}".Dump();
 
@@ -381,10 +382,15 @@ public abstract class AIProviderBase : Disposable, IAIProvider
         {
             using var psb = StringBuilderPool.Instance.Get(out var sb);
 
+            AITokenUsage requestUsage = null;
             await foreach (var response in chatInquirer(answerIndex))
             {
-                var content = response?.Content;
-                if (content != null && content.Length > 0)
+                // Streaming usage is cumulative within one request. Keep only its latest snapshot.
+                requestUsage = response.Usage ?? requestUsage;
+                var content = response.Content;
+                // Once enough answers have been collected, ignore further text but keep reading the stream
+                // to receive the final usage statistics, which are captured above.
+                if (!isComplete && content != null && content.Length > 0)
                 {
                     // Combine each token to get the entire answer. The content must be unaltered,
                     // otherwise the continued answer(s) may be incorrect.
@@ -420,9 +426,6 @@ public abstract class AIProviderBase : Disposable, IAIProvider
                                 yield return new AIChatCompletionResponse(part, answerIndex, response.FinishReason);
                             }
                         }
-
-                        if (isComplete)
-                            break;
                     }
                     else
                     {
@@ -448,6 +451,8 @@ public abstract class AIProviderBase : Disposable, IAIProvider
                     }
                 }
             }
+
+            chat.Usage = AITokenUsage.Add(chat.Usage, requestUsage);
 
             // Do not waste tokens. Add only the part of the current request to the history, not the entire answer.
             addMessages([AIChatMessage.FromAssistant(sb.ToString())]);

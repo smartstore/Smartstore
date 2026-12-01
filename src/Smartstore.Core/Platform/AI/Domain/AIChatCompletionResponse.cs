@@ -13,6 +13,12 @@ public record AIChatCompletionResponse(string? Content, int? Index = null, strin
     public string? Content { get; init; } = Content;
 
     /// <summary>
+    /// Gets the cumulative usage snapshot for this provider request, not a per-chunk delta.
+    /// May be supplied in a content-free final chunk. Null means no usage was reported.
+    /// </summary>
+    public AITokenUsage? Usage { get; init; }
+
+    /// <summary>
     /// Gets the index of the AI chat completion response.
     /// </summary>
     public int? Index { get; init; } = Index;
@@ -23,4 +29,20 @@ public record AIChatCompletionResponse(string? Content, int? Index = null, strin
     /// <c>null</c> by default.
     /// </summary>
     public string? FinishReason { get; init; } = FinishReason;
+}
+
+/// <summary>
+/// Provider-reported token counts. Input includes cached tokens; output includes reasoning tokens.
+/// Total preserves the provider's total, which may include additional token categories.
+/// </summary>
+public record AITokenUsage(long InputTokens, long OutputTokens, long TotalTokens)
+{
+    /// <summary>
+    /// Adds the counts of another request. Missing usage leaves the known counts unchanged.
+    /// </summary>
+    public static AITokenUsage? Add(AITokenUsage? accumulated, AITokenUsage? usage)
+        => accumulated == null ? usage : usage == null ? accumulated : new(
+            accumulated.InputTokens + usage.InputTokens,
+            accumulated.OutputTokens + usage.OutputTokens,
+            accumulated.TotalTokens + usage.TotalTokens);
 }

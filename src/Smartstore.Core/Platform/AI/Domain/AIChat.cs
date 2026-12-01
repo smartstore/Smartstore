@@ -19,6 +19,12 @@ public class AIChat(AIChatTopic topic)
     public AIChatTopic Topic { get; } = topic;
 
     /// <summary>
+    /// Gets or sets the sum of reported usage across requests, including automatic continuations.
+    /// Unreported or interrupted requests may be absent; null means no usage has been reported.
+    /// </summary>
+    public AITokenUsage? Usage { get; set; }
+
+    /// <summary>
     /// The name of the AI model.
     /// <c>null</c> to use the default model.
     /// </summary>

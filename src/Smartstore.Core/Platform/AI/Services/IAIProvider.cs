@@ -75,7 +75,7 @@ public partial interface IAIProvider : IProvider, IDisposable, IAsyncDisposable
 
     /// <summary>
     /// Starts or continues an AI conversation.
-    /// Adds the latest answer to the chat.
+    /// Adds the latest answer to the chat and accumulates available provider-reported usage in <see cref="AIChat.Usage"/>.
     /// </summary>
     /// <param name="chat">The AI chat.</param>
     /// <param name="numAnswers">The number of AI answers to return. 1 by default.</param>
@@ -93,13 +93,13 @@ public partial interface IAIProvider : IProvider, IDisposable, IAsyncDisposable
     AIImageOptions GetImageOptions(string modelName);
 
     /// <summary>
-    /// Get the URL(s) of AI generated image(s).
+    /// Generates images and returns their temporary paths together with provider-reported token usage.
     /// </summary>
     /// <param name="model">The AI image model.</param>
     /// <param name="numImages">The number of images to be generated. 1 by default.</param>
-    /// <returns>An array of paths of temporary image files.</returns>
+    /// <returns>The generated image paths and usage, which is null when the provider does not report it.</returns>
     /// <exception cref="AIException">Thrown when an error occurs during image generation.</exception>
-    Task<string[]?> CreateImagesAsync(IAIImageModel model, int numImages = 1, CancellationToken cancelToken = default);
+    Task<AIImageGenerationResult> CreateImagesAsync(IAIImageModel model, int numImages = 1, CancellationToken cancelToken = default);
 
     /// <summary>
     /// Analyzes an image based on an AI prompt.
@@ -110,3 +110,8 @@ public partial interface IAIProvider : IProvider, IDisposable, IAsyncDisposable
     /// <exception cref="AIException">Thrown when an error occurs during image analysis.</exception>
     Task<string?> AnalyzeImageAsync(MediaFile file, AIChat chat, CancellationToken cancelToken = default);
 }
+
+/// <summary>
+/// Generated image paths and the optional provider-reported usage for the request.
+/// </summary>
+public record AIImageGenerationResult(string[]? Paths, AITokenUsage? Usage = null);
