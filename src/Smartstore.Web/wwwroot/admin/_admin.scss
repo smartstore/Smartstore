@@ -732,6 +732,10 @@ legend {
     position: relative;
     cursor: pointer;
 
+    > .title {
+        color: inherit;
+    }
+
     &:after {
         @include icon-mask(var(--icon-mask-chevron-down), 1rem);
         display: block;
