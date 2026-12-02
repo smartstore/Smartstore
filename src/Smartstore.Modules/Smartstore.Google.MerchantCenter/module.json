@@ -1,7 +1,7 @@
 {
   "$schema": "../module.schema.json",
   "Author": "SmartStore AG",
-  "Group": "Marketing",
+  "Group": "Data",
   "SystemName": "Smartstore.Google.MerchantCenter",
   "FriendlyName": "Google Merchant Center (GMC) feed",
   "Description": "Exports products in the Google Merchant Center feed format.",
