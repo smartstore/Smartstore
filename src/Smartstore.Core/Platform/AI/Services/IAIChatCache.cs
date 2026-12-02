@@ -24,6 +24,12 @@ public interface IAIChatCache
     Task PutAsync(string token, AIChat chat, TimeSpan? slidingExpiration = null);
 
     /// <summary>
+    /// Replaces an existing chat using the default sliding expiration.
+    /// This operation is serialized with removal for the same token.
+    /// </summary>
+    Task UpdateIfExistsAsync(string token, AIChat chat);
+
+    /// <summary>
     /// Removes the AI chat from cache.
     /// </summary>
     /// <param name="token"></param>

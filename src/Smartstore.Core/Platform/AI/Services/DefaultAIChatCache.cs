@@ -1,4 +1,5 @@
 ﻿using Smartstore.Caching;
+using Smartstore.Threading;
 
 namespace Smartstore.Core.AI;
 
@@ -29,15 +30,29 @@ public class DefaultAIChatCache(ICacheManager cache) : IAIChatCache
             new CacheEntryOptions().SetSlidingExpiration(slidingExpiration ?? ChatCacheDuration));
     }
 
-    public Task RemoveAsync(string token)
+    public async Task UpdateIfExistsAsync(string token, AIChat chat)
+    {
+        Guard.NotEmpty(token);
+        Guard.NotNull(chat);
+
+        await using var handle = await AcquireLifecycleLockAsync(token);
+        if (await GetAsync(token) != null)
+        {
+            await PutAsync(token, chat);
+        }
+    }
+
+    public async Task RemoveAsync(string token)
     {
         if (token.HasValue())
         {
-            return _cache.RemoveAsync(BuildCacheKey(token));
+            await using var handle = await AcquireLifecycleLockAsync(token);
+            await _cache.RemoveAsync(BuildCacheKey(token));
         }
-
-        return Task.CompletedTask;
     }
+
+    private Task<ILockHandle> AcquireLifecycleLockAsync(string token)
+        => _cache.GetLock("AI.ChatLifecycle." + token).AcquireAsync(TimeSpan.FromSeconds(5));
 
     private static string BuildCacheKey(string token)
         => CacheKeyPrefix + token;
