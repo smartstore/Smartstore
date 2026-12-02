@@ -5,6 +5,7 @@ using Smartstore.Core;
 using Smartstore.Core.Checkout.Orders;
 using Smartstore.Core.Checkout.Payment;
 using Smartstore.Core.Data;
+using Smartstore.Core.Stores;
 using Smartstore.Core.Widgets;
 using Smartstore.StripeElements.Models;
 using Smartstore.StripeElements.Providers;
@@ -17,7 +18,8 @@ namespace Smartstore.StripeElements.Filters;
 public class CheckoutFilter : IAsyncResultFilter
 {
     private readonly SmartDbContext _db;
-    private readonly ICommonServices _services;
+    private readonly IWorkContext _workContext;
+    private readonly IStoreContext _storeContext;
     private readonly IPaymentService _paymentService;
     private readonly StripeSettings _settings;
     private readonly ICheckoutStateAccessor _checkoutStateAccessor;
@@ -27,7 +29,8 @@ public class CheckoutFilter : IAsyncResultFilter
 
     public CheckoutFilter(
         SmartDbContext db,
-        ICommonServices services,
+        IWorkContext workContext,
+        IStoreContext storeContext,
         IPaymentService paymentService,
         StripeSettings settings,
         ICheckoutStateAccessor checkoutStateAccessor,
@@ -36,7 +39,8 @@ public class CheckoutFilter : IAsyncResultFilter
         StripeHelper stripeHelper)
     {
         _db = db;
-        _services = services;
+        _workContext = workContext;
+        _storeContext = storeContext;
         _paymentService = paymentService;
         _settings = settings;
         _checkoutStateAccessor = checkoutStateAccessor;
@@ -60,7 +64,7 @@ public class CheckoutFilter : IAsyncResultFilter
             return;
         }
 
-        var customer = _services.WorkContext.CurrentCustomer;
+        var customer = _workContext.CurrentCustomer;
         var action = filterContext.RouteData.Values.GetActionName();
 
         if (action.EqualsNoCase(nameof(CheckoutController.PaymentMethod)))
@@ -79,7 +83,7 @@ public class CheckoutFilter : IAsyncResultFilter
                 {
                     session.TrySetObject("OrderPaymentInfo", new ProcessPaymentRequest
                     {
-                        StoreId = _services.StoreContext.CurrentStore.Id,
+                        StoreId = _storeContext.CurrentStore.Id,
                         CustomerId = customer.Id,
                         PaymentMethodSystemName = StripeElementsProvider.SystemName
                     });

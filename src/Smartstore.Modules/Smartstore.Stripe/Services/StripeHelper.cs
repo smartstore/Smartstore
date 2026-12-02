@@ -7,6 +7,7 @@ using Smartstore.Core.Checkout.Payment;
 using Smartstore.Core.Checkout.Tax;
 using Smartstore.Core.Common.Services;
 using Smartstore.Core.Localization;
+using Smartstore.Core.Stores;
 using Smartstore.StripeElements.Models;
 using Smartstore.StripeElements.Providers;
 
@@ -14,7 +15,8 @@ namespace Smartstore.StripeElements.Services;
 
 public class StripeHelper
 {
-    private readonly ICommonServices _services;
+    private readonly IWorkContext _workContext;
+    private readonly IStoreContext _storeContext;
     private readonly IShoppingCartService _shoppingCartService;
     private readonly ITaxService _taxService;
     private readonly IPriceCalculationService _priceCalculationService;
@@ -29,7 +31,8 @@ public class StripeHelper
     public static string ApiVersion => "2025-08-27.basil";
 
     public StripeHelper(
-        ICommonServices services,
+        IWorkContext workContext,
+        IStoreContext storeContext,
         IShoppingCartService shoppingCartService,
         ITaxService taxService,
         IPriceCalculationService priceCalculationService,
@@ -39,7 +42,8 @@ public class StripeHelper
         IRoundingHelper roundingHelper,
         IPaymentService paymentService)
     {
-        _services = services;
+        _workContext = workContext;
+        _storeContext = storeContext;
         _shoppingCartService = shoppingCartService;
         _taxService = taxService;
         _priceCalculationService = priceCalculationService;
@@ -54,9 +58,9 @@ public class StripeHelper
 
     public async Task<StripePaymentRequest> GetStripePaymentRequestAsync()
     {
-        var store = _services.StoreContext.CurrentStore;
-        var customer = _services.WorkContext.CurrentCustomer;
-        var currency = _services.WorkContext.WorkingCurrency;
+        var store = _storeContext.CurrentStore;
+        var customer = _workContext.CurrentCustomer;
+        var currency = _workContext.WorkingCurrency;
         var cart = await _shoppingCartService.GetCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
 
         // Get subtotal
@@ -86,7 +90,7 @@ public class StripeHelper
         // Prepare Stripe payment request object.
         var stripePaymentRequest = new StripePaymentRequest
         {
-            Country = _services.WorkContext.WorkingLanguage.UniqueSeoCode.ToUpper(),
+            Country = _workContext.WorkingLanguage.UniqueSeoCode.ToUpper(),
             Currency = currency.CurrencyCode.ToLower(),
             Total = new StripePaymentItem
             {
@@ -137,8 +141,8 @@ public class StripeHelper
     }
 
     public Task<bool> IsStripeElementsActive()
-        => _paymentService.IsPaymentProviderActiveAsync(StripeElementsProvider.SystemName, null, _services.StoreContext.CurrentStore.Id);
+        => _paymentService.IsPaymentProviderActiveAsync(StripeElementsProvider.SystemName, null, _storeContext.CurrentStore.Id);
 
     public Task<bool> IsStripeElementsEnabled()
-        => _paymentService.IsPaymentProviderEnabledAsync(StripeElementsProvider.SystemName, _services.StoreContext.CurrentStore.Id);
+        => _paymentService.IsPaymentProviderEnabledAsync(StripeElementsProvider.SystemName, _storeContext.CurrentStore.Id);
 }

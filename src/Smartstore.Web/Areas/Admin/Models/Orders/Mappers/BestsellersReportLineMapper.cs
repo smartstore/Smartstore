@@ -3,6 +3,7 @@ using Smartstore.Admin.Models.Catalog;
 using Smartstore.ComponentModel;
 using Smartstore.Core.Catalog.Products;
 using Smartstore.Core.Checkout.Orders.Reporting;
+using Smartstore.Core.Common.Services;
 using Smartstore.Core.Content.Media;
 
 namespace Smartstore.Admin.Models.Orders;
@@ -81,16 +82,16 @@ internal static partial class BestsellersReportLineMappingExtensions
 internal class BestsellersReportLineMapper : Mapper<BestsellersReportLine, BestsellersReportLineModel>
 {
     private readonly SmartDbContext _db;
-    private readonly ICommonServices _services;
+    private readonly ICurrencyService _currencyService;
     private readonly MediaSettings _mediaSettings;
 
     public BestsellersReportLineMapper(
         SmartDbContext db,
-        ICommonServices services,
+        ICurrencyService currencyService,
         MediaSettings mediaSettings)
     {
         _db = db;
-        _services = services;
+        _currencyService = currencyService;
         _mediaSettings = mediaSettings;
     }
 
@@ -116,7 +117,7 @@ internal class BestsellersReportLineMapper : Mapper<BestsellersReportLine, Bests
             to.Id = from.ProductId;
         }
 
-        to.TotalAmount = new Money(from.TotalAmount, _services.CurrencyService.PrimaryCurrency);
+        to.TotalAmount = new Money(from.TotalAmount, _currencyService.PrimaryCurrency);
         to.TotalQuantity = from.TotalQuantity.ToString("N0");
     }
 }

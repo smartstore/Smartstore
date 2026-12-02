@@ -23,31 +23,28 @@ public class PayPalScriptIncludeFilter : IAsyncActionFilter
 {
     private readonly PayPalSettings _settings;
     private readonly IWidgetProvider _widgetProvider;
-    private readonly ICommonServices _services;
+    private readonly IWorkContext _workContext;
     private readonly ICheckoutStateAccessor _checkoutStateAccessor;
     private readonly PayPalHelper _payPalHelper;
     private readonly PayPalHttpClient _client;
     private readonly ICookieConsentManager _cookieConsentManager;
-    private readonly IPageAssetBuilder _pageAssetBuilder;
 
     public PayPalScriptIncludeFilter(
         PayPalSettings settings,
         IWidgetProvider widgetProvider,
-        ICommonServices services,
+        IWorkContext workContext,
         ICheckoutStateAccessor checkoutStateAccessor,
         PayPalHelper payPalHelper,
         PayPalHttpClient client,
-        ICookieConsentManager cookieConsentManager,
-        IPageAssetBuilder pageAssetBuilder)
+        ICookieConsentManager cookieConsentManager)
     {
         _settings = settings;
         _widgetProvider = widgetProvider;
-        _services = services;
+        _workContext = workContext;
         _checkoutStateAccessor = checkoutStateAccessor;
         _payPalHelper = payPalHelper;
         _client = client;
         _cookieConsentManager = cookieConsentManager;
-        _pageAssetBuilder = pageAssetBuilder;
     }
 
     public ILogger Logger { get; set; } = NullLogger.Instance;
@@ -73,7 +70,7 @@ public class PayPalScriptIncludeFilter : IAsyncActionFilter
                 return;
             }
 
-            var currency = _services.WorkContext.WorkingCurrency.CurrencyCode;
+            var currency = _workContext.WorkingCurrency.CurrencyCode;
 
             var scriptUrl = $"https://www.paypal.com/sdk/js" +
                 $"?client-id={_settings.ClientId}" +
@@ -97,7 +94,7 @@ public class PayPalScriptIncludeFilter : IAsyncActionFilter
             scriptUrl += $"&enable-funding={(_settings.UseSandbox ? "sepa," : "")}paylater";
 
             scriptUrl += $"&intent={_settings.Intent.ToString().ToLower()}";
-            scriptUrl += $"&locale={_services.WorkContext.WorkingLanguage.LanguageCulture.Replace("-", "_")}";
+            scriptUrl += $"&locale={_workContext.WorkingLanguage.LanguageCulture.Replace("-", "_")}";
 
             var clientToken = creditCardEnabled ? await GetClientToken(context.HttpContext) : string.Empty;
 

@@ -29,9 +29,10 @@ public class CheckoutFilter : IAsyncResultFilter
     };
 
     private readonly SmartDbContext _db;
-    private readonly ICommonServices _services;
+    private readonly IWorkContext _workContext;
     private readonly PayPalSettings _settings;
     private readonly INotifier _notifier;
+    private readonly ILocalizationService _localizationService;
     private readonly ICheckoutStateAccessor _checkoutStateAccessor;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly Lazy<IWidgetProvider> _widgetProvider;
@@ -39,18 +40,20 @@ public class CheckoutFilter : IAsyncResultFilter
 
     public CheckoutFilter(
         SmartDbContext db,
-        ICommonServices services,
+        IWorkContext workContext,
         PayPalSettings settings,
         INotifier notifier,
+        ILocalizationService localizationService,
         ICheckoutStateAccessor checkoutStateAccessor,
         IHttpContextAccessor httpContextAccessor,
         Lazy<IWidgetProvider> widgetProvider,
         PayPalHelper payPalHelper)
     {
         _db = db;
-        _services = services;
+        _workContext = workContext;
         _settings = settings;
         _notifier = notifier;
+        _localizationService = localizationService;
         _checkoutStateAccessor = checkoutStateAccessor;
         _httpContextAccessor = httpContextAccessor;
         _widgetProvider = widgetProvider;
@@ -81,7 +84,7 @@ public class CheckoutFilter : IAsyncResultFilter
             return;
         }
 
-        var customer = _services.WorkContext.CurrentCustomer;
+        var customer = _workContext.CurrentCustomer;
         var action = filterContext.RouteData.Values.GetActionName();
 
         if (action.EqualsNoCase(nameof(CheckoutController.BillingAddress)))
@@ -90,7 +93,7 @@ public class CheckoutFilter : IAsyncResultFilter
             if (userMustBeRedirectedToCart)
             {
                 checkoutState.CustomProperties.Remove("UserMustBeRedirectedToCart");
-                _notifier.Error(_services.Localization.GetResource("Plugins.Smartstore.PayPal.CartHasChanged"));
+                _notifier.Error(_localizationService.GetResource("Plugins.Smartstore.PayPal.CartHasChanged"));
                 filterContext.Result = new RedirectToActionResult("Cart", "ShoppingCart", new { area = "" });
             }
         }

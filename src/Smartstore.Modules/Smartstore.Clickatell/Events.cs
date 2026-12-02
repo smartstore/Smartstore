@@ -1,9 +1,9 @@
 ﻿using Smartstore.Clickatell.Services;
 using Smartstore.Clickatell.Settings;
-using Smartstore.Core;
 using Smartstore.Core.Checkout.Orders.Events;
+using Smartstore.Core.Data;
 using Smartstore.Core.Localization;
-using Smartstore.Engine.Modularity;
+using Smartstore.Engine;
 using Smartstore.Events;
 
 namespace Smartstore.Clickatell;
@@ -14,9 +14,9 @@ public class Events : IConsumer
 
     public async Task HandleEventAsync(OrderPlacedEvent message,
         ClickatellHttpClient client,
-        ICommonServices services,
+        SmartDbContext db,
+        IApplicationContext applicationContext,
         ClickatellSettings clickatellSettings,
-        IProviderManager providerManager,
         CancellationToken cancelToken)
     {
         if (!clickatellSettings.Enabled)
@@ -24,15 +24,15 @@ public class Events : IConsumer
             return;
         }
 
-        var module = services.ApplicationContext.ModuleCatalog.GetModuleByAssembly(typeof(Events).Assembly);
+        var module = applicationContext.ModuleCatalog.GetModuleByAssembly(typeof(Events).Assembly);
 
         await client.SendSmsAsync(
             T("Plugins.Sms.Clickatell.OrderPlacedMessage", message.Order.GetOrderNumber()),
             clickatellSettings,
             cancelToken);
 
-        services.DbContext.OrderNotes.Add(message.Order, T("Plugins.Sms.Clickatell.SmsSentNote"));
+        db.OrderNotes.Add(message.Order, T("Plugins.Sms.Clickatell.SmsSentNote"));
 
-        await services.DbContext.SaveChangesAsync(cancelToken);
+        await db.SaveChangesAsync(cancelToken);
     }
 }

@@ -6,6 +6,7 @@ using Smartstore.Core.Checkout.Shipping;
 using Smartstore.Core.Checkout.Shipping.Events;
 using Smartstore.Core.Data;
 using Smartstore.Core.Identity;
+using Smartstore.Core.Stores;
 using Smartstore.Events;
 using Smartstore.PayPal.Client;
 using Smartstore.Utilities;
@@ -15,25 +16,28 @@ namespace Smartstore.PayPal;
 public class Events : IConsumer
 {
     private readonly SmartDbContext _db;
-    private readonly ICommonServices _services;
+    private readonly IStoreContext _storeContext;
+    private readonly IWorkContext _workContext;
     private readonly ICheckoutStateAccessor _checkoutStateAccessor;
     private readonly PayPalHttpClient _client;
 
     public Events(
         SmartDbContext db,
-        ICommonServices services,
+        IStoreContext storeContext,
+        IWorkContext workContext,
         ICheckoutStateAccessor checkoutStateAccessor,
         PayPalHttpClient client)
     {
         _db = db;
-        _services = services;
+        _storeContext = storeContext;
+        _workContext = workContext;
         _checkoutStateAccessor = checkoutStateAccessor;
         _client = client;
     }
 
     public void HandleEvent(CustomerSignedInEvent eventMessage)
     {
-        var customerBeforeLogin = _services.WorkContext.CurrentCustomer;
+        var customerBeforeLogin = _workContext.CurrentCustomer;
 
         if (customerBeforeLogin.GenericAttributes.SelectedPaymentMethod.HasValue()
             && customerBeforeLogin.GenericAttributes.SelectedPaymentMethod.StartsWith("Payments.PayPal"))
@@ -55,7 +59,7 @@ public class Events : IConsumer
         }
 
         // If migrated shopping cart differs from current shopping cart, store a value in session and redirect user to basket.
-        var storeId = _services.StoreContext.CurrentStore.Id;
+        var storeId = _storeContext.CurrentStore.Id;
         var oldCart = await shoppingCartService.GetCartAsync(eventMessage.FromCustomer, storeId: storeId);
         var newCart = await shoppingCartService.GetCartAsync(eventMessage.ToCustomer, storeId: storeId);
 

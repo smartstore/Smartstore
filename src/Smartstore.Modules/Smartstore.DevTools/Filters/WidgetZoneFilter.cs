@@ -23,18 +23,18 @@ public class ZonePreviewWidget : ComponentWidget
 
 public class WidgetZoneFilter : IActionFilter, IResultFilter
 {
-    private readonly ICommonServices _services;
+    private readonly IWorkContext _workContext;
     private readonly IWidgetProvider _widgetProvider;
     private readonly ProfilerSettings _profilerSettings;
     private readonly IDisplayControl _displayControl;
 
     public WidgetZoneFilter(
-        ICommonServices services,
+        IWorkContext workContext,
         IWidgetProvider widgetProvider,
         ProfilerSettings profilerSettings,
         IDisplayControl displayControl)
     {
-        _services = services;
+        _workContext = workContext;
         _widgetProvider = widgetProvider;
         _profilerSettings = profilerSettings;
         _displayControl = displayControl;
@@ -97,7 +97,7 @@ public class WidgetZoneFilter : IActionFilter, IResultFilter
 
     private bool ShouldRender(HttpRequest request)
     {
-        if (!_services.WorkContext.CurrentCustomer.IsAdmin())
+        if (!_workContext.CurrentCustomer.IsAdmin())
         {
             if (request.Path.StartsWithSegments("/pdf", StringComparison.InvariantCultureIgnoreCase))
             {

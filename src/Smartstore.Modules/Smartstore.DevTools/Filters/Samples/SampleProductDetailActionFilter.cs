@@ -1,6 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Smartstore.Core;
+﻿using Microsoft.AspNetCore.Mvc.Filters;
+using Smartstore.Core.Localization;
 using Smartstore.Core.Web;
 using Smartstore.Web.Models.Catalog;
 
@@ -8,20 +7,17 @@ namespace Smartstore.DevTools.Filters.Samples;
 
 internal class SampleProductDetailActionFilter : IActionFilter
 {
-    private readonly ICommonServices _services;
+    private readonly ILocalizationService _localizationService;
     private readonly IViewDataAccessor _viewDataAccessor;
-    private readonly IUrlHelper _urlHelper;
 
-    public SampleProductDetailActionFilter(ICommonServices services, IViewDataAccessor viewDataAccessor, IUrlHelper urlHelper)
+    public SampleProductDetailActionFilter(ILocalizationService localizationService, IViewDataAccessor viewDataAccessor)
     {
-        _services = services;
+        _localizationService = localizationService;
         _viewDataAccessor = viewDataAccessor;
-        _urlHelper = urlHelper;
     }
 
     public void OnActionExecuting(ActionExecutingContext filterContext)
     {
-
     }
 
     public void OnActionExecuted(ActionExecutedContext filterContext)
@@ -45,8 +41,8 @@ internal class SampleProductDetailActionFilter : IActionFilter
         model.ActionItems["dev"] = new ProductDetailsModel.ActionItemModel
         {
             Key = "dev",
-            Title = _services.Localization.GetResource("Dev"),
-            Tooltip = _services.Localization.GetResource("Dev.Hint"),
+            Title = _localizationService.GetResource("Dev"),
+            Tooltip = _localizationService.GetResource("Dev.Hint"),
             CssClass = "action-dev ajax-cart-link",
             Icon = "devtools-server",
             //Href = _urlHelper.Action("MyOwnAction", "MyPlugin", new { id = model.Id })

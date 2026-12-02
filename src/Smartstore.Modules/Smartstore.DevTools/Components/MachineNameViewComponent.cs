@@ -1,18 +1,24 @@
 ﻿using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Smartstore.Core;
+using Smartstore.Engine;
 using Smartstore.Web.Components;
 
 namespace Smartstore.DevTools.Components;
 
 public class MachineNameViewComponent : SmartViewComponent
 {
-    private readonly ICommonServices _services;
+    private readonly IWorkContext _workContext;
+    private readonly IApplicationContext _applicationContext;
     private readonly ProfilerSettings _profilerSettings;
 
-    public MachineNameViewComponent(ICommonServices services, ProfilerSettings profilerSettings)
+    public MachineNameViewComponent(
+        IWorkContext workContext,
+        IApplicationContext applicationContext,
+        ProfilerSettings profilerSettings)
     {
-        _services = services;
+        _workContext = workContext;
+        _applicationContext = applicationContext;
         _profilerSettings = profilerSettings;
     }
 
@@ -23,7 +29,7 @@ public class MachineNameViewComponent : SmartViewComponent
             return Empty();
         }
 
-        if (!_services.WorkContext.CurrentCustomer.IsAdmin() && !HttpContext.Connection.IsLocal())
+        if (!_workContext.CurrentCustomer.IsAdmin() && !HttpContext.Connection.IsLocal())
         {
             return Empty();
         }
@@ -47,7 +53,7 @@ public class MachineNameViewComponent : SmartViewComponent
 	            }
             </style>";
 
-        var html = $"<div class='devtools-machinename'>{_services.ApplicationContext.RuntimeInfo.EnvironmentIdentifier}</div>";
+        var html = $"<div class='devtools-machinename'>{_applicationContext.RuntimeInfo.EnvironmentIdentifier}</div>";
         return HtmlContent(new HtmlString(css + html));
     }
 }
