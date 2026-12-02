@@ -65,6 +65,7 @@
 - #1377 Polls: Add configurable poll results visibility for guests.
 - #1566 Add essential specification attributes to the order message templates.
 - #1559 Add a filter for customer roles when exporting orders.
+- #1497 PostFinance: Support webhook signature verification.
 - New **Rule Builder** rules:
   - #1541 Add a cart rule to check whether discount code(s) have been applied.
   - #1542 Add a cart rule to check whether gift card code(s) have been applied.
