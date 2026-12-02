@@ -27,7 +27,7 @@ namespace Smartstore.Core.Tests.Catalog.Pricing;
 [TestFixture]
 public class PriceCalculationServiceTests : ServiceTestBase
 {
-    IPriceCalculationService _priceCalcService;
+    PriceCalculationService _priceCalcService;
 
     IStoreContext _storeContext;
     IWorkContext _workContext;
@@ -138,6 +138,7 @@ public class PriceCalculationServiceTests : ServiceTestBase
     [SetUp]
     public async Task Reset()
     {
+        _priceCalcService.T = NullLocalizer.Instance;
         _product = new Product
         {
             Id = 1,
@@ -282,6 +283,29 @@ public class PriceCalculationServiceTests : ServiceTestBase
             CustomerRoleId = customerRole1.Id,
             CustomerRole = customerRole1
         });
+    }
+
+    [TestCase("{0} / {1} {2}", "{0} / 100 g")]
+    [TestCase("{1} {2} costs {0}", "100 g costs {0}")]
+    [TestCase("{2} / {3} {1}", "{0} / 100 g")]
+    [TestCase(null, "{0} / 100 g")]
+    public void Can_format_base_price_without_package_content(string resource, string expected)
+    {
+        _priceCalcService.T = (key, _) =>
+        {
+            Assert.That(key, Is.EqualTo("Products.BasePriceInfo.LanguageInsensitive"));
+            return resource == null ? new LocalizedString(key, true) : new LocalizedString(resource);
+        };
+
+        _product.BasePriceEnabled = true;
+        _product.BasePriceAmount = 250;
+        _product.BasePriceBaseAmount = 100;
+        _product.BasePriceMeasureUnit = "g";
+        var price = new Money(5m, _currency);
+
+        var result = _priceCalcService.GetBasePriceInfo(_product, price, includePackageContentPerUnit: false, displayTaxSuffix: false);
+
+        Assert.That(result, Is.EqualTo(string.Format(expected, new Money(2m, _currency))));
     }
 
     [Test]

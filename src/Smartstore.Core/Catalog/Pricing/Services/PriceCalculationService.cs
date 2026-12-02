@@ -251,13 +251,21 @@ public partial class PriceCalculationService : IPriceCalculationService
                 basePrice,
                 product.BasePriceBaseAmount);
         }
-        else
+
+        var format = T("Products.BasePriceInfo.LanguageInsensitive");
+        if (!format.IsResourceNotFound)
         {
-            return T("Products.BasePriceInfo.LanguageInsensitive").Value.FormatInvariant(
-                basePrice,
-                product.BasePriceBaseAmount,
-                product.BasePriceMeasureUnit);
+            try
+            {
+                return format.Value.FormatInvariant(basePrice, product.BasePriceBaseAmount, product.BasePriceMeasureUnit);
+            }
+            catch (FormatException)
+            {
+                // A customized translation can reference a placeholder this format does not supply.
+            }
         }
+
+        return FormattableString.Invariant($"{basePrice} / {product.BasePriceBaseAmount} {product.BasePriceMeasureUnit}");
     }
 
     #region Utilities
