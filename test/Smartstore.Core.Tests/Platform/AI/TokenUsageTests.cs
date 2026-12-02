@@ -63,11 +63,11 @@ public class TokenUsageTests
         var chat = new AIChat(AIChatTopic.Text);
         var requests = new Queue<AIChatCompletionResponse>([
             new("First", FinishReason: "length") { Usage = new(10, 5, 15) },
-            new("Second", FinishReason: "stop") { Usage = new(20, 8, 28) }
+            new("Second", FinishReason: "stop") { Usage = new(20, 8, 31) }
         ]);
 
         Assert.That(await provider.CompleteAsync(chat, requests), Is.EqualTo("FirstSecond"));
-        Assert.That(chat.Usage, Is.EqualTo(new AITokenUsage(30, 13, 43)));
+        Assert.That(chat.Usage, Is.EqualTo(new AITokenUsage(30, 13, 46)));
     }
 
     [Test]
@@ -77,6 +77,22 @@ public class TokenUsageTests
         var chat = new AIChat(AIChatTopic.Text);
         await provider.CompleteAsync(chat, new([new("Answer", FinishReason: "stop")]));
         Assert.That(chat.Usage, Is.Null);
+    }
+
+    [Test]
+    public void Missing_usage_preserves_snapshot_and_reported_zero_creates_a_new_one()
+    {
+        var chat = new AIChat(AIChatTopic.Text);
+        var first = new AITokenUsage(10, 5, 18);
+        chat.AddUsage(first);
+        Assert.That(chat.Usage, Is.SameAs(first));
+
+        chat.AddUsage(null);
+        Assert.That(chat.Usage, Is.SameAs(first));
+
+        chat.AddUsage(new(0, 0, 0));
+        Assert.That(chat.Usage, Is.EqualTo(first));
+        Assert.That(chat.Usage, Is.Not.SameAs(first));
     }
 
     [Test]

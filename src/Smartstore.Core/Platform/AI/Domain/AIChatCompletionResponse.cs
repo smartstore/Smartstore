@@ -38,11 +38,8 @@ public record AIChatCompletionResponse(string? Content, int? Index = null, strin
 public record AITokenUsage(long InputTokens, long OutputTokens, long TotalTokens)
 {
     /// <summary>
-    /// Adds the counts of another request. Missing usage leaves the known counts unchanged.
+    /// Returns the sum of the two usage snapshots.
     /// </summary>
-    public static AITokenUsage? Add(AITokenUsage? accumulated, AITokenUsage? usage)
-        => accumulated == null ? usage : usage == null ? accumulated : new(
-            accumulated.InputTokens + usage.InputTokens,
-            accumulated.OutputTokens + usage.OutputTokens,
-            accumulated.TotalTokens + usage.TotalTokens);
+    public AITokenUsage Add(AITokenUsage other)
+        => new(InputTokens + other.InputTokens, OutputTokens + other.OutputTokens, TotalTokens + other.TotalTokens);
 }

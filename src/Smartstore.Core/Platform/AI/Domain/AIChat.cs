@@ -51,6 +51,20 @@ public class AIChat(AIChatTopic topic)
     /// <example>Create a title for a blog post on the topic '{0}'</example>
     public AIChatMessage? InitialUserMessage { get; internal set; }
 
+    /// <summary>
+    /// Accumulates the usage reported for a completed provider request.
+    /// A missing report preserves the current snapshot.
+    /// </summary>
+    public void AddUsage(AITokenUsage? usage)
+    {
+        if (usage == null)
+        {
+            return;
+        }
+
+        Usage = Usage?.Add(usage) ?? usage;
+    }
+
     public bool HasMessages()
         => _messages.Count > 0;
 
