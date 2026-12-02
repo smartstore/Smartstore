@@ -375,7 +375,7 @@ public partial class CatalogHelper
                     Title = T("Products.AskQuestion.Short"),
                     Tooltip = T("Products.AskQuestion"),
                     CssClass = "action-ask-question",
-                    Icon = "mail",
+                    Icon = "chat-question",
                     Href = _urlHelper.Action("AskQuestion", new { id = model.Id })
                 };
             }
@@ -386,7 +386,7 @@ public partial class CatalogHelper
                 {
                     Key = "tell",
                     Title = T("Products.EmailAFriend"),
-                    CssClass = "action-bullhorn",
+                    CssClass = "action-tell",
                     Icon = "megaphone",
                     Href = _urlHelper.Action("EmailAFriend", new { id = model.Id })
                 };

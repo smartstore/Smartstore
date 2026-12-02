@@ -41,6 +41,7 @@
   "certificate": "patch-check",
   "check": "check",
   "check-double": "check2-all",
+  "chat-question": "chat-dots",
   "chevron-down": "chevron-down",
   "chevron-left": "chevron-left",
   "chevron-right": "chevron-right",

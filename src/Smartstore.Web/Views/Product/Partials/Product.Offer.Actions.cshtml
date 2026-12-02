@@ -18,7 +18,7 @@
                         class="btn btn-secondary btn-lg btn-block action-ask-question" 
                         data-href="@Url.Action("AskQuestionAjax", "Product", new { id = Model.Id })"
                         data-form-selector="#pd-form">
-                    <icon name="mail"  aria-hidden="true" />
+                    <icon name="chat-question" aria-hidden="true" />
                     <span>@T("Products.CallForPrice.GoToForm")</span>
                 </button>
                 <div sm-if="Model.HotlineTelephoneNumber.HasValue()" class="quote-request-hotline">

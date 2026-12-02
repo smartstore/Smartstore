@@ -62,7 +62,7 @@
                     else if (key == "ask")
                     {
                         <button type="button"
-                                class="reset pd-action-link @(action.CssClass) action-ask-question" 
+                                class="reset pd-action-link @action.CssClass"
                                 data-href="@Url.Action("AskQuestionAjax", "Product", new { id = Model.Id })"
                                 data-form-selector="#pd-form" 
                                 title="@action.Tooltip"
