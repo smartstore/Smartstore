@@ -392,6 +392,44 @@ public class FilterTests : FilterTestsBase
     }
 
     [Test]
+    public void Ignores_incomplete_filter()
+    {
+        var taxExemptFilter = new FilterExpression
+        {
+            Descriptor = FilterDescriptors.TaxExempt,
+            Operator = RuleOperator.IsEqualTo,
+            Value = true
+        };
+        var incompleteFilter = new FilterExpression
+        {
+            Descriptor = FilterDescriptors.IsInAnyRole,
+            Operator = RuleOperator.In,
+            Value = null
+        };
+
+        var expectedResult = Customers.Where(x => x.IsTaxExempt).ToList();
+        var result = ExecuteQuery(LogicalRuleOperator.And, taxExemptFilter, incompleteFilter);
+
+        AssertEquality(expectedResult, result);
+    }
+
+    [Test]
+    public void Retains_filter_that_does_not_require_value()
+    {
+        var filter = new FilterExpression
+        {
+            Descriptor = FilterDescriptors.ShippingCountry,
+            Operator = RuleOperator.IsNull,
+            Value = null
+        };
+
+        var expectedResult = Customers.Where(x => x.ShippingAddress?.CountryId == null).ToList();
+        var result = ExecuteQuery(LogicalRuleOperator.And, filter);
+
+        AssertEquality(expectedResult, result);
+    }
+
+    [Test]
     public void HasAllCustomerRoles()
     {
         var filter = new FilterExpression

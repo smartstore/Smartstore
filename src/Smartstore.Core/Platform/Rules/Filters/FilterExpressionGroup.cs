@@ -2,7 +2,7 @@
 
 public class FilterExpressionGroup : FilterExpression, IRuleExpressionGroup
 {
-    private List<IRuleExpression> _expressions = new();
+    private readonly List<IRuleExpression> _expressions = [];
 
     internal FilterExpressionGroup(params FilterExpression[] expressions)
         : this(null, expressions)
@@ -80,6 +80,16 @@ public class FilterExpressionGroup : FilterExpression, IRuleExpressionGroup
 
         foreach (var expression in Expressions.Cast<FilterExpression>().ToArray())
         {
+            if (expression.Value == null &&
+                expression.Operator != RuleOperator.IsEmpty &&
+                expression.Operator != RuleOperator.IsNotEmpty &&
+                expression.Operator != RuleOperator.IsNull &&
+                expression.Operator != RuleOperator.IsNotNull)
+            {
+                // Skip expression for operators that do not accept empty values.
+                continue;
+            }
+
             var right = expression.ToPredicate(node, provider);
 
             if (left == null)
