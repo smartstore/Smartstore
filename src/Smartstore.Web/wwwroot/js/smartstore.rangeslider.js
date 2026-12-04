@@ -1,5 +1,15 @@
 (function ($, window, document, undefined) {
 
+    function fitBubbleToViewport(bubble) {
+        // Measure the centered bubble before correcting an actual viewport overflow.
+        bubble.style.translate = '';
+        const { left, right } = bubble.getBoundingClientRect();
+        const shift = Math.max(0, -left) + Math.min(0, document.documentElement.clientWidth - right);
+        if (shift) {
+            bubble.style.translate = shift + 'px';
+        }
+    }
+
     function RangeSlider(element, options) {
         const self = this;
 
@@ -49,6 +59,9 @@
             }
 
             el.trigger('rangeslider:change', [val, el.hasClass('unspecified')]);
+            if (bubble) {
+                fitBubbleToViewport(bubble[0]);
+            }
         }
 
         this.isUnspecified = function () {
