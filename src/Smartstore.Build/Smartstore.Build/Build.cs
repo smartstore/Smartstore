@@ -42,7 +42,7 @@ class Build : NukeBuild
     [GitVersion]
     readonly GitVersion GitVersion;
 
-    readonly string Version = "6.4.0";
+    readonly string Version = "7.0.0";
 
     bool IsDeployBuild => ScheduledTargets.Any(target =>
         string.Equals(target.Name, nameof(Deploy), StringComparison.OrdinalIgnoreCase));
