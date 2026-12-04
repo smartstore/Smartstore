@@ -18,128 +18,56 @@ public sealed class IconCacheRecovery : IIconCacheRecovery
         IReadOnlySet<string> files,
         IReadOnlyCollection<IconCacheArtifact> knownFiles = null)
     {
-        if (files.Count == 0)
-        {
-            return [];
-        }
-
-        if (knownFiles == null || knownFiles.Count == 0)
-        {
-            return FindUnindexedFiles(catalog, files);
-        }
-
-        var result = new HashSet<IconCacheArtifact>();
-        var unknownFiles = files.ToHashSet(StringComparer.Ordinal);
-
-        foreach (var known in knownFiles)
-        {
-            unknownFiles.Remove(known.File);
-            var current = GetCurrentFile(catalog, known.Kind, known.Library, known.Variant, known.Kit);
-            if (current != null && files.Contains(current.File))
-            {
-                result.Add(current);
-                unknownFiles.Remove(current.File);
-            }
-        }
-
-        // A filename alone does not identify a kit's preferred library and variant.
-        // This also rechecks old files that may be current again after a source rollback.
-        if (unknownFiles.Count > 0)
-        {
-            result.UnionWith(FindUnindexedFiles(catalog, unknownFiles));
-        }
-
-        return result.ToArray();
-    }
-
-    private IconCacheArtifact GetCurrentFile(
-        IconCatalog catalog,
-        string kind,
-        string libraryName = null,
-        string variantName = null,
-        string kitName = null)
-    {
-        if (kind == "manifest")
-        {
-            return new(kind, kitName, libraryName, variantName,
-                "kits/manifest-" + _planner.GetManifest(catalog).Revision + ".json");
-        }
-
-        // Removed sources must not fall back to another library or variant.
-        var library = catalog.SelectLibrary(libraryName);
-        if (library == null || variantName == null || !library.Variants.ContainsKey(variantName))
-        {
-            return null;
-        }
-
-        if (kind == "browser" && !library.IsProvider)
-        {
-            var revision = _planner.GetLibrarySprite(catalog, libraryName, variantName).Revision;
-            return new(kind, kitName, libraryName, variantName, $"browser/{libraryName}-{variantName}-{revision}.svg");
-        }
-
-        if (kind == "kit" && kitName != null && catalog.Kits.ContainsKey(kitName))
-        {
-            var index = _planner.GetIndex(catalog, libraryName, variantName);
-            if (index.CanGenerate(kitName))
-            {
-                return new(kind, kitName, libraryName, variantName, $"kits/{kitName}-{index.Plans[kitName].Value.Revision}.svg");
-            }
-        }
-
-        return null;
-    }
-
-    private IReadOnlyCollection<IconCacheArtifact> FindUnindexedFiles(IconCatalog catalog, IReadOnlySet<string> files)
-    {
+        var prefixes = files.Select(file => file[..(file.LastIndexOf('-') + 1)]).ToHashSet(StringComparer.Ordinal);
         var result = new List<IconCacheArtifact>();
-        var spritePrefixes = new HashSet<string>(StringComparer.Ordinal);
-        bool hasManifest = false;
 
-        foreach (var file in files)
+        foreach (var kit in catalog.Kits.Values)
         {
-            hasManifest |= file.StartsWith("kits/manifest-", StringComparison.Ordinal);
-            if (file.EndsWith(".svg", StringComparison.Ordinal))
+            var prefix = $"kits/{kit.Name}-";
+            if (!prefixes.Contains(prefix)) continue;
+
+            // Use the same selection as the manifest, even when an older index lists other variants.
+            var library = catalog.SelectLibrary(kit.DefaultLibrary);
+            var variant = catalog.SelectVariant(library, null, kit);
+            if (variant == null) continue;
+
+            var index = _planner.GetIndex(catalog, library.Manifest.SystemName, variant.Manifest.Name);
+            if (index.CanGenerate(kit.Name))
             {
-                // The last hyphen separates the revision; names may contain hyphens too.
-                spritePrefixes.Add(file[..(file.LastIndexOf('-') + 1)]);
+                var file = prefix + index.Plans[kit.Name].Value.Revision + ".svg";
+                if (files.Contains(file))
+                {
+                    result.Add(new("kit", kit.Name, library.Manifest.SystemName, variant.Manifest.Name, file));
+                }
             }
         }
 
-        // A kit can have several valid preferences at once. Reconstruct all supported selections
-        // for kits present on disk so one request does not retire another selection's sprite.
-        var kitNames = catalog.Kits.Keys
-            .Where(name => spritePrefixes.Contains("kits/" + name + "-")).ToArray();
-
-        foreach (var library in catalog.Libraries.Values.Distinct())
+        foreach (var library in catalog.Libraries.Values.Distinct().Where(x => !x.IsProvider))
         {
             foreach (var variant in library.Variants.Values.Distinct())
             {
-                // Browser sprites have exactly one source variant and do not use kit mappings.
-                var browserPrefix = "browser/" + library.Manifest.SystemName + "-" + variant.Manifest.Name + "-";
-                if (!library.IsProvider && spritePrefixes.Contains(browserPrefix))
-                {
-                    result.Add(GetCurrentFile(catalog, "browser", library.Manifest.SystemName, variant.Manifest.Name));
-                }
+                var name = library.Manifest.SystemName;
+                var style = variant.Manifest.Name;
+                var prefix = $"browser/{name}-{style}-";
+                if (!prefixes.Contains(prefix)) continue;
 
-                foreach (var name in kitNames)
+                var file = prefix + _planner.GetLibrarySprite(catalog, name, style).Revision + ".svg";
+                if (files.Contains(file))
                 {
-                    var current = GetCurrentFile(catalog, "kit", library.Manifest.SystemName, variant.Manifest.Name, name);
-                    if (current != null)
-                    {
-                        result.Add(current);
-                    }
+                    result.Add(new("browser", null, name, style, file));
                 }
             }
         }
 
-        // The browser's manifest is another immutable artifact with its own revision.
-        if (hasManifest)
+        if (prefixes.Contains("kits/manifest-"))
         {
-            result.Add(GetCurrentFile(catalog, "manifest"));
+            var file = "kits/manifest-" + _planner.GetManifest(catalog).Revision + ".json";
+            if (files.Contains(file))
+            {
+                result.Add(new("manifest", null, null, null, file));
+            }
         }
 
-        return result.Where(x => files.Contains(x.File)).ToArray();
+        return result;
     }
-
 }

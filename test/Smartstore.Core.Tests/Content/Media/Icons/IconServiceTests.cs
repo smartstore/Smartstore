@@ -1437,7 +1437,7 @@ public class IconServiceTests
         var dependencies = _dependencies[_service];
         var catalog = dependencies.Catalog.Catalog;
         var library = catalog.DefaultLibrary.Manifest.SystemName;
-        var variant = catalog.DefaultLibrary.Manifest.DefaultVariant;
+        var variant = catalog.SelectVariant(catalog.DefaultLibrary, null).Manifest.Name;
         var index = dependencies.Planner.GetIndex(catalog, library, variant);
         var current = "kits/shared-" + index.Plans["shared"].Value.Revision + ".svg";
         var saved = oldRevision ? "kits/shared-" + new string('0', 24) + ".svg" : current;
@@ -1460,7 +1460,7 @@ public class IconServiceTests
         var dependencies = _dependencies[_service];
         var catalog = dependencies.Catalog.Catalog;
         var library = catalog.DefaultLibrary.Manifest.SystemName;
-        var variant = catalog.DefaultLibrary.Manifest.DefaultVariant;
+        var variant = catalog.SelectVariant(catalog.DefaultLibrary, null).Manifest.Name;
         var index = dependencies.Planner.GetIndex(catalog, library, variant);
         var shared = "kits/shared-" + index.Plans["shared"].Value.Revision + ".svg";
         var admin = "kits/admin-" + index.Plans["admin"].Value.Revision + ".svg";
@@ -1471,6 +1471,70 @@ public class IconServiceTests
 
         Assert.That(result.Any(x => x.File == shared), Is.True);
         Assert.That(result.Any(x => x.File == admin), Is.True);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Cache_Registration_Retains_Only_Active_Sprites(bool hasIndex)
+    {
+        WriteLibrary("other", "ot", "rd");
+        WriteZip("other", "rounded", ("cart", _svg));
+        Write("Icons/config.json", """{"defaultLibrary":"hugeicons","defaultVariant":"rounded"}""");
+        Write("Icons/kits.json", """{"public":["cart"]}""");
+        var kits = CreateKitService(_service, new HttpContextAccessor());
+        var active = KitFile("hugeicons", "rounded");
+        var alternate = KitFile("hugeicons", "sharp");
+        var other = KitFile("other", "rounded");
+        var browserRevision = _dependencies[_service].Planner.GetLibrarySprite(_service.Catalog, "hugeicons", "rounded").Revision;
+        var browser = new IconCacheArtifact("browser", null, "hugeicons", "rounded", $"browser/hugeicons-rounded-{browserRevision}.svg");
+        var oldBrowser = browser with { File = $"browser/hugeicons-rounded-{new string('0', 24)}.svg" };
+        IconCacheArtifact[] saved = [active, alternate, other, browser, oldBrowser];
+        var cache = Path.Combine(_root, _options.Value.CachePath);
+        foreach (var item in saved)
+        {
+            Write(Path.Combine(cache, item.File), _svg);
+            File.SetLastWriteTimeUtc(Path.Combine(cache, item.File), DateTime.UtcNow.AddHours(-1));
+        }
+
+        var indexPath = Path.Combine(cache, "index.json");
+        if (hasIndex)
+        {
+            Write(indexPath, JsonSerializer.Serialize(new { schemaVersion = 1, currentFiles = saved, obsoleteFiles = new Dictionary<string, DateTimeOffset>() },
+                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+        }
+
+        await kits.GetSpriteFileAsync("public", kits.GetUrl("public")[^28..^4]);
+        Assert.That(File.Exists(indexPath), Is.EqualTo(hasIndex));
+        await _lifecycles.Single().TrackCacheFileAsync(active, _service.Catalog);
+        await _lifecycles.Single().PendingCleanup;
+
+        using var index = JsonDocument.Parse(File.ReadAllText(indexPath));
+        var current = index.RootElement.GetProperty("currentFiles").EnumerateArray().Select(x => x.GetProperty("file").GetString());
+        Assert.That(current, Is.EquivalentTo(new[] { active.File, browser.File }));
+        var obsolete = index.RootElement.GetProperty("obsoleteFiles").EnumerateObject().Select(x => x.Name);
+        var retired = new[] { alternate.File, other.File, oldBrowser.File };
+        Assert.That(obsolete, Is.EquivalentTo(hasIndex ? retired : Array.Empty<string>()));
+        foreach (var file in retired)
+        {
+            Assert.That(File.Exists(Path.Combine(cache, file)), Is.EqualTo(hasIndex), file);
+        }
+
+        if (hasIndex)
+        {
+            // Resume the persisted index after the grace period, without waiting ten minutes in a test.
+            var expired = retired.ToDictionary(file => file, _ => DateTimeOffset.UtcNow.AddMinutes(-11));
+            Write(indexPath, JsonSerializer.Serialize(new { schemaVersion = 1, currentFiles = index.RootElement.GetProperty("currentFiles"), obsoleteFiles = expired }));
+            await using var restarted = new IconCacheLifecycle(_context.Object, _options, new IconCacheRecovery(_dependencies[_service].Planner));
+            await restarted.TrackCacheFileAsync(active, _service.Catalog);
+            await restarted.PendingCleanup;
+        }
+
+        Assert.That(retired.Where(file => File.Exists(Path.Combine(cache, file))), Is.Empty);
+        Assert.That(File.Exists(Path.Combine(cache, active.File)), Is.True);
+        Assert.That(File.Exists(Path.Combine(cache, browser.File)), Is.True);
+
+        IconCacheArtifact KitFile(string library, string variant)
+            => new("kit", "public", library, variant, "kits/" + Path.GetFileName(kits.GetUrl("public", library, variant)));
     }
 
     [Test]

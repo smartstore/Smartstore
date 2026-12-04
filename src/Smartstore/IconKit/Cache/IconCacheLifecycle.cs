@@ -147,23 +147,20 @@ public sealed class IconCacheLifecycle : IIconCacheLifecycle, IAsyncDisposable
                 throw new IOException("The icon cache index changed during registration. Retry with the current catalog.");
             }
 
-            var changed = false;
-            var previous = _index.CurrentFiles.FirstOrDefault(x => SameSelection(x, artifact));
-            if (previous != artifact)
+            // Recovery may have scanned the directory just before this file was published.
+            if (!_index.CurrentFiles.Any(x => x.File == artifact.File) && !_index.ObsoleteFiles.ContainsKey(artifact.File))
             {
-                _index.CurrentFiles.RemoveAll(x => SameSelection(x, artifact));
-                _index.CurrentFiles.Add(artifact);
-                changed = true;
-            }
+                var current = _recovery.GetCurrentFiles(catalog, new HashSet<string> { artifact.File }, [artifact])
+                    .FirstOrDefault(x => x.File == artifact.File);
+                if (current != null)
+                {
+                    _index.CurrentFiles.Add(current);
+                }
+                else
+                {
+                    _index.ObsoleteFiles.Add(artifact.File, DateTimeOffset.UtcNow);
+                }
 
-            changed |= _index.ObsoleteFiles.Remove(artifact.File);
-            if (previous != null && previous.File != artifact.File && !_index.CurrentFiles.Any(x => x.File == previous.File))
-            {
-                _index.ObsoleteFiles.TryAdd(previous.File, DateTimeOffset.UtcNow);
-            }
-
-            if (changed)
-            {
                 await SaveIndexAsync();
             }
 
@@ -406,9 +403,6 @@ public sealed class IconCacheLifecycle : IIconCacheLifecycle, IAsyncDisposable
             }
         }
     }
-
-    private static bool SameSelection(IconCacheArtifact x, IconCacheArtifact y)
-        => x.Kind == y.Kind && x.Kit == y.Kit && x.Library == y.Library && x.Variant == y.Variant;
 
     private static void EnsureCurrent(IChangeToken snapshot)
     {

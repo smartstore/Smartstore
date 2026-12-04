@@ -194,8 +194,9 @@ public class IconCacheLifecycleTests
         Write(Old);
         Write(Current);
         var lifecycle = Create();
-        var artifacts = new[] { Artifact(), Artifact(Old, "hugeicons", "rounded") };
-        await Task.WhenAll(artifacts.Select(x => TrackAsync(lifecycle, x, Unchanged, _ => artifacts)));
+        var active = Artifact();
+        var alternate = Artifact(Old, "hugeicons", "rounded");
+        await Task.WhenAll(new[] { active, alternate }.Select(x => TrackAsync(lifecycle, x, Unchanged, _ => new[] { active })));
         await lifecycle.PendingCleanup;
         var indexPath = Path.Combine(_root, _options.Value.CachePath, "index.json");
         File.SetLastWriteTimeUtc(indexPath, DateTime.UtcNow.AddHours(-1));
@@ -203,8 +204,8 @@ public class IconCacheLifecycleTests
         await TrackAsync(lifecycle, Artifact(), Unchanged, _ => throw new Exception("Unchanged sources must not be rescanned."));
         Assert.That(File.GetLastWriteTimeUtc(indexPath), Is.EqualTo(before));
         using var index = ReadIndex();
-        Assert.That(index.RootElement.GetProperty("currentFiles").GetArrayLength(), Is.EqualTo(2));
-        Assert.That(index.RootElement.GetProperty("obsoleteFiles").EnumerateObject(), Is.Empty);
+        Assert.That(index.RootElement.GetProperty("currentFiles").GetArrayLength(), Is.EqualTo(1));
+        Assert.That(index.RootElement.GetProperty("obsoleteFiles").TryGetProperty(Old, out _), Is.True);
     }
 
     [Test]
@@ -269,11 +270,12 @@ public class IconCacheLifecycleTests
         }
 
         await lifecycle.PendingCleanup;
-        _recoveries[lifecycle].Verify(x => x.GetCurrentFiles(It.IsAny<IconCatalog>(), It.IsAny<IReadOnlySet<string>>(), It.IsAny<IReadOnlyCollection<IconCacheArtifact>>()), Times.Once);
+        _recoveries[lifecycle].Verify(x => x.GetCurrentFiles(It.IsAny<IconCatalog>(), It.IsAny<IReadOnlySet<string>>(),
+            It.Is<IReadOnlyCollection<IconCacheArtifact>>(known => known.Count == 0)), Times.Once);
         using var index = ReadIndex();
         Assert.That(index.RootElement.GetProperty("currentFiles").EnumerateArray().Select(x => x.GetProperty("file").GetString()),
-            Is.EquivalentTo(new[] { Current, Old }));
-        Assert.That(index.RootElement.GetProperty("obsoleteFiles").EnumerateObject(), Is.Empty);
+            Is.EquivalentTo(new[] { Current }));
+        Assert.That(index.RootElement.GetProperty("obsoleteFiles").TryGetProperty(Old, out _), Is.True);
     }
 
     [Test]
