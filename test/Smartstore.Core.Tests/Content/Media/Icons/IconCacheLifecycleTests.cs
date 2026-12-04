@@ -113,6 +113,31 @@ public class IconCacheLifecycleTests
     }
 
     [Test]
+    public async Task Manual_Cleanup_Deletes_Obsolete_Sprites_Within_Grace_And_Preserves_Other_Files()
+    {
+        const string browser = "browser/demo-rounded-aaaaaaaaaaaaaaaaaaaaaaaa.svg";
+        const string manifest = "kits/manifest-aaaaaaaaaaaaaaaaaaaaaaaa.json";
+        Directory.CreateDirectory(Path.Combine(_root, _options.Value.CachePath, "browser"));
+        foreach (var file in new[] { Current, Old, browser, manifest }) Write(file);
+
+        var lifecycle = Create();
+        var catalog = new IconCatalog(Unchanged);
+        _recoveries[lifecycle].Setup(x => x.GetCurrentFiles(catalog, It.IsAny<IReadOnlySet<string>>(),
+            It.IsAny<IReadOnlyCollection<IconCacheArtifact>>())).Returns([Artifact()]);
+
+        var obsolete = await lifecycle.GetObsoleteSpritesAsync(catalog);
+        Assert.That(obsolete.Select(x => x.FileName), Is.EquivalentTo(new[] { Path.GetFileName(Old), Path.GetFileName(browser) }));
+        await lifecycle.DeleteObsoleteSpritesAsync(catalog);
+        await lifecycle.DeleteObsoleteSpritesAsync(catalog);
+
+        Assert.That(Exists(Old) || Exists(browser), Is.False);
+        Assert.That(Exists(Current) && Exists(manifest), Is.True);
+        Assert.That(await lifecycle.GetObsoleteSpritesAsync(catalog), Is.Empty);
+        using var index = ReadIndex();
+        Assert.That(index.RootElement.GetProperty("obsoleteFiles").EnumerateObject().Select(x => x.Name), Is.EquivalentTo(new[] { manifest }));
+    }
+
+    [Test]
     public async Task Recent_Orphan_Is_Retained_With_Its_File_Timestamp()
     {
         Write(Old, 2);

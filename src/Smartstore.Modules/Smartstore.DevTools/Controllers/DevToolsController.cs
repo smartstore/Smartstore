@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Threading;
+using Microsoft.AspNetCore.Mvc;
 using Smartstore.ComponentModel;
 using Smartstore.Core.Security;
 using Smartstore.IconKit;
@@ -24,12 +25,7 @@ public class DevToolsController : ModuleController
     public async Task<IActionResult> Configure(ProfilerSettings settings)
     {
         var model = MiniMapper.Map<ProfilerSettings, ConfigurationModel>(settings);
-        var summary = await _icons.GetCacheSummaryAsync(HttpContext.RequestAborted);
-
-        model.KitFiles = summary.KitFiles
-            .Select(file => new IconKitFileModel(file.DisplayName, file.FileName, file.Size))
-            .ToArray();
-        model.CachedIcons = summary.CachedIcons;
+        model.IconCache = await _icons.GetCacheSummaryAsync(HttpContext.RequestAborted);
 
         return View(model);
     }
@@ -47,6 +43,15 @@ public class DevToolsController : ModuleController
         MiniMapper.Map(model, settings);
 
         return RedirectToAction(nameof(Configure));
+    }
+
+    [AuthorizeAdmin, Permission(DevToolsPermissions.Update)]
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteObsoleteSprites(CancellationToken cancelToken)
+    {
+        await _icons.DeleteObsoleteSpritesAsync(cancelToken);
+        var summary = await _icons.GetCacheSummaryAsync(cancelToken);
+        return PartialView("_SpriteFiles", summary);
     }
 
     [AuthorizeAdmin]

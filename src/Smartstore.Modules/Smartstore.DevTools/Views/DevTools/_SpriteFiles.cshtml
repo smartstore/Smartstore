@@ -1,0 +1,55 @@
+@using Smartstore.IconKit
+@model IconCacheSummary
+
+<div class="adminRow">
+    <div class="adminData wide">
+        <div class="adminContainer admin-config-group">
+            <div class="title justify-content-between">
+                @T("Plugins.Developer.DevTools.KitFiles")
+                @if (Model.ObsoleteSprites.Count > 0 && await CommonServices.Permissions.AuthorizeAsync("devtools.update"))
+                {
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-delete-sprites
+                            data-url="@Url.Action("DeleteObsoleteSprites")">
+                        @T("Plugins.Developer.DevTools.KitFiles.DeleteObsolete")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<div class="adminRow">
+    <div class="adminData wide">
+        <div class="adminContainer">
+            <div class="table-responsive">
+                <table class="table admin-table">
+                    <thead>
+                        <tr>
+                            <th>@T("Plugins.Developer.DevTools.KitFiles.Name")</th>
+                            <th>@T("Plugins.Developer.DevTools.KitFiles.FileName")</th>
+                            <th class="text-right">@T("Plugins.Developer.DevTools.KitFiles.Size")</th>
+                            <th>@T("Common.Status")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (files, obsolete) in new[] { (Model.KitFiles, false), (Model.ObsoleteSprites, true) })
+                        {
+                            @foreach (var file in files)
+                            {
+                                <tr class="@(obsolete ? "text-muted" : null)">
+                                    <td>@file.DisplayName</td>
+                                    <td>@file.FileName</td>
+                                    <td class="text-right text-nowrap">@Smartstore.Utilities.Prettifier.HumanizeBytes(file.Size)</td>
+                                    <td>@T(obsolete ? "Plugins.Developer.DevTools.KitFiles.Obsolete" : "Plugins.Developer.DevTools.KitFiles.Current")</td>
+                                </tr>
+                            }
+                        }
+                        @if (Model.KitFiles.Count == 0 && Model.ObsoleteSprites.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-muted">@T("Plugins.Developer.DevTools.KitFiles.Empty")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

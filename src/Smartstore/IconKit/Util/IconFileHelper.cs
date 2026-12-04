@@ -35,6 +35,16 @@ internal static class IconFileHelper
     }
 
     /// <summary>
+    /// Removes the revision and extension from a cache filename or relative path.
+    /// Kit, library and variant names may themselves contain hyphens.
+    /// </summary>
+    internal static string WithoutRevision(string path)
+    {
+        var separator = path.LastIndexOf('-');
+        return separator >= 0 ? path[..separator] : string.Empty;
+    }
+
+    /// <summary>
     /// Checks the revision format before request input becomes part of a physical filename.
     /// </summary>
     /// <param name="revision">The requested content fingerprint.</param>

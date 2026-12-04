@@ -188,8 +188,8 @@ public sealed class IconKit
 /// <summary>
 /// Describes an existing kit sprite without exposing file access.
 /// </summary>
-/// <param name="KitName">The configured kit name.</param>
+/// <param name="KitName">The kit name, or null for a browser sprite.</param>
 /// <param name="DisplayName">The display label, or the kit name when no label is configured.</param>
 /// <param name="FileName">The sprite filename.</param>
 /// <param name="Size">The file size in bytes.</param>
-public sealed record IconKitFileInfo(string KitName, string DisplayName, string FileName, long Size);
+public sealed record IconKitFileInfo(string? KitName, string DisplayName, string FileName, long Size);

@@ -96,7 +96,7 @@ public class IconServiceTests
         var lifecycle = new IconCacheLifecycle(appContext, options, recovery);
         var catalog = new IconCatalogAccessor(appContext, options, lifecycle);
         var kits = new IconKitService(appContext, catalog, lifecycle, planner, options, accessor);
-        var service = new IconService(catalog, cache, kits, areaResolver, accessor);
+        var service = new IconService(catalog, cache, kits, areaResolver, accessor, lifecycle);
         _dependencies.Add(service, (appContext, catalog, lifecycle, options, planner));
         _lifecycles.Add(lifecycle);
         return service;

@@ -27,6 +27,16 @@ public interface IIconCacheLifecycle
     /// Rejects the file if that catalog's sources have changed.
     /// </summary>
     Task TrackCacheFileAsync(IconCacheArtifact artifact, IconCatalog catalog, CancellationToken cancelToken = default);
+
+    /// <summary>
+    /// Lists obsolete kit and browser sprite files that still exist on this server.
+    /// </summary>
+    Task<IReadOnlyList<IconKitFileInfo>> GetObsoleteSpritesAsync(IconCatalog catalog, CancellationToken cancelToken = default);
+
+    /// <summary>
+    /// Immediately deletes obsolete sprite files. Other cache files retain their normal grace period.
+    /// </summary>
+    Task DeleteObsoleteSpritesAsync(IconCatalog catalog, CancellationToken cancelToken = default);
 }
 
 /// <summary>

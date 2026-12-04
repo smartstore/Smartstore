@@ -285,7 +285,44 @@ public sealed class IconCacheLifecycle : IIconCacheLifecycle, IAsyncDisposable
         }
     }
 
-    private async Task CleanupAsync(IChangeToken snapshot)
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<IconKitFileInfo>> GetObsoleteSpritesAsync(IconCatalog catalog, CancellationToken cancelToken = default)
+    {
+        await EnsureIndexAsync(catalog, cancelToken);
+        using var handle = await _gate.LockAsync();
+        EnsureCurrent(catalog.ChangeToken);
+        var sprites = new List<IconKitFileInfo>();
+        foreach (var path in _index.ObsoleteFiles.Keys.Order(StringComparer.Ordinal))
+        {
+            if (!path.EndsWith(".svg", StringComparison.Ordinal)) continue;
+
+            var file = _fileCache.GetFile(path);
+            if (!file.Exists || file.IsSymbolicLink(out _)) continue;
+
+            var name = IconFileHelper.WithoutRevision(file.Name);
+            var kit = path.StartsWith("kits/", StringComparison.Ordinal) ? name : null;
+            var label = kit == null ? name : catalog.Kits.GetValueOrDefault(kit)?.DisplayName ?? name;
+            sprites.Add(new(kit, label, file.Name, file.Length));
+        }
+
+        return sprites;
+    }
+
+    /// <inheritdoc />
+    public async Task DeleteObsoleteSpritesAsync(IconCatalog catalog, CancellationToken cancelToken = default)
+    {
+        await EnsureIndexAsync(catalog, cancelToken);
+        using var handle = await _gate.LockAsync();
+        EnsureCurrent(catalog.ChangeToken);
+        if (_validatedArtifacts != catalog.ArtifactVersion)
+        {
+            throw new IOException("The icon cache index changed. Retry with the current catalog.");
+        }
+
+        await CleanupAsync(catalog.ChangeToken, purgeSprites: true);
+    }
+
+    private async Task CleanupAsync(IChangeToken snapshot, bool purgeSprites = false)
     {
         var changed = false;
         var current = _index.CurrentFiles.Select(x => x.File).ToHashSet(StringComparer.Ordinal);
@@ -299,7 +336,7 @@ public sealed class IconCacheLifecycle : IIconCacheLifecycle, IAsyncDisposable
                 continue;
             }
 
-            if (DateTimeOffset.UtcNow - entry.Value < Retention)
+            if (purgeSprites ? !entry.Key.EndsWith(".svg", StringComparison.Ordinal) : DateTimeOffset.UtcNow - entry.Value < Retention)
             {
                 continue;
             }

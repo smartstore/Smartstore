@@ -10,6 +10,7 @@ public sealed class IconService : IIconService
 {
     private readonly IIconCatalogAccessor _catalogAccessor;
     private readonly IIconCache _cache;
+    private readonly IIconCacheLifecycle _lifecycle;
     private readonly IIconKitService _kits;
     private readonly IIconAreaResolver _areaResolver;
     private readonly IHttpContextAccessor _httpContextAccessor;
@@ -19,8 +20,10 @@ public sealed class IconService : IIconService
         IIconCache cache,
         IIconKitService kits,
         IIconAreaResolver areaResolver,
-        IHttpContextAccessor httpContextAccessor)
+        IHttpContextAccessor httpContextAccessor,
+        IIconCacheLifecycle lifecycle)
     {
+        _lifecycle = lifecycle;
         _catalogAccessor = catalogAccessor;
         _cache = cache;
         _kits = kits;
@@ -177,8 +180,17 @@ public sealed class IconService : IIconService
             }
         }
 
-        return new IconCacheSummary(kitFiles, cachedIcons.Values.OrderBy(x => x.Address, StringComparer.Ordinal).ToArray());
+        return new IconCacheSummary
+        {
+            KitFiles = kitFiles,
+            CachedIcons = cachedIcons.Values.OrderBy(x => x.Address, StringComparer.Ordinal).ToArray(),
+            ObsoleteSprites = await _lifecycle.GetObsoleteSpritesAsync(Catalog, cancelToken)
+        };
     }
+
+    /// <inheritdoc />
+    public Task DeleteObsoleteSpritesAsync(CancellationToken cancelToken = default)
+        => _lifecycle.DeleteObsoleteSpritesAsync(Catalog, cancelToken);
 
     private IconInfo Find(IconCatalog catalog, IconAddress address, string area)
     {

@@ -84,7 +84,7 @@
         <Value>Generated Icon Kits / Sprites</Value>
     </LocaleResource>
     <LocaleResource Name="KitFiles.Name">
-        <Value>Kit name</Value>
+        <Value>Kit / source</Value>
     </LocaleResource>
     <LocaleResource Name="KitFiles.FileName">
         <Value>File name</Value>
@@ -92,8 +92,17 @@
     <LocaleResource Name="KitFiles.Size">
         <Value>Size</Value>
     </LocaleResource>
+    <LocaleResource Name="KitFiles.Current">
+        <Value>Current</Value>
+    </LocaleResource>
+    <LocaleResource Name="KitFiles.Obsolete">
+        <Value>Obsolete</Value>
+    </LocaleResource>
+    <LocaleResource Name="KitFiles.DeleteObsolete">
+        <Value>Delete all obsolete sprites</Value>
+    </LocaleResource>
     <LocaleResource Name="KitFiles.Empty">
-        <Value>No current kit sprites have been generated yet.</Value>
+        <Value>No sprite files are present.</Value>
     </LocaleResource>
     <LocaleResource Name="IconCode">
         <Value>Icon code</Value>

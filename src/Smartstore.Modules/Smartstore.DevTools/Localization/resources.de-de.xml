@@ -84,7 +84,7 @@
         <Value>Erstellte Icon Kits / Sprites</Value>
     </LocaleResource>
     <LocaleResource Name="KitFiles.Name">
-        <Value>Kitname</Value>
+        <Value>Kit / Quelle</Value>
     </LocaleResource>
     <LocaleResource Name="KitFiles.FileName">
         <Value>Dateiname</Value>
@@ -92,8 +92,17 @@
     <LocaleResource Name="KitFiles.Size">
         <Value>Größe</Value>
     </LocaleResource>
+    <LocaleResource Name="KitFiles.Current">
+        <Value>Aktuell</Value>
+    </LocaleResource>
+    <LocaleResource Name="KitFiles.Obsolete">
+        <Value>Veraltet</Value>
+    </LocaleResource>
+    <LocaleResource Name="KitFiles.DeleteObsolete">
+        <Value>Alle veralteten Sprites löschen</Value>
+    </LocaleResource>
     <LocaleResource Name="KitFiles.Empty">
-        <Value>Derzeit sind keine aktuellen Kit-Sprites vorhanden.</Value>
+        <Value>Derzeit sind keine Sprite-Dateien vorhanden.</Value>
     </LocaleResource>
     <LocaleResource Name="IconCode">
         <Value>Icon-Code</Value>

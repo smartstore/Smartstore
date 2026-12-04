@@ -18,12 +18,12 @@ public sealed class IconCacheRecovery : IIconCacheRecovery
         IReadOnlySet<string> files,
         IReadOnlyCollection<IconCacheArtifact> knownFiles = null)
     {
-        var prefixes = files.Select(file => file[..(file.LastIndexOf('-') + 1)]).ToHashSet(StringComparer.Ordinal);
+        var prefixes = files.Select(IconFileHelper.WithoutRevision).ToHashSet(StringComparer.Ordinal);
         var result = new List<IconCacheArtifact>();
 
         foreach (var kit in catalog.Kits.Values)
         {
-            var prefix = $"kits/{kit.Name}-";
+            var prefix = $"kits/{kit.Name}";
             if (!prefixes.Contains(prefix)) continue;
 
             // Use the same selection as the manifest, even when an older index lists other variants.
@@ -34,7 +34,7 @@ public sealed class IconCacheRecovery : IIconCacheRecovery
             var index = _planner.GetIndex(catalog, library.Manifest.SystemName, variant.Manifest.Name);
             if (index.CanGenerate(kit.Name))
             {
-                var file = prefix + index.Plans[kit.Name].Value.Revision + ".svg";
+                var file = prefix + "-" + index.Plans[kit.Name].Value.Revision + ".svg";
                 if (files.Contains(file))
                 {
                     result.Add(new("kit", kit.Name, library.Manifest.SystemName, variant.Manifest.Name, file));
@@ -48,10 +48,10 @@ public sealed class IconCacheRecovery : IIconCacheRecovery
             {
                 var name = library.Manifest.SystemName;
                 var style = variant.Manifest.Name;
-                var prefix = $"browser/{name}-{style}-";
+                var prefix = $"browser/{name}-{style}";
                 if (!prefixes.Contains(prefix)) continue;
 
-                var file = prefix + _planner.GetLibrarySprite(catalog, name, style).Revision + ".svg";
+                var file = prefix + "-" + _planner.GetLibrarySprite(catalog, name, style).Revision + ".svg";
                 if (files.Contains(file))
                 {
                     result.Add(new("browser", null, name, style, file));
@@ -59,7 +59,7 @@ public sealed class IconCacheRecovery : IIconCacheRecovery
             }
         }
 
-        if (prefixes.Contains("kits/manifest-"))
+        if (prefixes.Contains("kits/manifest"))
         {
             var file = "kits/manifest-" + _planner.GetManifest(catalog).Revision + ".json";
             if (files.Contains(file))

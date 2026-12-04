@@ -81,14 +81,33 @@ public interface IIconService
     /// </summary>
     Task<IconCacheSummary> GetCacheSummaryAsync(CancellationToken cancelToken = default);
 
+    /// <summary>
+    /// Immediately removes obsolete kit and browser sprites on this server.
+    /// </summary>
+    Task DeleteObsoleteSpritesAsync(CancellationToken cancelToken = default);
+
 }
 
 /// <summary>
 /// Contains the cached resources available for display in diagnostics.
 /// </summary>
-/// <param name="KitFiles">Existing current kit sprites, sorted by kit name.</param>
-/// <param name="CachedIcons">Cached individual icons, sorted by address, excluding kit members and library logos.</param>
-public sealed record IconCacheSummary(IReadOnlyList<IconKitFileInfo> KitFiles, IReadOnlyList<IconSvg> CachedIcons);
+public sealed record IconCacheSummary
+{
+    /// <summary>
+    /// Existing current kit sprites, sorted by kit name.
+    /// </summary>
+    public IReadOnlyList<IconKitFileInfo> KitFiles { get; init; } = [];
+
+    /// <summary>
+    /// Cached individual icons, sorted by address, excluding kit members and library logos.
+    /// </summary>
+    public IReadOnlyList<IconSvg> CachedIcons { get; init; } = [];
+
+    /// <summary>
+    /// Obsolete sprite files still present on disk, sorted by relative path.
+    /// </summary>
+    public IReadOnlyList<IconKitFileInfo> ObsoleteSprites { get; init; } = [];
+}
 
 public static class IIconServiceExtensions
 {
