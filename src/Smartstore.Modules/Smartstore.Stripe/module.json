@@ -5,8 +5,8 @@
   "SystemName": "Smartstore.Stripe",
   "FriendlyName": "Stripe",
   "Description": "Extends the store with Stripe payment.",
-  "Version": "6.4.0",
-  "MinAppVersion": "6.4.0",
+  "Version": "7.0.0",
+  "MinAppVersion": "7.0.0",
   "Order": 1,
   "ResourceRootKey": "Plugins.Smartstore.Stripe",
   "PrivateReferences": [ "Stripe.net" ]

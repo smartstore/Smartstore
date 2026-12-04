@@ -5,8 +5,8 @@
   "Icon": "hi:delivery-truck-01?color=#E65100",
   "FriendlyName": "Default Shipping Providers",
   "Description": "Provides shipping methods for fixed rate shipping and computation based on total.",
-  "Version": "6.4.0",
-  "MinAppVersion": "6.4.0",
+  "Version": "7.0.0",
+  "MinAppVersion": "7.0.0",
   "Author": "SmartStore AG",
   "Order": 0,
   "ResourceRootKey": "Plugins.SmartStore.Shipping"
