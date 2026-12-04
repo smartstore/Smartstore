@@ -44,6 +44,9 @@ class Build : NukeBuild
 
     readonly string Version = "6.4.0";
 
+    bool IsDeployBuild => ScheduledTargets.Any(target =>
+        string.Equals(target.Name, nameof(Deploy), StringComparison.OrdinalIgnoreCase));
+
     AbsolutePath SourceDirectory => RootDirectory / "src";
     AbsolutePath TestsDirectory => RootDirectory / "test";
     AbsolutePath ArtifactsDirectory => RootDirectory / "build" / "artifacts";
@@ -84,7 +87,9 @@ class Build : NukeBuild
         .Executes(() =>
         {
             DotNetRestore(s => s
-                .SetProjectFile(Solution));
+                .SetProjectFile(Solution)
+                .When(_ => IsDeployBuild, s => s
+                    .SetProperty("SmartstoreBuildRuntime", Runtime)));
         });
 
     Target Compile => _ => _
@@ -94,6 +99,8 @@ class Build : NukeBuild
             DotNetBuild(s => s
                 .SetProjectFile(Solution)
                 .SetConfiguration(Configuration)
+                .When(_ => IsDeployBuild, s => s
+                    .SetProperty("SmartstoreBuildRuntime", Runtime))
                 .SetVerbosity(DotNetVerbosity.minimal)
                 //.SetAssemblyVersion(GitVersion.AssemblySemVer)
                 //.SetFileVersion(GitVersion.AssemblySemFileVer)
