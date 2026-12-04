@@ -263,5 +263,6 @@
 
 @mixin collapse-expanded() {
     opacity: 1;
-    transform: translate(0, 0);
+    // Let dropdowns in the expanded panel stack above adjacent content.
+    transform: none;
 }
