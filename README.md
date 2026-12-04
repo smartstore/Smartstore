@@ -56,6 +56,7 @@ The state-of-the-art architecture — with `ASP.NET Core 11`, `Entity Framework 
 - Powerful theme engine for creating or customizing themes and skins with minimal effort, thanks to theme inheritance
 - Point & Click theme configuration
 - Liquid template engine: highly flexible templating for emails and campaigns, with auto-completion and syntax highlighting
+- IconKit combines custom SVG icons and icons from multiple libraries into reusable sets
 - HTML-to-PDF converter: generates PDF documents from standard HTML templates, greatly simplifying PDF output customization
 - Consistent use of modern components such as `Vue.js`, `Sass`, and `Bootstrap` across both frontend and backend
 - Intuitive shop management through a modern, clean UI
@@ -84,7 +85,8 @@ The state-of-the-art architecture — with `ASP.NET Core 11`, `Entity Framework 
 - Comprehensive import/export framework (profiles, filters, mapping, projections, scheduling, deployment, and more)
 - Blog, forum, polls, custom pages, and HTML content
 - CMS Menu Builder: visual manager for all menu types — modify existing menus or create your own and place them anywhere
-- Modern, clean, SEO-optimized, and fully responsive `Bootstrap`-based theme
+- Flex, Smartstore's fully responsive, SEO-optimized theme built on `Bootstrap`, offers nine ready-to-use storefront designs
+- Product variant swatches support single-color and multicolor patterns, images, and text labels
 - Hierarchical SEO slug support, e.g. *samsung/galaxy/s22/32gb/white*
 - *Trusted Shops* pre-certification and full EU GDPR compliance
 - 100% compliant with German law
