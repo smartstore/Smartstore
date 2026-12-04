@@ -556,7 +556,7 @@
 		<Value>Auftrag {0} gelöscht</Value>
 	</LocaleResource>
 	<LocaleResource Name="ActivityLog.DeleteProduct">
-		<Value>Produkt ('{0}') gelöscht</Value>
+		<Value>Produkt ('{0}') in den Papierkorb verschoben</Value>
 	</LocaleResource>
 	<LocaleResource Name="ActivityLog.DeleteProductAttribute">
 		<Value>Produktattribut ('{0}') gelöscht</Value>
@@ -1371,6 +1371,12 @@
 	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Fields.Name.Hint">
 		<Value>Name des Checkout-Attributes</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Fields.Requirements">
+		<Value>Voraussetzungen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Fields.Requirements.Hint">
+		<Value>Wählen Sie Warenkorb-Regelsätze aus, die festlegen, wann das Checkout-Attribut verfügbar ist. Das Attribut ist verfügbar, sobald einer der ausgewählten Regelsätze zutrifft.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Fields.ShippableProductRequired">
 		<Value>Versandfähiges Produkt notwendig</Value>
 	</LocaleResource>
@@ -1403,12 +1409,6 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Values.EditValueDetails">
 		<Value>Attribut-Wert Details</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Values.Fields.Color">
-		<Value>RGB-Farbe</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Values.Fields.Color.Hint">
-		<Value>Legt eine Farbe für das Farbflächen-Steuerelement fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.CheckoutAttributes.Values.Fields.DisplayOrder.Hint">
 		<Value>Legt die Anzeige-Priorität fest (1 steht bspw. für das erste Element in der Liste)</Value>
@@ -1461,6 +1461,9 @@
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.EditAttributeDetails">
 		<Value>Attribut-Details bearbeiten</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.EditSwatches">
+		<Value>Farb- und Bildmuster bearbeiten</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.Alias">
 		<Value>Alias</Value>
 	</LocaleResource>
@@ -1486,7 +1489,7 @@
 		<Value>Ermöglicht die Zuordnung von Attributwerten zu Exportfeldern. Jeder Eintrag muss in einer neuen Zeile erfolgen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.ExportMappings.Note">
-		<Value>Legen Sie Zuordnungen von Attributwerten zu Exportfeldern nach dem Muster &lt;b&gt;&amp;lt;Formatpräfix&amp;gt;:&amp;lt;Export-Feldname&amp;gt;&lt;/b&gt; fest. Beispiel: &lt;b&gt;gmc:color&lt;/b&gt; exportiert beim Google Merchant Center Export die Attributwerte für Farben in das Feld &lt;b&gt;color&lt;/b&gt;. Die Zuordnungen sind nur beim Export von Attributkombinationen wirksam.</Value>
+		<Value>Legen Sie Zuordnungen von Attributwerten zu Exportfeldern nach dem folgenden Muster fest: &lt;b&gt;&amp;lt;Formatpräfix&amp;gt;:&amp;lt;Export-Feldname&amp;gt;&lt;/b&gt; fest. Beispiel: &lt;b&gt;gmc:color&lt;/b&gt; exportiert beim Google-Merchant-Center-Export die Attributwerte für Farben in das Feld &lt;b&gt;color&lt;/b&gt; und &lt;b&gt;channable:color&lt;/b&gt; beim Channable-Export. Die Zuordnungen sind nur beim Export von Attributkombinationen wirksam.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.FacetTemplateHint">
 		<Value>Suchfilter Darstellung</Value>
@@ -1505,6 +1508,36 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.Name.Hint">
 		<Value>Name des Attributes</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.ShowValueNameInSwatch">
+		<Value>Optionsnamen anzeigen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.ShowValueNameInSwatch.Hint">
+		<Value>Zeigt den Optionsnamen im Muster an. Bei eingeblendeten Preisinformationen wird der Name immer angezeigt. Das Kartenformat erfordert mindestens Größe L sowie eine Farbe oder ein Bild für jede Option.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchAspectRatio">
+		<Value>Muster-Seitenverhältnis</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchAspectRatio.Hint">
+		<Value>Legt das Höhen-Breiten-Verhältnis fest. Standard ist 1:1 (quadratisch). Es wirkt nur im Kartenformat, das ab Größe L bei aktivierter Namens- oder Preisanzeige verwendet wird, wenn jede Option eine Farbe oder ein Bild besitzt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchPriceDisplay">
+		<Value>Preisanzeige im Muster</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchPriceDisplay.Hint">
+		<Value>Zeigt verfügbare Preisinformationen im Muster an. Dafür müssen Preise sichtbar sein, mindestens Größe L eingestellt sein und jede Option eine Farbe oder ein Bild besitzen.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchShape">
+		<Value>Musterform</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchShape.Hint">
+		<Value>Legt die Musterform fest. Rund wird durch Abgerundet ersetzt, wenn Namen oder Preise im Muster erscheinen oder eine Option keine Farbe und kein Bild besitzt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchSize">
+		<Value>Mustergröße</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Fields.SwatchSize.Hint">
+		<Value>Legt die Mustergröße fest. Namen und Preise erscheinen ab Größe L im Muster, wenn jede Option eine Farbe oder ein Bild besitzt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.List.SearchAlias">
 		<Value>Alias</Value>
@@ -1526,6 +1559,9 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.OptionsSetsInfo">
 		<Value>&lt;strong&gt;{0}&lt;/strong&gt; Options-Sets und &lt;strong&gt;{1}&lt;/strong&gt; Optionen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Swatches">
+		<Value>Swatches (Farb- und Bildmuster)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Attributes.ProductAttributes.Updated">
 		<Value>Das Attribut wurde erfolgreich bearbeitet.</Value>
@@ -1746,6 +1782,12 @@
 	<LocaleResource Name="Admin.Catalog.Categories.Fields.AllowCustomersToSelectPageSize.Hint">
 		<Value>Kunden können die Listengröße mit Hilfe einer vorgegebenen Optionsliste ändern.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Categories.Fields.AllowWithdrawalBeforeShipping">
+		<Value>Widerruf vor Versand erlauben</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Categories.Fields.AllowWithdrawalBeforeShipping.Hint">
+		<Value>Legt fest, ob Artikel dieser Warengruppe noch widerrufen werden können, bevor sie versendet wurden, obwohl sie ansonsten vom Widerruf ausgeschlossen sind (Widerrufsfrist 0). Eine Einstellung am Artikel hat Vorrang. Bei mehreren Warengruppen gilt "Nein" vor "Ja". Diese Einstellung gilt ausschließlich für versandfähige Artikel.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Categories.Fields.BadgeStyle">
 		<Value>Badge-Style</Value>
 	</LocaleResource>
@@ -1797,6 +1839,12 @@
 	<LocaleResource Name="Admin.Catalog.Categories.Fields.FullName.Hint">
 		<Value>Vollständiger Name, der als Titel auf der Warengruppenseite angezeigt wird.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Categories.Fields.Icon">
+		<Value>Icon</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Categories.Fields.Icon.Hint">
+		<Value>Das Icon erscheint in der Kategorienavigation, im Hauptmenü einschließlich Dropdowns, im mobilen Menü sowie im Kategoriebaum der Administration.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Categories.Fields.IgnoreInMenus">
 		<Value>In Menüs ignorieren</Value>
 	</LocaleResource>
@@ -1816,10 +1864,10 @@
 		<Value>Listengröße für Produkte dieser Warengruppe festlegen (z.B. '12' Produkte pro Seite)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Categories.Fields.PageSizeOptions">
-		<Value>Optionen für die Listengröße</Value>
+		<Value>Seitengrößen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Categories.Fields.PageSizeOptions.Hint">
-		<Value>Kommagetrennte Liste für optionale Listengrößenänderung (z.B. 10, 5, 15, 20). Die erste Option ist die Standardgröße, wenn keine ausgewählt wurde.</Value>
+		<Value>Legt die auswählbaren Seitengrößen der Produktliste dieser Warengruppe fest. Lassen Sie das Feld leer, um die Seitengrößen der Katalog-Einstellungen zu verwenden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Categories.Fields.Parent">
 		<Value>Übergeordnete Warengruppe</Value>
@@ -1984,10 +2032,10 @@
 		<Value>Listengröße für Produkte dieses Herstellers festlegen (z.B. '12' Produkte pro Seite)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Manufacturers.Fields.PageSizeOptions">
-		<Value>Optionen für die Listengröße</Value>
+		<Value>Seitengrößen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Manufacturers.Fields.PageSizeOptions.Hint">
-		<Value>Kommagetrennte Liste für optionale Listengrößenänderung (z.B. 10, 5, 15, 20). Die erste Option ist die Standardgröße, wenn keine ausgewählt wurde.</Value>
+		<Value>Legt die auswählbaren Seitengrößen der Produktliste dieses Herstellers fest. Lassen Sie das Feld leer, um die Seitengrößen der Katalog-Einstellungen zu verwenden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Manufacturers.Fields.Picture">
 		<Value>Bild</Value>
@@ -2351,7 +2399,7 @@
 		<Value>Sie müssen das Produkt speichern, bevor Sie Checkout-Selling-Produkte hinzufügen können.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Deleted">
-		<Value>Das Produkt wurde erfolgreich gelöscht.</Value>
+		<Value>Das Produkt wurde in den Papierkorb verschoben.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Discounts">
 		<Value>Rabatte</Value>
@@ -2393,13 +2441,19 @@
 		<Value>Kundenbewertungen erlauben</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.AllowCustomerReviews.Hint">
-		<Value>Legt fest, ob Kunden Produktbewertungen vornehmen dürfen.</Value>
+		<Value>Legt fest, ob Kunden Produktbewertungen vornehmen dürfen. Damit Bewertungen auf der Produktseite angezeigt werden, muss in den Katalogeinstellungen unter „Bewertungen anzeigen…“ die Option „Auf der Produktdetailseite“ aktiviert sein.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.AllowedQuantities">
 		<Value>Benutzerdefinierte Mengenliste</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.AllowedQuantities.Hint">
-		<Value>Eine kommagetrennte Liste mit erlaubten Bestellmengen für dieses Produkt. Kunden wählen i.d.F. eine Bestellmenge aus einem Dropdown-Menü aus, anstatt eine freie Eingabe zu tätigen. Wenn dieses Feld befüllt ist, werden Min/Max/Schritt außer Kraft gesetzt.</Value>
+		<Value>Bestimmen Sie hier die Bestellmengen, die Kunden für dieses Produkt auswählen können. Wenn dieses Feld befüllt ist, werden die Einstellungen für Mindestmenge, Höchstmenge und Mengenschritt ignoriert.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Fields.AllowWithdrawalBeforeShipping">
+		<Value>Widerruf vor Versand erlauben</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Fields.AllowWithdrawalBeforeShipping.Hint">
+		<Value>Legt fest, ob dieser Artikel noch widerrufen werden kann, bevor er versendet wurde, obwohl er ansonsten vom Widerruf ausgeschlossen ist (Widerrufsfrist 0). Diese Einstellung gilt ausschließlich für versandfähige Artikel.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.ApprovedRatingSum">
 		<Value>Summe genehmigter Bewertungen</Value>
@@ -2430,6 +2484,12 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.AutomaticallyAddRequiredProducts.Hint">
 		<Value>Markieren, um diese Produkte automatisch dem Warenkorb hinzuzufügen.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Fields.Availability">
+		<Value>Verfügbarkeit</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Fields.Availability.Hint">
+		<Value>Begrenzt die Verfügbarkeit des Produkts auf diesen Zeitraum. Lassen Sie ein Feld leer, um die jeweilige Grenze offen zu lassen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.AvailableEndDateTime">
 		<Value>Verfügbar bis</Value>
@@ -2534,13 +2594,13 @@
 		<Value>Artikelzustand</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.Condition.Hint">
-		<Value>Legt den Artikelzustand fest.</Value>
+		<Value>Zustand der angebotenen Ware, z. B. neu, gebraucht oder generalüberholt. Wird für strukturierte Produktdaten und unterstützte Produktexporte verwendet. Die Anzeige im Shop wird über die Katalogeinstellungen gesteuert.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.CountryOfOriginId">
 		<Value>Herkunftsland</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.CountryOfOriginId.Hint">
-		<Value>Legt das Herkunftsland des Produktes fest.</Value>
+		<Value>Ursprungsland der Ware. Die Angabe steht für Schnittstellen und Exporte zur Verfügung. Sie bestimmt im Standard keine Steuer- oder Versandkosten.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.CustomerEntersPrice">
 		<Value>Preisvorschlag ermöglichen</Value>
@@ -2573,10 +2633,10 @@
 		<Value>Legt fest, ob der Wunschlisten-Button für dieses Produkt deaktiviert werden soll.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.DisplayOrder">
-		<Value>Reihenfolge</Value>
+		<Value>Allgemeine Sortierpriorität</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.DisplayOrder.Hint">
-		<Value>Legt die Reihenfolge fest, in der verknüpfte Produkte eines Gruppenproduktes angezeigt werden. Zusätzlich legt diese Einstellung die Reihenfolge der Treffer bei der Suche fest, sofern in den Sucheinstellungen die Sortierung nach Empfehlung aktiviert ist.</Value>
+		<Value>Legt die Reihenfolge fest, in der verknüpfte Produkte eines Gruppenproduktes angezeigt werden. Zusätzlich legt diese Einstellung die Reihenfolge der Treffer bei der Suche fest, sofern in den Sucheinstellungen die Sortierung nach Empfehlung aktiviert ist. Kleinere Werte werden zuerst angezeigt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.DisplayStockAvailability">
 		<Value>Verfügbarkeit anzeigen</Value>
@@ -2653,14 +2713,14 @@
 	<LocaleResource Name="Admin.Catalog.Products.Fields.Height">
 		<Value>Höhe</Value>
 	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.Fields.Height.Hint">
-		<Value>Die Höhe des Produktes.</Value>
-	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.HideQuantityControl">
 		<Value>Mengenauswahl auf Produktseiten ausblenden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.HideQuantityControl.Hint">
 		<Value>Blendet das Mengenauswahl-Steuerlement auf Produktseiten aus. 'Mindestbestellmenge' bestimmt i.d.F. die dem Warenkorb hinzugefügte Menge.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Fields.HomePageDisplayOrder">
+		<Value>Reihenfolge auf der Homepage</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.HomePageDisplayOrder.Hint">
 		<Value>Legt die Anzeige-Reihenfolge der Produkte auf der Homepage fest (1 steht bspw. für das erste Element in der Liste).</Value>
@@ -2678,10 +2738,10 @@
 		<Value>Legt fest, ob das Produkt ein downloadbares, digitales Produkt ist. Ein Kunde, der ein digitales Produkt kauft, kann den Download in seinem Account-Bereich im Shop durchführen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsEsd">
-		<Value>Ist elektronische Leistung</Value>
+		<Value>Elektronisch erbrachte Dienstleistung</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsEsd.Hint">
-		<Value>Legt fest, ob das Produkt elektronisch vertrieben wird und daher gemäß EU Richtlinie 2008/8/EG versteuert werden muss.</Value>
+		<Value>Bei aktivierter EU-Umsatzsteuerbehandlung wird für EU-Verbraucher die Rechnungsadresse als Steueradresse verwendet. Diese Einstellung aktiviert keine Downloadbereitstellung.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsFreeShipping">
 		<Value>Versandkostenfrei</Value>
@@ -2690,34 +2750,31 @@
 		<Value>Legt fest, ob dieses Produkt versondkostenfrei geliefert wird.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsGiftCard">
-		<Value>Ist Geschenkgutschein</Value>
+		<Value>Als Geschenkgutschein verkaufen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsGiftCard.Hint">
-		<Value>Legt fest, ob dies ein Geschenkgutschein ist.</Value>
+		<Value>Bei Bestellung dieses Produkts wird ein Geschenkgutschein erstellt. Der Gutscheintyp legt fest, ob es sich um einen virtuellen oder physischen Gutschein handelt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsRecurring">
-		<Value>Ist Abo</Value>
+		<Value>Als Abonnement verkaufen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsRecurring.Hint">
-		<Value>Legt fest, ob das Produkt ein Abonnement ist.</Value>
+		<Value>Aktiviert wiederkehrende Zahlungen für dieses Produkt. Legen Sie darunter das Zahlungsintervall und die Anzahl der Zyklen fest. Erfordert eine Zahlungsart, die wiederkehrende Zahlungen unterstützt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsShipEnabled">
 		<Value>Versand erforderlich</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsShipEnabled.Hint">
-		<Value>Legt fest, ob der Versand bei diesem Produkt möglich ist.</Value>
+		<Value>Aktivieren, wenn dieses Produkt versendet werden muss. Es wird bei der Versandberechnung berücksichtigt. Bei deaktivierter Option werden Lieferzeiten im Shop ausgeblendet. Die Verpackungseinheit ist davon unabhängig.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsTaxExempt">
-		<Value>MwSt-frei</Value>
+		<Value>Von der Umsatzsteuer befreit</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.IsTaxExempt.Hint">
-		<Value>Legt fest, ob das Produkt mehrwertsteuerfrei ist (MwSt wird für dieses Produkt während des Bestellvorganges nicht berechnet).</Value>
+		<Value>Für dieses Produkt wird im Bestellvorgang keine Umsatzsteuer berechnet.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.Length">
 		<Value>Länge</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.Fields.Length.Hint">
-		<Value>Die Länge des Produktes.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.LowestAttributeCombinationPrice">
 		<Value>Niedrigster Attributkombinationspreis</Value>
@@ -2848,9 +2905,6 @@
 	<LocaleResource Name="Admin.Catalog.Products.Fields.Published">
 		<Value>Veröffentlicht</Value>
 	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.Fields.Published.Hint">
-		<Value>Produkt veröffentlicht</Value>
-	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.QuantityControlType">
 		<Value>Steuerelement</Value>
 	</LocaleResource>
@@ -2871,9 +2925,6 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.QuantityUnit">
 		<Value>Verpackungseinheit</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.Fields.QuantityUnit.Hint">
-		<Value>Legt die Verpackungseinheit fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.RecurringCycleLength">
 		<Value>Erneuerungszeitraum</Value>
@@ -2897,13 +2948,13 @@
 		<Value>IDs der erforderlichen Produkte</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.RequiredProductIds.Hint">
-		<Value>Komma-getrennte Liste der IDs der erforderlichen Produkte. ACHTUNG: Es dürfen keine zirkulären Bezüge entstehen (z.B., A erfordert B, und B erfordert A).</Value>
+		<Value>Wählen Sie die Produkte aus, die zusammen mit diesem Produkt bestellt werden müssen. Stellen Sie sicher, dass sie für Kunden verfügbar sind; andernfalls kann auch dieses Produkt nicht in den Warenkorb gelegt werden. Vermeiden Sie zirkuläre Abhängigkeiten.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.RequireOtherProducts">
-		<Value>Andere Produkte erforderlich</Value>
+		<Value>Weitere Produkte müssen mitbestellt werden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.RequireOtherProducts.Hint">
-		<Value>Zu diesem Produkt müssen weitere Produkte mitbestellt werden.</Value>
+		<Value>Die ausgewählten Zusatzprodukte müssen zusammen mit diesem Produkt bestellt werden. Aktivieren Sie das automatische Hinzufügen, um sie automatisch in den Warenkorb zu legen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.SampleDownload">
 		<Value>Beispiel-Download-Datei</Value>
@@ -2957,10 +3008,10 @@
 		<Value>Legt fest, ob dieses Produkt Zugriffsbeschränkungen unterliegt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.TaxCategory">
-		<Value>Steuersatz</Value>
+		<Value>Steuerkategorie</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.TaxCategory.Hint">
-		<Value>Legt den Steuersatz für dieses Produkt fest. Steuersätze werden unter "Verwaltung - Steuern - Steuersätze" festgelegt.</Value>
+		<Value>Wählen Sie die Steuerkategorie des Produkts. Der Steueranbieter ermittelt daraus und anhand der Steueradresse den anzuwendenden Steuersatz.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.UnlimitedDownloads">
 		<Value>Unbegrenztes Downloaden</Value>
@@ -2983,14 +3034,8 @@
 	<LocaleResource Name="Admin.Catalog.Products.Fields.Weight">
 		<Value>Gewicht</Value>
 	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.Fields.Weight.Hint">
-		<Value>Legt das Gewicht des Produktes fest.</Value>
-	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.Width">
 		<Value>Breite</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.Fields.Width.Hint">
-		<Value>Legt die Breite des Produktes fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Fields.WithdrawalPeriodDays">
 		<Value>Widerrufsfrist</Value>
@@ -3027,6 +3072,24 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.GroupedProductConfiguration.Title">
 		<Value>Listentitel der verknüpften Produkte</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Groups.Restrictions">
+		<Value>Veröffentlichung und Verfügbarkeit</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Groups.SalesOptions">
+		<Value>Verkaufsoptionen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Groups.SalesOptions.Info">
+		<Value>Hier legen Sie fest, ob zum Produkt weitere Artikel mitbestellt werden müssen oder ob es als Geschenkgutschein oder Abonnement verkauft wird. Aktivieren Sie eine Option, um die zugehörigen Einstellungen einzublenden.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Groups.Shipping">
+		<Value>Versand, Maße und Einheiten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Groups.Shipping.Info">
+		<Value>Die Verpackungseinheit legt fest, wie Produktmengen im Shop bezeichnet werden, zum Beispiel als Stück, Packung oder Paar. Sie erscheint bei der Mengenauswahl und im Warenkorb neben der Anzahl. Gewicht und Maße können je nach Versandanbieter die Versandkosten beeinflussen und werden bei aktivierten Katalogeinstellungen auf der Produktseite angezeigt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.Groups.Taxes">
+		<Value>Steuern</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Imported">
 		<Value>Produkte wurden erfolgreich importiert</Value>
@@ -3084,6 +3147,12 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.List.SearchProductType.Hint">
 		<Value>Nach einem Produkttyp suchen.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.List.SearchWithCategories">
+		<Value>Mit Warengruppenzuordnung</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.List.SearchWithManufacturers">
+		<Value>Mit Herstellerzuordnung</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.List.SearchWithOrders">
 		<Value>Mit Auftragszuordnungen</Value>
@@ -3227,7 +3296,7 @@
 		<Value>Vorherige Attribut-Kombination öffnen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.AttributeCombinations.SelectAttributes">
-		<Value>Bestimmen Sie die Attribute für die neue Kombination</Value>
+		<Value>Legen Sie die Attribute für die Kombination fest</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.AttributeCombinations.Short">
 		<Value>Kombinationen</Value>
@@ -3282,12 +3351,6 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.Attributes.Values.Fields.Alias.Hint">
 		<Value>SEO-konformer URL-Alias für Suchfilter (optional).</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.Attributes.Values.Fields.ColorSquaresRgb">
-		<Value>RGB-Farbe</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.Attributes.Values.Fields.ColorSquaresRgb.Hint">
-		<Value>Wählen Sie eine Farbe die mit dem Farbflächen-Attribut-Steuerelement genutzt werden soll:</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.Attributes.Values.Fields.DisplayOrder.Hint">
 		<Value>Legt die Reihenfolge fest, nach der die Attribute angezeigt werden.</Value>
@@ -3369,6 +3432,9 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.SaveBeforeEdit">
 		<Value>Die Produktvariante muss zunächst gespeichert werden, um eine Zuordnung vornehmen zu können</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Catalog.Products.ProductVariantAttributes.SwatchInfo">
+		<Value>Legen Sie hier abweichende Einstellungen fest, wenn Sie die Vorgaben des Attributs für dieses Produkt überschreiben möchten.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Catalog.Products.Promotion">
 		<Value>Promotion</Value>
@@ -3515,7 +3581,10 @@
 		<Value>Preise</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.CatalogSettings.ProductDisplay">
-		<Value>Produktdarstellung</Value>
+		<Value>Übergreifende Produkteinstellungen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.CatalogSettings.ProductDisplay.Info">
+		<Value>Diese Einstellungen werden an mehreren Stellen im Shop verwendet. Beispielsweise steuert die Artikelnummer-Anzeige auch die Darstellung bei Bestellungen; die Einstellung für Platzhalterbilder wirkt unter anderem bei Produkten und im Warenkorb.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.CheckUpdate">
 		<Value>Auf Aktualisierung prüfen</Value>
@@ -3567,6 +3636,9 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.Activate">
 		<Value>Aktivieren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.AddEntry">
+		<Value>Eintrag hinzufügen…</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.AddNew">
 		<Value>Neu</Value>
@@ -3624,6 +3696,30 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.Clear">
 		<Value>Zurücksetzen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ClickToSetDifferentValue">
+		<Value>Klicken, um den Standardwert für diese Einstellung zu überschreiben.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ClickToSetValue">
+		<Value>Kein Wert gesetzt (Standard). Klicken, um einen Wert festzulegen.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ColorPalette.AddColor">
+		<Value>Farbe hinzufügen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ColorPalette.Color">
+		<Value>Farbe</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ColorPalette.Color.Hint">
+		<Value>Legen Sie bis zu vier Farben für diesen Attributwert fest. Die Farben werden nur angezeigt, wenn das Attribut als Swatches (Farb- und Bildmuster) dargestellt wird.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ColorPalette.PrimaryColorRequired">
+		<Value>Wählen Sie zuerst die Hauptfarbe aus, bevor Sie weitere Farben hinzufügen.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ColorPalette.RemoveColor">
+		<Value>Dieses Farbfeld entfernen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ColorPalette.TooManyColors">
+		<Value>Es können maximal {0} Farben angegeben werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.ConfigurationNotRequired">
 		<Value>Konfiguration ist nicht erforderlich</Value>
@@ -3811,6 +3907,9 @@
 	<LocaleResource Name="Admin.Common.HttpStatus">
 		<Value>HTTP-Status {0} ({1}).</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Common.Icons">
+		<Value>Icons</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Common.Ignore">
 		<Value>Ignorieren</Value>
 	</LocaleResource>
@@ -3833,7 +3932,7 @@
 		<Value>Info</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.InvalidFileName">
-		<Value>Ungültiger Dateiname.</Value>
+		<Value>Ungültiger Dateiname "{0}".</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.IsPublished">
 		<Value>Veröffentlicht</Value>
@@ -3883,6 +3982,9 @@
 	<LocaleResource Name="Admin.Common.Of">
 		<Value>von</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Common.Overwritten">
+		<Value>Abweichend: {0}.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Common.PDF">
 		<Value>PDF</Value>
 	</LocaleResource>
@@ -3922,8 +4024,14 @@
 	<LocaleResource Name="Admin.Common.RecordsTake.Hint">
 		<Value>Legt die maximale Anzahl der zu verarbeitenden Datensätze fest.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Common.Reorder">
+		<Value>Reihenfolge ändern (Pfeiltasten hoch/runter)</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Common.Reset">
 		<Value>Auf Standardwerte zurücksetzen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.ResetToDefault">
+		<Value>Auf den Standardwert zurücksetzen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.ResourceNotFound">
 		<Value>Die gewünschte Ressource wurde nicht gefunden.</Value>
@@ -3992,7 +4100,7 @@
 		<Value>Auf Shops begrenzt</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.Store.LimitedTo.Hint">
-		<Value>Legt fest, ob der Eintrag nur für bestimmte Shops verfügbar ist.</Value>
+		<Value>Legt fest, ob das Objekt nur für bestimmte Shops verfügbar ist.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.Store.SearchFor">
 		<Value>Shop</Value>
@@ -4017,6 +4125,18 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.TaskSuccessfullyProcessed">
 		<Value>Der Vorgang wurde erfolgreich ausgeführt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.TaxCalculator.Disable">
+		<Value>Automatische Brutto-/Netto-Umrechnung deaktivieren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.TaxCalculator.Enable">
+		<Value>Automatische Brutto-/Netto-Umrechnung aktivieren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.TaxCalculator.NoCalculation">
+		<Value>Eine automatische Brutto-/Netto-Umrechnung ist nicht möglich (z.B. aufgrund unterschiedlicher Steuersätze).</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Common.TaxPercent">
+		<Value>Steuer %</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Common.TotalRows">
 		<Value>Zeilen insgesamt</Value>
@@ -4900,6 +5020,12 @@
 	<LocaleResource Name="Admin.Configuration.Payment.Methods.Configure">
 		<Value>Konfiguration</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.EnableOrderRecovery">
+		<Value>Fehlende Aufträge wiederherstellen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.EnableOrderRecovery.Hint">
+		<Value>Legt fest, ob ein fehlender Auftrag wiederhergestellt werden soll, wenn eine Webhook-Nachricht über eine erfolgreiche Zahlung eingeht.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Payment.Methods.Fields.RecurringPaymentType">
 		<Value>Abo Zahlungen</Value>
 	</LocaleResource>
@@ -4920,6 +5046,24 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Payment.Methods.FullDescription.Hint">
 		<Value>Legt eine vollständige Beschreibung der Zahlungsmethode fest. Sie erscheint in der Zahlungsliste im Kassenbereich.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.NoMatchingCartHash">
+		<Value>Die Bestellung kann nicht wiederhergestellt werden. Der aktuelle Warenkorb-Hash {0} stimmt nicht mit dem ursprünglichen Warenkorb-Hash {1} überein.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.NoMatchingCartTotal">
+		<Value>Die Bestellung kann nicht wiederhergestellt werden. Der aktuelle Warenkorb-Gesamtbetrag {0} stimmt nicht mit dem bezahlten Betrag {1} überein.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.OrderRecoveryMaxAgeHours">
+		<Value>Fehlenden Auftrag nur bis x Stunden nach Zahlung wiederherstellen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.OrderRecoveryMaxAgeHours.Hint">
+		<Value>Legt fest, wie viele Stunden nach Abschluss einer Zahlung ein fehlender Auftrag automatisch wiederhergestellt werden darf. Ist die Zahlung älter als der angegebene Wert, wird keine automatische Wiederherstellung mehr durchgeführt. 0 bedeutet unbegrenztes Alter. Standard ist 24 Stunden.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.OrderRecoveryMinAgeSeconds">
+		<Value>Fehlenden Auftrag x Sekunden nach Zahlung wiederherstellen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Payment.Methods.OrderRecoveryMinAgeSeconds.Hint">
+		<Value>Legt fest, wie viele Sekunden nach Zahlung vergehen müssen, damit ein fehlender Auftrag wiederhergestellt wird. Der Wert sollte nicht zu klein sein, um dem Bestellvorgang genügend Zeit für den Abschluss zu geben. Standard ist 10 Sekunden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Payment.Methods.Requirements">
 		<Value>Voraussetzungen</Value>
@@ -5269,6 +5413,9 @@
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog">
 		<Value>Katalog-Einstellungen</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.AdditionalProductOverviews">
+		<Value>Weitere Produktübersichten</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.AllowAnonymousUsersToEmailAFriend">
 		<Value>Gästen erlauben, E-Mails an Freunde zu versenden</Value>
 	</LocaleResource>
@@ -5282,10 +5429,10 @@
 		<Value>Legt fest, ob Gäste Produktbewertungen verfassen dürfen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.AllowDifferingEmailAddressForEmailAFriend">
-		<Value>Zulassen einer anderen E-Mail-Adresse für die Weiterleitung an einen Freund</Value>
+		<Value>Abweichende E-Mail-Adresse erlauben</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.AllowDifferingEmailAddressForEmailAFriend.Hint">
-		<Value>Legt fest, ob Kunden eine andere E-Mail-Adresse angeben dürfen als die, mit der sie sich im Shop registriert haben.</Value>
+		<Value>Legt fest, ob Kunden ihre eigene E-Mail-Adresse im Weiterempfehlungsformular ändern dürfen. Andernfalls wird die Adresse aus dem Kundenkonto verwendet und kann nicht bearbeitet werden. Aktivieren Sie diese Option auch, wenn Gäste Produkte per E-Mail weiterempfehlen dürfen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.AllowProductSorting">
 		<Value>Produktsortierung zulassen</Value>
@@ -5297,7 +5444,7 @@
 		<Value>Änderung der Produktansicht zulassen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.AllowProductViewModeChanging.Hint">
-		<Value>Legt fest, ob der Ansichtsmodus verändert werden kann.</Value>
+		<Value>Zeigt Kunden einen Umschalter zwischen Raster- und Listenansicht in Produktlisten an. Die anfängliche Darstellung legen Sie mit „Standardansicht“ fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.AskQuestionEnabled">
 		<Value>'Produktanfragen' ermöglichen</Value>
@@ -5336,22 +5483,34 @@
 		<Value>Aktiviert den Produktvergleich.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultPageSizeOptions">
-		<Value>Auswahlmöglichkeiten für Seitengröße</Value>
+		<Value>Seitengrößen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultPageSizeOptions.Hint">
-		<Value>Kommagetrennte Liste mit Optionen für Seitengröße, die ein Kunde in Produktlisten wählen kann.</Value>
+		<Value>Legt die auswählbaren Seitengrößen in Produktlisten fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultProductListPageSize">
-		<Value>Anzahl pro Seite angezeigter Produkte</Value>
+		<Value>Produkte pro Seite</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultProductListPageSize.Hint">
-		<Value>Legt die Anzahl der pro Seite angezeigten Produkte in einer Produktliste fest.</Value>
+		<Value>Legt fest, wie viele Produkte auf einer Produktlistenseite angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultSortOrderMode">
 		<Value>Standardsortierreihenfolge für Produkte</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultSortOrderMode.Hint">
 		<Value>Legt die Standardsortierreihenfolge für Produkte fest.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultSwatchShape">
+		<Value>Standardform von Swatches (Farb- und Bildmuster)</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultSwatchShape.Hint">
+		<Value>Legt die Standardform der Muster fest. Sie kann bei Produkt- und Checkoutattributen sowie bei einzelnen Produkten überschrieben werden. Standard ist "Abgerundet".</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultSwatchSize">
+		<Value>Standardgröße von Swatches (Farb- und Bildmuster)</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultSwatchSize.Hint">
+		<Value>Legt die Standardgröße der Muster fest. Sie kann bei Produkt- und Checkoutattributen sowie bei einzelnen Produkten überschrieben werden. Empfohlen wird Größe M.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DefaultViewMode">
 		<Value>Standard Listendarstellung</Value>
@@ -5378,16 +5537,16 @@
 		<Value>Legt die Darstellungsart von Lieferzeiten auf Produktdetailseiten fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DisplayAllImagesNumber">
-		<Value>Ab dieser Bildanzahl nur Bilder der gewählten Variante anzeigen</Value>
+		<Value>Alle Produktbilder anzeigen bis</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.DisplayAllImagesNumber.Hint">
-		<Value>Sobald diese Bildanzahl erreicht ist, werden nur noch die Bilder der gewählten Variante angezeigt. Bei weniger Bildern werden weiterhin alle Bilder angezeigt.</Value>
+		<Value>Legt fest, bis zu welcher Gesamtzahl alle Produktbilder angezeigt werden. Bei mehr Bildern zeigt die Galerie nur Bilder der gewählten Variante und Bilder ohne Variantenzuordnung. Die Grenze kann für jedes Produkt individuell festgelegt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.EmailAFriendEnabled">
-		<Value>Tell-a-Friend aktivieren</Value>
+		<Value>Weiterempfehlung per E-Mail aktivieren</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.EmailAFriendEnabled.Hint">
-		<Value>User können Freunden eine E-Mail senden.</Value>
+		<Value>Legt fest, ob Kunden ein Produkt per E-Mail weiterempfehlen können.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.EnableHtmlTextCollapser">
 		<Value>Langtexte kürzen</Value>
@@ -5414,7 +5573,7 @@
 		<Value>Legt fest, ob das Standardbild bei Warengruppen ausgeblendet werden soll. Das Standardbild wird angezeigt, wenn der Warengruppe kein Bild zugeordnet ist.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.HideManufacturerDefaultPictures">
-		<Value>Standardbild bei Herstellern ausblenden</Value>
+		<Value>Hersteller-Platzhalterbilder ausblenden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.HideManufacturerDefaultPictures.Hint">
 		<Value>Legt fest, ob das Standardbild bei Herstellern ausgeblendet werden soll. Das Standardbild wird angezeigt, wenn dem Hersteller kein Bild zugeordnet ist.</Value>
@@ -5432,10 +5591,10 @@
 		<Value>Legt die Höhe (in Pixel) des gekürzten Langtextes fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IgnoreFeaturedProducts">
-		<Value>Ignoriere empfohlene Produkte</Value>
+		<Value>Top-Produkte-Block ausblenden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IgnoreFeaturedProducts.Hint">
-		<Value>Deaktiviert die Anzeige empfohlener Produkte im Shop. Dies kann die Performance erhöhen.</Value>
+		<Value>Deaktiviert den separaten Top-Produkte-Block auf Warengruppen- und Markenseiten. Ob Top-Produkte in der normalen Produktliste erscheinen, wird durch „Top-Produkte in Listen anzeigen“ festgelegt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeFeaturedProductsInNormalLists">
 		<Value>Top-Produkte in Listen anzeigen</Value>
@@ -5444,22 +5603,31 @@
 		<Value>Legt fest, ob Top-Produkte sowohl in den Produkt- als auch in den Filterlisten angezeigt werden sollen. Ansonsten erscheinen sie nur oberhalb in der Top-Produktliste.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeFeaturedProductsInSubPages">
-		<Value>Top-Produkte auch in Unterseiten anzeigen</Value>
+		<Value>Top-Produkte</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeFeaturedProductsInSubPages.Hint">
 		<Value>Unterseite: Listenindex größer 1 oder mind. ein aktiver Filter.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeFullDescriptionInCompareProducts">
-		<Value>Komplette Beschreibung beim Produktvergleich einbeziehen</Value>
+		<Value>Komplette Beschreibung</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeFullDescriptionInCompareProducts.Hint">
 		<Value>Legt fest, ob beim Produktvergleich die komplette Produktbeschreibung einbezogen werden soll.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeInCompareProducts">
+		<Value>Beim Produktvergleich einbeziehen…</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeShortDescriptionInCompareProducts">
-		<Value>Kurzbeschreibung beim Produktvergleich einbeziehen</Value>
+		<Value>Kurzbeschreibung</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.IncludeShortDescriptionInCompareProducts.Hint">
 		<Value>Legt fest, ob beim Produktvergleich die Kurzbeschreibung angezeigt werden soll.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.KeepOnSubPages">
+		<Value>Beim Blättern und Filtern beibehalten…</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.KeepOnSubPages.Hint">
+		<Value>Legt fest, welche Inhalte ab Seite 2 der Produktliste und bei aktiven Filtern weiterhin angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.LabelAsNewByAvailableDate">
 		<Value>Als "neu" anhand des Verfügbarkeitsdatums kennzeichnen</Value>
@@ -5473,20 +5641,32 @@
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.LabelAsNewForMaxDays.Hint">
 		<Value>Legt die Anzahl Tage fest, die das Produkt in der Liste mit einer "NEU"-Kennzeichnung versehen werden soll. Lassen Sie das Feld leer, um die Funktion zu deaktivieren.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.LegalInfoInLists">
+		<Value>Rechtliche Hinweise in Produktlisten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.LegalInfoInLists.Hint">
+		<Value>Legt fest, welche Hinweise zu Steuer und Versandkosten in der Listenansicht und im Produktvergleich angezeigt werden. Ohne Auswahl wird kein Hinweis angezeigt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.LegalInfoInProductDetail">
+		<Value>Rechtliche Hinweise auf der Produktseite</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.LegalInfoInProductDetail.Hint">
+		<Value>Legt fest, welche Hinweise zu Steuer und Versandkosten auf der Produktseite angezeigt werden. Ohne Auswahl wird kein Hinweis angezeigt. Ein Transportzuschlag wird immer angezeigt.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.LinkManufacturerLogoInLists">
-		<Value>Marken-Logo verlinken</Value>
+		<Value>Markenlogo verlinken</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ManufacturerItemsToDisplayInOffCanvasMenu">
-		<Value>Anzahl der anzuzeigenden Hersteller im OffCanvas-Menu</Value>
+		<Value>Maximale Herstelleranzahl im OffCanvas-Menü</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ManufacturerItemsToDisplayInOffCanvasMenu.Hint">
-		<Value>Bestimmt die Anzahl der anzuzeigenden Hersteller im OffCanvas-Menu.</Value>
+		<Value>Legt fest, wie viele Hersteller höchstens im OffCanvas-Menü angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ManufacturerItemsToDisplayOnHomepage">
-		<Value>Anzahl der anzuzeigenden Hersteller auf der Homepage</Value>
+		<Value>Maximale Herstelleranzahl auf der Startseite</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ManufacturerItemsToDisplayOnHomepage.Hint">
-		<Value>Bestimmt die Anzahl der anzuzeigenden Hersteller auf der Homepage.</Value>
+		<Value>Legt fest, wie viele Hersteller höchstens auf der Startseite angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.MaxItemsToDisplayInCatalogMenu">
 		<Value>Maximale Anzahl von Elementen im Katalogmenü</Value>
@@ -5498,10 +5678,10 @@
 		<Value>Allgemein</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.NotifyStoreOwnerAboutNewProductReviews">
-		<Value>Admin über neue Bewertungen informieren</Value>
+		<Value>Über neue Bewertungen per E-Mail informieren</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.NotifyStoreOwnerAboutNewProductReviews.Hint">
-		<Value>Administrator über neue Produktbewertungen informieren.</Value>
+		<Value>Legt fest, ob der Shop-Betreiber bei einer neuen Produktbewertung per E-Mail benachrichtigt wird.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.NumberOfBestsellersOnHomepage">
 		<Value>Anzahl der angezeigten Bestseller</Value>
@@ -5515,11 +5695,17 @@
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.NumberOfProductTags.Hint">
 		<Value>Anzahl der angezeigten Produkt-Tags</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductContactGroup">
+		<Value>Produktanfragen &amp; Weiterempfehlungen</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductDetailSettings">
 		<Value>Produktdetail</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductListSettings">
 		<Value>Produktlisten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductReviewsGroup">
+		<Value>Produktbewertungen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductReviewsMustBeApproved">
 		<Value>Produktbewertungen müssen genehmigt werden</Value>
@@ -5528,16 +5714,16 @@
 		<Value>Produktbewertungen müssen vor der Veröffentlichung genehmigt werden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductsAlsoPurchasedEnabled">
-		<Value>"Auch gekaufte Produkte" aktivieren</Value>
+		<Value>„Auch gekauft“ aktivieren</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductsAlsoPurchasedEnabled.Hint">
-		<Value>Zeigt dem Kunden was andere Kunden, die auch dieses Produkt gekauft haben, sonst noch gekauft haben.</Value>
+		<Value>Legt fest, ob auf der Produktdetailseite Produkte angezeigt werden, die zusammen mit diesem Produkt bestellt wurden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductsAlsoPurchasedNumber">
-		<Value>Angezeigte Anzahl der "auch gekauften Produkte"</Value>
+		<Value>Maximale Produktanzahl</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductsAlsoPurchasedNumber.Hint">
-		<Value>Zeigt die Anzahl der von anderen Kunden "auch gekauften Produkte".</Value>
+		<Value>Legt fest, wie viele Produkte im Bereich „Auch gekauft“ höchstens angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductsByTagAllowCustomersToSelectPageSize">
 		<Value>Kunden erlauben, die Seitengröße bei "Produkte nach Tags" zu ändern</Value>
@@ -5557,6 +5743,9 @@
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductSearchPageSize.Hint">
 		<Value>Legt die Seitengröße für Suchergebnisse bei der Produkt-Suche fest.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ProductTileContent">
+		<Value>Inhalt der Produktkacheln</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyAddedProductsAllowCustomersToSelectPageSize">
 		<Value>Kunden können die angezeigte Anzahl von neuen Produkten pro Seite festlegen</Value>
 	</LocaleResource>
@@ -5564,16 +5753,16 @@
 		<Value>Legt fest, ob Kunden die angezeigte Anzahl von neuen Produkten aus einer vordefinierten Liste selbst auswählen können.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyAddedProductsEnabled">
-		<Value>"Kürzlich hinzugefügte Produkte" aktivieren</Value>
+		<Value>„Neu eingetroffen“ aktivieren</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyAddedProductsEnabled.Hint">
-		<Value>Ermöglicht Kunden kürzlich hinzugefügte Produkte anzusehen.</Value>
+		<Value>Legt fest, ob Kunden die zuletzt hinzugefügten Produkte auf der Seite „Neu eingetroffen“ ansehen können.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyAddedProductsNumber">
-		<Value>Angezeigte Zahl der "kürzlich hinzugefügten Produkte"</Value>
+		<Value>Maximale Produktanzahl</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyAddedProductsNumber.Hint">
-		<Value>Legt die maximale Anzahl der angezeigten Produkte in "kürzlich hinzugefügte Produkte" fest.</Value>
+		<Value>Legt fest, wie viele Produkte im Bereich „Neu eingetroffen“ höchstens angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyAddedProductsPageSize">
 		<Value>Anzahl Produkte pro Seite der Seite "Neuheiten"</Value>
@@ -5588,16 +5777,19 @@
 		<Value>Komma getrennte Liste (z.B. 10, 5, 15, 20). Legt die Auswahl der Anzahl anzuzeigender Produkte pro Seite für den Kunden fest. Der erste Wert ist der Standardwert.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyViewedProductsEnabled">
-		<Value>Zeige "kürzlich angesehene Produkte"</Value>
+		<Value>„Zuletzt angesehen“ aktivieren</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyViewedProductsEnabled.Hint">
-		<Value>Kunden können eine Liste kürzlich angesehener Produkte einsehen.</Value>
+		<Value>Legt fest, ob Kunden ihre zuletzt angesehenen Produkte auf einer eigenen Übersichtsseite und in ergänzenden Produktübersichten im Shop sehen können.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyViewedProductsNumber">
-		<Value>Anzahl Produkte in "kürzlich angesehene Produkte"</Value>
+		<Value>Maximale Produktanzahl</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.RecentlyViewedProductsNumber.Hint">
-		<Value>Legt die Anzahl der sichtbaren Produkte in der Liste der kürzlich angesehenen Produkte fest.</Value>
+		<Value>Legt fest, wie viele Produkte im Bereich „Zuletzt angesehen“ höchstens angezeigt werden.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ReviewsDisplay">
+		<Value>Bewertungen anzeigen…</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.SearchMinAssociatedProductsCount">
 		<Value>Minimale Anzahl verknüpfter Produkte für Suche</Value>
@@ -5630,73 +5822,73 @@
 		<Value>Bei der Berechnung der Anzahl der Produkte in einer Warengruppe werden Unterwarengruppen mit einbezogen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowColorSquaresInLists">
-		<Value>Zeige Farbvarianten in Produktlisten</Value>
+		<Value>Farbvarianten</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowColorSquaresInLists.Hint">
 		<Value>Legt fest, ob die Farben des ersten Farbattributes auch in Produktlisten angezeigt werden sollen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDefaultDeliveryTime">
-		<Value>Zeige Standard-Lieferzeit</Value>
+		<Value>Standard-Lieferzeit verwenden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDefaultDeliveryTime.Hint">
-		<Value>Bestimmt ob die Standard-Lieferzeit für ein Produkt angezeigt wird, wenn dem Produkt keine Lieferzeit zugewiesen wurde.</Value>
+		<Value>Legt fest, ob die Standard-Lieferzeit verwendet wird, wenn dem Produkt keine Lieferzeit zugewiesen ist.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDefaultQuantityUnit">
-		<Value>Zeige die Standard-Verpackungseinheit</Value>
+		<Value>Standard-Verpackungseinheit verwenden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDefaultQuantityUnit.Hint">
-		<Value>Zeige die Standard-Verpackungseinheit, falls für das Produkt keine Verpackungseinheit festgelegt ist.</Value>
+		<Value>Legt fest, ob die Standard-Verpackungseinheit verwendet wird, wenn dem Produkt keine Verpackungseinheit zugewiesen ist.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDescriptionInSubPages">
-		<Value>Seitenbeschreibungen auch in Unterseiten anzeigen</Value>
+		<Value>Seitenbeschreibungen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDescriptionInSubPages.Hint">
-		<Value>Unterseite: Listenindex größer 1 oder mind. ein aktiver Filter.</Value>
+		<Value>Zeigt Beschreibungen von Warengruppen und Marken auch ab Seite 2 der Produktliste und bei aktiven Filtern an.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDimensions">
-		<Value>Abmessungen anzeigen</Value>
+		<Value>Abmessungen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowDimensions.Hint">
-		<Value>Zeigt die Maße des Produktes an.</Value>
+		<Value>Legt fest, ob Breite, Höhe und Länge auf der Produktdetailseite, in der Listenansicht von Produktlisten und im Produktvergleich angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowGtin">
-		<Value>EAN anzeigen</Value>
+		<Value>GTIN</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowGtin.Hint">
 		<Value>Legt fest, ob die EAN Nummer im Shop angezeigt werden soll.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowLinkedAttributeValueImage">
-		<Value>Bild zu verknüpften Produkten anzeigen</Value>
+		<Value>Produktbild in der Variantenauswahl anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowLinkedAttributeValueImage.Hint">
-		<Value>Bestimmt, ob bei Werten von Variantattributen das Bild von verknüpften Produkten angezeigt werden soll.</Value>
+		<Value>Legt fest, ob bei Variantenoptionen mit Produktverknüpfung das erste Bild des verknüpften Produkts als Vorschaubild verwendet wird. Die Darstellung hängt vom Auswahltyp des Variantenattributs ab.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowLinkedAttributeValueQuantity">
-		<Value>Menge verknüpfter Produkte anzeigen</Value>
+		<Value>Produktmenge in der Variantenauswahl anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowLinkedAttributeValueQuantity.Hint">
-		<Value>Bestimmt, ob bei Werten von Variantattributen die Menge von verknüpften Produkten angezeigt werden soll.</Value>
+		<Value>Legt fest, ob bei Variantenoptionen mit Produktverknüpfung die hinterlegte Stückzahl vor dem Namen angezeigt wird, beispielsweise „2 x Ersatzakku“. Die Angabe erscheint nur bei Mengen größer als 1 und wenn der Kunde Preise sehen darf.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerInGridStyleLists">
-		<Value>Zeige Hersteller/Marke in Produktlisten</Value>
+		<Value>Hersteller/Marke</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerInGridStyleLists.Hint">
 		<Value>Legt fest, ob der Markenname auch in Rasterstil Produktlisten angezeigt werden sollen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerInProductDetail">
-		<Value>Hersteller anzeigen</Value>
+		<Value>Hersteller/Marke</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerInProductDetail.Hint">
 		<Value>Bestimmt ob der Hersteller eines Produktes auf Produktdetailseiten angezeigt wird.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerLogoInLists">
-		<Value>Zeige Marken-Logo statt -Name</Value>
+		<Value>Markenlogo statt Markenname</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerLogoInLists.Hint">
 		<Value>Legt fest, ob das Marken-Logo in Produktlisten dargestellt werden soll (nicht anwendbar in Rasteransicht). Wenn kein Logo hochgeladen wurde, wird grundsätzlich der Name angezeigt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerPartNumber">
-		<Value>Hersteller-Produktnummer anzeigen</Value>
+		<Value>Herstellerartikelnummer</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerPartNumber.Hint">
 		<Value>Legt fest, ob die Hersteller-Produktnummer im Shop angezeigt werden soll.</Value>
@@ -5705,22 +5897,22 @@
 		<Value>Herstellerbilder in Listen anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerPictures.Hint">
-		<Value>Bestimmt ob Herstellerbilder in Listen angezeigt werden sollen. Diese Einstellung betrifft alle partiellen Herstellerlisten im Shop (z.B. Homepage, OffCanvas-Menu).</Value>
+		<Value>Legt fest, ob Herstellerbilder in den Herstellerlisten auf der Startseite und im OffCanvas-Menü angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerPicturesInProductDetail">
-		<Value>Bilder von Herstellern anzeigen</Value>
+		<Value>Markenlogo</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturerPicturesInProductDetail.Hint">
 		<Value>Legt fest, ob Herstellerbilder auf der Produktdetailseite angezeigt werden sollen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturersInOffCanvas">
-		<Value>Zeige Hersteller in OffCanvas-Menu</Value>
+		<Value>Hersteller im OffCanvas-Menü anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturersInOffCanvas.Hint">
-		<Value>Legt fest, ob Hersteller im OffCanvas-Menu angezeigt werden.</Value>
+		<Value>Legt fest, ob Hersteller im OffCanvas-Menü angezeigt werden. Das ist das seitlich eingeblendete Navigationsmenü, das Kunden über die Menü-Schaltfläche auf mobilen Endgeräten öffnen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturersOnHomepage">
-		<Value>Zeige Hersteller auf Startseite</Value>
+		<Value>Hersteller auf der Startseite anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowManufacturersOnHomepage.Hint">
 		<Value>Legt fest, ob Hersteller auf der Startseite angezeigt werden.</Value>
@@ -5732,25 +5924,28 @@
 		<Value>Bestimmt ob beliebte Produkt-Tags auf der Startseite angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductCondition">
-		<Value>Artikelzustand anzeigen</Value>
+		<Value>Artikelzustand</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductCondition.Hint">
 		<Value>Legt fest, ob der Artikelzustand im Shop angezeigt werden soll.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductInformation">
+		<Value>Produktinformationen anzeigen…</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductOptionsInLists">
-		<Value>Zeige Variantnamen in Produktlisten</Value>
+		<Value>Variantnamen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductOptionsInLists.Hint">
 		<Value>Legt fest, ob Variantnamen in Produktlisten angezeigt werden sollen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductReviewsInProductDetail">
-		<Value>Zeige Produktbewertungen in der Produktdetailansicht</Value>
+		<Value>Auf der Produktdetailseite</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductReviewsInProductDetail.Hint">
 		<Value>Legt fest, ob Produktbewertungen in der Produktdetailansicht angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductReviewsInProductLists">
-		<Value>Zeige Produktbewertungen in Produktlisten</Value>
+		<Value>In Produktlisten</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductReviewsInProductLists.Hint">
 		<Value>Legt fest, ob Produktbewertungen in Produktlisten angezeigt werden.</Value>
@@ -5762,25 +5957,25 @@
 		<Value>Legt fest, ob Unterwarengruppen in Warengruppen-Detailseiten angezeigt werden sollen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductSku">
-		<Value>Produktnummer anzeigen</Value>
+		<Value>Artikelnummer</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductSku.Hint">
-		<Value>Legt fest, ob Produktnummern im Shop angezeigt werden sollen.</Value>
+		<Value>Legt fest, ob Artikelnummern auf Produktdetailseiten, in der Listenansicht von Produktlisten, im Produktvergleich, im Warenkorb, auf der Merkliste und im Bestellvorgang angezeigt werden. Die Einstellung gilt auch für Bestell- und Versanddetails sowie die Druckansicht von Bestellungen und Lieferscheinen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowProductTags">
-		<Value>Tags anzeigen</Value>
+		<Value>Tags</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowShortDescriptionInGridStyleLists">
-		<Value>Zeige Kurzbeschreibung in Produktlisten</Value>
+		<Value>Kurzbeschreibung</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowShortDescriptionInGridStyleLists.Hint">
 		<Value>Legt fest, ob die Produkt-Kurzbeschreibung auch in Produktlisten angezeigt werden sollen. Diese Einstellungsmöglichkeit bezieht sich nur auf die Darstellung in der Grid-Ansicht.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowSubCategoriesInSubPages">
-		<Value>Unterwarengruppen auch in Unterseiten anzeigen</Value>
+		<Value>Unterwarengruppen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowSubCategoriesInSubPages.Hint">
-		<Value>Unterseite: Listenindex größer 1 oder mind. ein aktiver Filter.</Value>
+		<Value>Zeigt Unterwarengruppen auch ab Seite 2 der Produktliste und bei aktiven Filtern an. Gilt nur für die Anzeige oberhalb der Produktliste.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowVerfiedPurchaseBadge">
 		<Value>Zeige Badge für verifizierte Käufe</Value>
@@ -5789,13 +5984,13 @@
 		<Value>Zeigt bei Produktrezensionen einen Badge an, der anzeigt, ob der Verfasser ein verifizierter Käufer ist.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowWeight">
-		<Value>Gewicht anzeigen</Value>
+		<Value>Gewicht</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.ShowWeight.Hint">
-		<Value>Zeigt das Gewicht des Produktes an.</Value>
+		<Value>Legt fest, ob das Produktgewicht auf der Produktdetailseite, in der Listenansicht von Produktlisten und im Produktvergleich angezeigt wird. Die Gewichtsanzeige im Warenkorb wird separat in den Warenkorb-Einstellungen festgelegt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.SortManufacturersAlphabetically">
-		<Value>Hersteller alphabetisch sortieren</Value>
+		<Value>Herstellerübersicht alphabetisch sortieren</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Catalog.SortManufacturersAlphabetically.Hint">
 		<Value>Legt fest ob Hersteller auf der Herstellerübersichtsseite alphabetisch sortiert dargestellt werden.</Value>
@@ -5915,7 +6110,7 @@
 		<Value>Registrierung</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.CustomerFormFields.Description">
-		<Value>Verwalten Sie Formularfelder, die während der Registrierung angezeigt werden.&lt;br&gt;Um die Adressübergabe aus dem Registrierungsformular zu gewährleisten, ist es notwending, dass folgende Felder aktiviert und vom Kunden ausgefüllt sind:&lt;ul&gt;&lt;li&gt;Vorname&lt;/li&gt;&lt;li&gt;Nachname&lt;/li&gt;&lt;li&gt;E-Mail&lt;/li&gt;&lt;li&gt;und alle Felder die im Tab "Adressen" als erforderlich ausgewählt sind&lt;/li&gt;&lt;/ul&gt;</Value>
+		<Value>Sie können Formularfelder verwalten, die während der Registrierung angezeigt werden. Um die Adressübergabe aus dem Registrierungsformular zu gewährleisten, müssen folgende Felder aktiviert und vom Kunden ausgefüllt sein:&lt;ul class="mb-0"&gt;&lt;li&gt;Vorname&lt;/li&gt;&lt;li&gt;Nachname&lt;/li&gt;&lt;li&gt;E-Mail&lt;/li&gt;&lt;li&gt;und alle Felder die im Tab &lt;b&gt;Adressen&lt;/b&gt; als erforderlich ausgewählt sind&lt;/li&gt;&lt;/ul&gt;</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.CustomerLoginType">
 		<Value>Art des Kundenlogins</Value>
@@ -5924,13 +6119,16 @@
 		<Value>Legt die Art des Kundenlogins fest.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.CustomerNameAllowedCharacters">
-		<Value>Zusätzlich erlaubte Zeichen für Kundennamen</Value>
+		<Value>Zusätzliche Zeichen für Benutzernamen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.CustomerNameAllowedCharacters.AdminHint">
-		<Value>Standardmäßig sind bereits folgende Zeichen erlaubt:</Value>
+		<Value>Erlaubte Standardzeichen: &lt;code&gt;a-z&lt;/code&gt;, &lt;code&gt;A-Z&lt;/code&gt;, &lt;code&gt;0-9&lt;/code&gt;, &lt;code&gt;-&lt;/code&gt;, &lt;code&gt;.&lt;/code&gt;, &lt;code&gt;_&lt;/code&gt;, &lt;code&gt;@&lt;/code&gt;, &lt;code&gt;+&lt;/code&gt;, einschließlich Leerzeichen. Zusätzlich erlaubt: &lt;code id="username-additional-characters"&gt;&lt;/code&gt;.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.CustomerNameAllowedCharacters.AllCharactersHint">
+		<Value>Alle Zeichen sind erlaubt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.CustomerNameAllowedCharacters.Hint">
-		<Value>Fügen Sie hier zusätzliche Zeichen hinzu, die bei der Eingabe eines Benutzernamens zulässig sind. Lassen Sie das Feld leer, um alle Zeichen zuzulassen.</Value>
+		<Value>Wenn dieses Feld einen Wert enthält, dürfen Benutzernamen die Standardzeichen a-z, A-Z, 0-9, Leerzeichen, -, ., _, @ und + sowie die hier eingegebenen Zeichen enthalten. Leer lassen, um alle Zeichen zu erlauben.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.CustomerNameFormat">
 		<Value>Angezeigter Benutzername</Value>
@@ -6243,7 +6441,7 @@
 		<Value>Anreden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.Salutations.Hint">
-		<Value>Komma getrennte Liste (z.B. Herr, Frau). Bestimmen Sie die Einträge für die Auswahl der Anrede, bei der Adresserfassung.</Value>
+		<Value>Bestimmen Sie hier die Einträge, die bei der Adresserfassung als Anrede ausgewählt werden können.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.CustomerUser.ShowCustomersJoinDate">
 		<Value>Anzeige des Registrierungsdatums eines Kunden</Value>
@@ -7280,6 +7478,60 @@
 	<LocaleResource Name="Admin.Configuration.Settings.GeneralCommon.XmlSitemapIncludesTopics.Hint">
 		<Value>Fügt Inhalts-Seiten zur Sitemap hinzu.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons">
+		<Value>Icons</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Description">
+		<Value>Legen Sie fest, in welchen Menübereichen Icons angezeigt werden, und bestimmen Sie Größe und optionales Ersatzicon. Im Bereich Mein Konto werden Icons immer angezeigt; dort lässt sich nur ihre Größe ändern.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.CategoryMenu">
+		<Value>Kategoriemenü</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.CategoryMenu.Hint">
+		<Value>Icon-Vorgaben für die Kategorienavigation in der Seitenleiste. Eine Shop-Überschreibung gilt für alle Optionen dieses Menübereichs.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.DisplayIcons">
+		<Value>Icons anzeigen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.DisplayIcons.Hint">
+		<Value>Zeigt Eintragsicons in diesem Menübereich an. Navigationssymbole bleiben sichtbar.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.FallbackIcon">
+		<Value>Ersatzicon</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.FallbackIcon.Hint">
+		<Value>Füllt fehlende Icons nur in Menüblöcken auf, die bereits mindestens ein Eintragsicon enthalten.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.MainMenu">
+		<Value>Hauptmenü</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.MainMenu.Hint">
+		<Value>Icon-Vorgaben für die obere Hauptnavigation. Eine Shop-Überschreibung gilt für alle Optionen dieses Menübereichs.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.MainMenuDropdown">
+		<Value>Hauptmenü-Dropdowns</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.MainMenuDropdown.Hint">
+		<Value>Icon-Vorgaben für die normalen Hauptmenü-Dropdowns. Eine Shop-Überschreibung gilt für alle Optionen dieses Menübereichs.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.MyAccountIconSize">
+		<Value>Icon-Größe für Mein Konto</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.MyAccountIconSize.Hint">
+		<Value>Legt die Icon-Größe im Bereich Mein Konto fest. Dieses Menü zeigt seine eigenen Icons immer an.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.OffCanvasMenu">
+		<Value>Offcanvas-Menü</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.OffCanvasMenu.Hint">
+		<Value>Icon-Vorgaben für das Offcanvas-Menü und alle nachgeladenen Untermenüebenen. Eine Shop-Überschreibung gilt für diesen gesamten Menübereich.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.Size">
+		<Value>Icon-Größe</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Icons.Fields.Size.Hint">
+		<Value>Standardgröße für Menüicons: 16px, 20px oder 24px. Eine individuell am Icon konfigurierte Größe hat Vorrang.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Media">
 		<Value>Medien-Einstellungen</Value>
 	</LocaleResource>
@@ -7322,8 +7574,17 @@
 	<LocaleResource Name="Admin.Configuration.Settings.Media.FileStorage">
 		<Value>Dateispeicher</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Media.GifQuantizationMethod">
+		<Value>GIF-Palettenquantisierung</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Media.ImageSizes">
 		<Value>Bild-/Thumbnailgrößen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Media.JpegColorType">
+		<Value>JPEG-Farbtyp</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Media.JpegColorType.Hint">
+		<Value>Leer lassen für automatische Auswahl.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Media.MakeFilesTransientWhenOrphaned">
 		<Value>Verwaiste Dateien automatisch löschen</Value>
@@ -7384,6 +7645,12 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Media.PictureZoomType.Window">
 		<Value>Fenster</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Media.PngQuantizationMethod">
+		<Value>PNG-Palettenquantisierung</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Media.PngQuantizationMethod.Hint">
+		<Value>Wirkt nur auf PNG-Bilder mit Farbpalette. Hat bei RGB- und RGBA-Bildern keine Wirkung.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Media.ProductDetailsPictureSize">
 		<Value>Produktdetail</Value>
@@ -7572,13 +7839,13 @@
 		<Value>Gewünschte Aktion für Retoure</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Order.ReturnRequestActions.Hint">
-		<Value>Eine kommaseparierte Liste von Aktionen, aus denen der Benutzer wählen kann, wenn er einen Retourenantrag übermittelt. Beispiel: "Ersatz", "Gutschein" usw. Dies wird nicht für den gesetzlichen Widerruf verwendet.</Value>
+		<Value>Legen Sie die Aktionen fest, die Kunden bei einem Retourenantrag auswählen können. Fügen Sie für jede Aktion einen eigenen Eintrag hinzu. Diese Aktionen werden nicht für den gesetzlichen Widerruf verwendet.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Order.ReturnRequestReasons">
 		<Value>Retourengründe</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Order.ReturnRequestReasons.Hint">
-		<Value>Eine kommaseparierte Liste von Retourengründen, die der Benutzer auswählen kann, wenn er einen Retourenantrag übermittelt.</Value>
+		<Value>Legen Sie die Gründe fest, die Kunden bei einem Retourenantrag auswählen können. Fügen Sie für jeden Grund einen eigenen Eintrag hinzu.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Order.ReturnRequestsDescription1">
 		<Value>Über das Retourensystem können Kunden die Rücksendung von Artikeln beantragen. Im Gegensatz zum Widerruf ist eine Retoure nur für abgeschlossene Aufträge möglich.</Value>
@@ -7643,6 +7910,12 @@
 	<LocaleResource Name="Admin.Configuration.Settings.Performance.MaxUnavailableAttributeCombinations.Hint">
 		<Value>Maximale Anzahl von Attributkombinationen, die geladen und analysiert werden, um nicht verfügbare Kombinationen zu ermitteln.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Performance.MaxVariantPriceCalculations">
+		<Value>Maximale Anzahl an Preisberechnungen bei Farb- und Bildmustern</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Performance.MaxVariantPriceCalculations.Hint">
+		<Value>Maximale Anzahl vollständiger Preisberechnungen bei Farb- und Bildmustern, sofern Attributkombinationen mit festen Preisen existieren. Bei Überschreitung dieser Grenze werden die Preise für Farb- und Bildmuster ausgeblendet.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Performance.MediaDupeDetectorMaxCacheSize">
 		<Value>Max. Cache-Größe für Medien-Duplikat-Detektor</Value>
 	</LocaleResource>
@@ -7683,10 +7956,10 @@
 		<Value>Legt fest, ob der Preis mit dem Zusatz "ab" angezeigt wird, wenn in den Produktdetails noch keine Variante ausgewählt wurde.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ApplyTierPricePercentageToAttributePriceAdjustments">
-		<Value>Prozentuale Ermäßigungen von Staffelpreisen auf Auf- &amp; Abpreise von Attributen anwenden</Value>
+		<Value>Staffelrabatt auf Variantenauf- und -abschläge anwenden</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ApplyTierPricePercentageToAttributePriceAdjustments.Hint">
-		<Value>Bestimmt, ob prozentuale Ermäßigungen von Staffelpreisen auf Auf- &amp; Abpreise von Attributen angewendet werden sollen</Value>
+		<Value>Legt fest, ob prozentuale Staffelermäßigungen auch auf Preisaufschläge und Preisabschläge von Variantenoptionen angewendet werden. Beispielsweise reduziert eine Staffelermäßigung von 10 % einen Variantenaufschlag von 5,00 € auf 4,50 €. Gilt für Bestellmengen größer als 1 und nicht für Variantenoptionen mit Produktverknüpfung.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.Baseprice">
 		<Value>Grundpreise</Value>
@@ -7696,6 +7969,9 @@
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.BundleItemShowBasePrice.Hint">
 		<Value>Legt fest, ob der Grundpreis bei Bundle-Bestandteilen angezeigt werden soll.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Price.CheckListPrices">
+		<Value>Bei Listenpreisen prüfen…</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.DefaultComparePriceLabelId">
 		<Value>Standard Label für den Vergleichspreis</Value>
@@ -7725,10 +8001,10 @@
 		<Value>Bestimmt, ob statt dem Wert 0,00 eine textuelle Resource (kostenlos) angezeigt werden soll.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.IgnoreDiscounts">
-		<Value>Ignoriere Rabatte</Value>
+		<Value>Rabatte deaktivieren</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.IgnoreDiscounts.Hint">
-		<Value>Rabatte im ganzen Shop deaktivieren.</Value>
+		<Value>Legt fest, ob eingerichtete Rabatte bei der Preisberechnung unberücksichtigt bleiben. Aktionspreise, Staffelpreise und Rabatte auf Bundle-Bestandteile sind davon nicht betroffen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.IgnoreProductDiscountsForSpecialPrices">
 		<Value>Produktrabatte bei Aktionspreisen ignorieren</Value>
@@ -7766,6 +8042,12 @@
 	<LocaleResource Name="Admin.Configuration.Settings.Price.PriceDisplayType.Hint">
 		<Value>Legt fest, ob bzw. welcher Typ von Preis in Produktlisten angezeigt werden soll.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Price.RulesCalculateIncludingTax">
+		<Value>Warenkorbregeln berechnen Beträge inklusive Steuer</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.Price.RulesCalculateIncludingTax.Hint">
+		<Value>Legt fest, ob Warenkorbregeln die Beträge inklusive oder exklusive Umsatzsteuer berechnen. Falls nicht festgelegt (Standard), gelten die Steuereinstellungen des jeweiligen Warenkorbs bzw. Kunden.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowBasePriceInProductLists">
 		<Value>Zeige den Grundpreis in Produktlisten</Value>
 	</LocaleResource>
@@ -7776,7 +8058,7 @@
 		<Value>Hinweis "Preis nach Anmeldung" anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowLoginForPriceNote.Hint">
-		<Value>Legt fest, ob ein Hinweis erscheinen soll, dass Preise erst nach Anmeldung angezeigt werden.</Value>
+		<Value>Legt fest, ob auf der Produktdetailseite der Hinweis „Preise werden nach Anmeldung angezeigt.“ erscheint, wenn der Besucher keine Preise sehen darf. Um Preise nur angemeldeten Kunden anzuzeigen, entziehen Sie der Kundengruppe „Gäste“ unter „Zugriffsrechte“ das Recht zur Preisanzeige und erlauben es für registrierte Kunden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowOfferBadge">
 		<Value>Zeige Badge für Angebote</Value>
@@ -7791,10 +8073,10 @@
 		<Value>Bestimmt, ob Angebots-Badges in Produkt-Listen angezeigt werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowOfferCountdownRemainingHours">
-		<Value>Angebotsrestzeit, ab der ein Countdown angezeigt werden soll</Value>
+		<Value>Countdown vor Angebotsende anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowOfferCountdownRemainingHours.Hint">
-		<Value>Legt die verbleibende Zeit (in Stunden) eines Angebotes fest, ab der ein Countdown im Produktdetail angezeigt werden soll, z.B. "endet in 3 Stunden, 23 Min." Um den Countdown auszublenden, lassen Sie das Feld leer. Gilt nur für zeitlich begrenzte Angebote mit einem Enddatum.</Value>
+		<Value>Legt fest, wie viele Stunden vor Angebotsende ein Countdown auf der Produktdetailseite und im Warenkorb angezeigt wird. Bei 72 Stunden erscheint er während der letzten drei Tage. Gilt nur für Angebote mit Enddatum. Lassen Sie das Feld leer, um den Countdown zu deaktivieren. Eine eigene Einstellung am Rabatt hat Vorrang.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowPriceLabelInLists">
 		<Value>Zeige Preis-Label in Listen</Value>
@@ -7821,25 +8103,25 @@
 		<Value>Legt fest, ob ein Badge mit Rabattzeichen auf dem Produktbild in Produktlisten angezeigt werden soll, wenn Rabatte angewendet wurden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowVariantCombinationPriceAdjustment">
-		<Value>Mehr- und Minderpreise bei Variant-Kombinationen anzeigen</Value>
+		<Value>Auf- und Abschläge bei Varianten anzeigen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ShowVariantCombinationPriceAdjustment.Hint">
-		<Value>Bestimmt, ob Mehr- und Minderpreise bei Variant-Kombinationen angezeigt werden.</Value>
+		<Value>Legt fest, ob Preisaufschläge und Preisabschläge bei Variantenoptionen angezeigt werden, beispielsweise „Extra groß (+ 5,00 €)“. Die Einstellung betrifft nur die Anzeige; die Auf- und Abschläge werden weiterhin im Produktpreis berücksichtigt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ValidateDiscountGiftCardsInLists">
-		<Value>Prüfe den Warenkorb auf Gutscheine bei der Rabattvalidierung in Produktlisten</Value>
+		<Value>Geschenkgutscheine im Warenkorb</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ValidateDiscountGiftCardsInLists.Hint">
-		<Value>Legt fest, ob bei der Rabattvalidierung in Produktlisten der Warenkorb auf vorhandene Gutscheine überprüft werden soll. Bei Gutscheinen wird kein Rabatt gewährt, weil der Kunde damit Geld verdienen könnte. Die Aktivierung dieser Option kann die Performance beeinträchtigen.</Value>
+		<Value>Prüft auf Geschenkgutschein-Produkte im Warenkorb. Der vorhandene Code schließt dabei nur Rabatte auf die Bestell- oder Zwischensumme aus. Da die normale Produktlistenberechnung Produkt-, Warengruppen- und Markenrabatte verarbeitet, hat diese Prüfung dort derzeit keine Wirkung. Gemeint sind keine eingelösten Rabattcodes.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ValidateDiscountLimitationsInLists">
-		<Value>Prüfe die Rabattgültigkeit in Produktlisten</Value>
+		<Value>Rabatt-Nutzungsgrenzen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ValidateDiscountLimitationsInLists.Hint">
 		<Value>Die Aktivierung dieser Option kann die Performance beeinträchtigen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ValidateDiscountRulesInLists">
-		<Value>Prüfe Warenkorbregeln von Rabatten in Produktlisten</Value>
+		<Value>Warenkorbregeln von Rabatten</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Price.ValidateDiscountRulesInLists.Hint">
 		<Value>Die Aktivierung dieser Option kann die Performance beeinträchtigen.</Value>
@@ -8436,6 +8718,12 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Admin.Configuration.Settings.StoreScope.CheckAll.Hint">
 		<Value>An- bzw. ausschalten, falls Sie für diesen Shop separate Werte festlegen möchten</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.StoreScope.OwnValues">
+		<Value>Vererbung aufheben</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Settings.StoreScope.OwnValues.Hint">
+		<Value>Alle Einstellungen dieser Seite für diesen Shop separat festlegen.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Tax.AllowCustomersToSelectTaxDisplayType">
 		<Value>Kunden können Preisanzeige brutto/netto ändern</Value>
 	</LocaleResource>
@@ -8555,24 +8843,6 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Tax.ShowLegalHintsInFooter.Hint">
 		<Value>Legt fest, ob ein Steuerhinweis im Footer angezeigt werden soll.</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Configuration.Settings.Tax.ShowLegalHintsInProductDetails">
-		<Value>Steuerhinweis auf der Produktdetail-Seite anzeigen</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Configuration.Settings.Tax.ShowLegalHintsInProductDetails.Hint">
-		<Value>Legt fest, ob ein Steuerhinweis auf der Produktdetail-Seite angezeigt werden soll.</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Configuration.Settings.Tax.ShowLegalHintsInProductGrid">
-		<Value>Steuerhinweis in der Produktraster-Ansicht anzeigen</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Configuration.Settings.Tax.ShowLegalHintsInProductGrid.Hint">
-		<Value>Legt fest, ob ein Steuerhinweis in der Produktrraster-Ansicht angezeigt werden soll.</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Configuration.Settings.Tax.ShowLegalHintsInProductList">
-		<Value>Steuerhinweis in Produktlisten anzeigen</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Configuration.Settings.Tax.ShowLegalHintsInProductList.Hint">
-		<Value>Legt fest, ob ein Steuerhinweis in Produktlisten angezeigt werden soll.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Settings.Tax.TaxBasedOn">
 		<Value>Steuerberechnung nach</Value>
@@ -8906,6 +9176,12 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="admin.configuration.themes.option.defaultmobiletheme.hint">
 		<Value>Legt das Shop-Theme für Mobile-Endgeräte fest.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Themes.Option.KeepSassCompilerInMemory">
+		<Value>Sass-Compiler im Arbeitsspeicher halten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Configuration.Themes.Option.KeepSassCompilerInMemory.Hint">
+		<Value>Empfohlen, wenn Sie gerade intensiv Sass-Dateien bearbeiten oder Theme-Variablen im Backend ändern. Der Dart-Sass-Compiler bleibt aktiv und beschleunigt wiederholte Kompilierungen, benötigt aber zusätzlichen Arbeitsspeicher. Ansonsten deaktiviert lassen; ein ungenutzter Compiler wird nach kurzer Zeit beendet.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Configuration.Themes.Option.MobileDevicesSupported">
 		<Value>Mobile-Endgeräte unterstützen</Value>
@@ -10305,9 +10581,6 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Admin.Customers.Reports.BestBy.BestByOrderTotal">
 		<Value>Top 20 Kunden nach Bestellwert</Value>
 	</LocaleResource>
-	<LocaleResource Name="Admin.Customers.Reports.BestBy.Fields.Customer">
-		<Value>Kunde</Value>
-	</LocaleResource>
 	<LocaleResource Name="Admin.Customers.Reports.BestBy.Fields.OrderCount">
 		<Value>Auftragsanzahl</Value>
 	</LocaleResource>
@@ -10360,10 +10633,157 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Bei der Onlineprüfung der Steuernummer ist folgender Fehler aufgetreten: {0}</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard">
-		<Value>Übersicht</Value>
+		<Value>Dashboard</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.ContactRequests">
+		<Value>Kontaktanfragen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.ContactRequests.Description">
+		<Value>Die neuesten ab jetzt erfassten Kontaktanfragen mit Verweisen auf die Nachrichten.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.ContactRequests.Empty">
+		<Value>Keine Kontaktanfragen vorhanden. Angezeigt werden nur neu erfasste Anfragen, deren E-Mails noch nicht gelöscht wurden.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Customize">
+		<Value>Dashboard anpassen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Cancel.Hint">
+		<Value>Bearbeitung beenden, ohne zu speichern</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Configure">
+		<Value>Widget konfigurieren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Customize">
+		<Value>Dashboard anpassen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Dashboard.Global">
+		<Value>Gemeinsames Dashboard</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Dashboard.User">
+		<Value>Mein Dashboard</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.DiscardConfirm">
+		<Value>Deine ungespeicherten Änderungen wirklich verwerfen?</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Height">
+		<Value>Widget-Zeilenspanne ändern</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.HideWidget">
+		<Value>In dieser Ansicht ausblenden</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Invalid">
+		<Value>Die Dashboard-Änderungen sind ungültig oder nicht mehr erlaubt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Move">
+		<Value>Widget verschieben</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.PreviewWidth">
+		<Value>Layoutbreite</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Redo">
+		<Value>Letzte Änderung wiederholen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.RemoveWidget">
+		<Value>Aus allen Ansichten entfernen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.RemoveWidgetConfirm">
+		<Value>Dieses Widget wirklich aus allen responsiven Ansichten entfernen?</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.ResetConfirm">
+		<Value>Die Anpassung jetzt entfernen und zur Dashboard-Vorgabe zurückkehren? Ungespeicherte Änderungen werden verworfen.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.ResetFailed">
+		<Value>Das Dashboard konnte nicht zurückgesetzt werden. Bitte versuche es erneut.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.ResetGlobal">
+		<Value>Auf Systemstandard zurücksetzen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.ResetPersonal">
+		<Value>Auf gemeinsames Layout zurücksetzen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Saved">
+		<Value>Dashboard gespeichert.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.SaveFailed">
+		<Value>Dashboard konnte nicht gespeichert werden. Ihr Entwurf bleibt erhalten.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.SaveGlobal">
+		<Value>Für alle speichern</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.SaveGlobalConfirm">
+		<Value>Dieses Dashboard wird als gemeinsame Vorgabe für alle Benutzer gespeichert. Persönliche Dashboards bleiben erhalten. Möchten Sie fortfahren?</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.SelectionFailed">
+		<Value>Das Dashboard wurde gespeichert, die Ansichtsauswahl konnte jedoch nicht gespeichert werden.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.ShowWidget">
+		<Value>Für diese Layoutbreite wieder einblenden</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.ShowWidgetShort">
+		<Value>Einblenden</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Undo">
+		<Value>Letzte Änderung rückgängig machen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.View">
+		<Value>Dashboard-Ansicht</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Widgets">
+		<Value>Widget hinzufügen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Editor.Width">
+		<Value>Widget-Breite ändern</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Labels.ByAmount">
+		<Value>Nach Betrag</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Labels.ByQuantity">
+		<Value>Nach Anzahl</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Labels.Customer">
+		<Value>Kunde</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Labels.OrderCount">
+		<Value>Bestellungen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.LoadFailed">
+		<Value>Das Widget konnte nicht aktualisiert werden. Bitte versuche es erneut.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods">
+		<Value>Zahlungsarten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.Description">
+		<Value>Aktive Zahlungsarten nach Bestellanzahl oder Bestellgesamtbetrag einschließlich Steuer und Versand über alle Bestellzeiträume und Bestellstatus hinweg.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.DisplaySettings">
+		<Value>Anzeige</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.EstimatedFees">
+		<Value>Geschätzte Gebühren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.FeeNotConfigured">
+		<Value>Noch kein Gebührensatz hinterlegt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.FeeNotice">
+		<Value>Mit diesen Angaben schätzt das Widget die Zahlungsgebühren für alle bezahlten Bestellungen. Änderungen gelten auch für frühere Bestellungen. Steuern und Versand gehören zur Berechnungsgrundlage; Erstattungen werden nicht berücksichtigt.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.FeeSettings">
+		<Value>Zahlungsgebühren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.Name">
+		<Value>Zahlungsart</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.PaymentMethods.OrderCount">
+		<Value>Bestellungen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard.StoreStatistics">
 		<Value>Dashboard</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Widget.Count">
+		<Value>Anzahl angezeigter Elemente</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Dashboard.Widget.Count.Hint">
+		<Value>Zeigt zwischen 1 und 50 Elemente an.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.DataExchange.AddNewProfile">
 		<Value>Neues Profil</Value>
@@ -10726,7 +11146,7 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Veröffentlicht</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.DataExchange.Export.Filter.IsPublished.Hint">
-		<Value>Nach Veröffentlichung filtern.</Value>
+		<Value>Legt fest, ob nur Objekte, die veröffentlicht wurden, exportiert werden, sofern das Objekt eine Einstellung zur Veröffentlichung besitzt.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.DataExchange.Export.Filter.IsTaxExempt">
 		<Value>Nur MwSt. befreite Kunden</Value>
@@ -11217,6 +11637,30 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Admin.DataGrid.XPerPage">
 		<Value>&lt;span class='fwm'&gt;{0}&lt;/span&gt;&lt;span class='d-none d-sm-inline'&gt; pro Seite&lt;/span&gt;</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Design.Animation">
+		<Value>Animation</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Design.Color">
+		<Value>Farbe</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Design.FlipHorizontal">
+		<Value>Horizontal spiegeln</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Design.FlipVertical">
+		<Value>Vertikal spiegeln</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Design.NoAnimation">
+		<Value>Keine Animation</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Design.Opacity">
+		<Value>Deckkraft</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Design.Rotation">
+		<Value>Rotation</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Design.StrokeWidth">
+		<Value>Strichstärke</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Download.DownloadUploadedFile">
 		<Value>Herunterladen der hochgeladenen Datei</Value>
 	</LocaleResource>
@@ -11371,13 +11815,25 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Der Geschenkgutschein wurde erfolgreich bearbeitet.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Header.Account">
-		<Value>Account</Value>
+		<Value>Konto</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Header.ClearCache">
 		<Value>Cache löschen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Header.ClearDbCache">
 		<Value>Datenbank Cache löschen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Header.CollapseNavigation">
+		<Value>Navigation einklappen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Header.CollapseNavigation.Short">
+		<Value>Einklappen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Header.ExpandNavigation">
+		<Value>Navigation ausklappen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Header.ExpandNavigation.Short">
+		<Value>Ausklappen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Header.LoggedInAs">
 		<Value>Angemeldet als: {0}</Value>
@@ -11408,6 +11864,39 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Admin.Help.Topics">
 		<Value>Hilfe-Themen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.External">
+		<Value>von einem Modul bereitgestellt</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.Icon">
+		<Value>Icon</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.Kits">
+		<Value>Kits</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.KitTitle">
+		<Value>Kit: {0}</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.Libraries">
+		<Value>Bibliotheken</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.LibraryTitle">
+		<Value>Bibliothek: {0}</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.Options">
+		<Value>Icon-Optionen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.Search">
+		<Value>Icons suchen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.SelectSource">
+		<Value>Quelle wählen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.SelectSource.Hint">
+		<Value>Icon-Quelle wählen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.IconBrowser.Size">
+		<Value>Größe</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Marketplace">
 		<Value>Marketplace</Value>
@@ -11848,10 +12337,10 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>IBAN</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.Edit.ExclTax">
-		<Value>zzgl. Steuer</Value>
+		<Value>{0} netto</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.Edit.InclTax">
-		<Value>inkl. Steuer</Value>
+		<Value>{0} brutto</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.Edit.OrderShipping">
 		<Value>Versandkosten</Value>
@@ -11941,16 +12430,10 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Die formattierte Auftragsnummer.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderShippingExclTax">
-		<Value>Versandkosten zzgl. Steuern</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Fields.OrderShippingExclTax.Hint">
-		<Value>Versandkosten zzgl. Steuern.</Value>
+		<Value>Versandkosten (netto)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderShippingInclTax">
-		<Value>Versandkosten inkl. Steuern</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Fields.OrderShippingInclTax.Hint">
-		<Value>Versandkosten inkl. Steuern.</Value>
+		<Value>Versandkosten (brutto)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderStatus">
 		<Value>Auftragsstatus</Value>
@@ -11962,28 +12445,16 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Auftragsstatus.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderSubTotalDiscountExclTax">
-		<Value>Rabatt für Auftragszwischensumme zzgl. Steuern</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Fields.OrderSubTotalDiscountExclTax.Hint">
-		<Value>Rabatt für Auftragszwischensumme zzgl. Steuern.</Value>
+		<Value>Rabatt für Auftragszwischensumme (netto)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderSubTotalDiscountInclTax">
-		<Value>Rabatt für Auftragszwischensumme inkl. Steuern</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Fields.OrderSubTotalDiscountInclTax.Hint">
-		<Value>Rabatt für Auftragszwischensumme inklusive Steuern.</Value>
+		<Value>Rabatt für Auftragszwischensumme (brutto)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderSubtotalExclTax">
-		<Value>Auftragszwischensumme zzgl. Steuern</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Fields.OrderSubtotalExclTax.Hint">
-		<Value>Auftragszwischensumme zzgl. Steuern.</Value>
+		<Value>Auftragszwischensumme (netto)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderSubtotalInclTax">
-		<Value>Auftragszwischensumme inkl. Steuern</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Fields.OrderSubtotalInclTax.Hint">
-		<Value>Auftragszwischensumme inkl. Steuern.</Value>
+		<Value>Auftragszwischensumme (brutto)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Fields.OrderTotal">
 		<Value>Auftragswert</Value>
@@ -12301,16 +12772,10 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Geben Sie die Menge ein.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.AddNew.SubTotalExclTax">
-		<Value>Gesamt (netto)</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Products.AddNew.SubTotalExclTax.Hint">
-		<Value>Geben Sie den Gesamtbetrag (netto) ein.</Value>
+		<Value>Gesamt</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.AddNew.SubTotalInclTax">
-		<Value>Gesamt (inkl. Steuer)</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Products.AddNew.SubTotalInclTax.Hint">
-		<Value>Geben Sie den Gesamtbetrag (inklusive Steuer) ein.</Value>
+		<Value>Gesamt</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.AddNew.TaxRate">
 		<Value>Steuersatz</Value>
@@ -12322,16 +12787,10 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Produkt '{0}' zu Auftrag #{1} hinzufügen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.AddNew.UnitPriceExclTax">
-		<Value>Preis (netto)</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Products.AddNew.UnitPriceExclTax.Hint">
-		<Value>Produktpreis (netto) eingeben.</Value>
+		<Value>Einzelpreis</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.AddNew.UnitPriceInclTax">
-		<Value>Preis (inkl. Steuer)</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Products.AddNew.UnitPriceInclTax.Hint">
-		<Value>Produktpreis (inklusive Steuer) eingeben.</Value>
+		<Value>Einzelpreis</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.AppliedDiscounts">
 		<Value>Auf die Produkte wurden die folgenden Rabatte gewährt: {0}.</Value>
@@ -12356,12 +12815,6 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.Download.ResetDownloadCount.Title">
 		<Value>Anzahl der Downloads zurücksetzen</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Products.Edit.ExclTax">
-		<Value>zzgl. Steuer:</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.Orders.Products.Edit.InclTax">
-		<Value>Inkl. Steuer:</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.GiftCards">
 		<Value>Geschenkgutschein(e)</Value>
@@ -12394,7 +12847,13 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Artikelnummer</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Products.Total">
-		<Value>Gesamt:</Value>
+		<Value>Gesamt</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Orders.Products.WithdrawalWaiver">
+		<Value>Widerrufsverzicht</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Orders.Products.WithdrawalWaiver.Hint">
+		<Value>Zeigt an, ob und wann der Kunde den Widerrufsverzicht für diese Auftragsposition erklärt hat.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Orders.Report.Profit">
 		<Value>Gewinn</Value>
@@ -13236,11 +13695,20 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Admin.ReturnRequests.Fields.Status">
 		<Value>Status</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.ReturnRequests.GoDirectlyToReturnCase">
+		<Value>Nach Fallnummer suchen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.ReturnRequests.GoDirectlyToReturnCase.Hint">
+		<Value>Öffnet direkt die Bearbeitungsseite des Widerrufs bzw. der Retoure mit der angegebenen ID.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.ReturnRequests.MaxRefundAmount">
 		<Value>Maximaler Erstattungsbetrag</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.ReturnRequests.MaxRefundAmount.Hint">
 		<Value>Der maximale Betrag, der für diesen Retourenartikel erstattet werden kann.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.ReturnRequests.NotFound">
+		<Value>Ein Widerruf oder eine Retoure mit der ID {0} konnte nicht gefunden werden.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.ReturnRequests.Notified">
 		<Value>Der Benutzer wurde benachrichtigt</Value>
@@ -13368,8 +13836,14 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Admin.Rules.FilterDescriptor.DeviceFamily">
 		<Value>Endgerätefamilie</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.Rules.FilterDescriptor.DiscountApplied">
+		<Value>Rabattcode angewendet</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.Rules.FilterDescriptor.Gender">
 		<Value>Geschlecht</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Rules.FilterDescriptor.GiftCardApplied">
+		<Value>Geschenkgutschein angewendet</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Rules.FilterDescriptor.Group.BrowserUserAgent">
 		<Value>Browser User-Agent</Value>
@@ -13782,12 +14256,6 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Admin.SalesReport.Bestsellers.PaymentStatus.Hint">
 		<Value>Suche nach einem bestimmten Zahlungsstatus, z.B. bezahlt.</Value>
 	</LocaleResource>
-	<LocaleResource Name="Admin.SalesReport.ByAmount">
-		<Value>Nach Betrag</Value>
-	</LocaleResource>
-	<LocaleResource Name="Admin.SalesReport.ByQuantity">
-		<Value>Nach Anzahl</Value>
-	</LocaleResource>
 	<LocaleResource Name="Admin.SalesReport.Incomplete">
 		<Value>Unvollständige Aufträge</Value>
 	</LocaleResource>
@@ -14067,6 +14535,48 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Admin.System.Maintenance.DeleteImageCache.TotalSize">
 		<Value>Gesamtgröße der Bilddateien</Value>
 	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Columns.Entity">
+		<Value>Entität</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Columns.Field">
+		<Value>Feld</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Columns.Message">
+		<Value>Meldung</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Columns.NewValue">
+		<Value>Neuer Icon-Wert</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Columns.RecordId">
+		<Value>Datensatz-ID</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Completed">
+		<Value>Abgeschlossen: {0} Datensätze geprüft, {1} Icons migriert, {2} Icons nicht migriert.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Failed">
+		<Value>Die Migration konnte nicht gestartet werden oder die Verbindung wurde unterbrochen. Sie können sie erneut starten.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Hint">
+		<Value>Überführt bisherige Font-Awesome-Icons in Menüs und HTML-Inhalten in das neue Icon-Format. Bereits migrierte Icons bleiben unverändert. Die Migration dauert meist nur wenige Sekunden, bei großen Datenbeständen auch mehrere Minuten. Lassen Sie diese Seite bis zum Abschluss geöffnet. Protokolle automatischer und manueller Migrationen finden Sie unter App_Data/Logs (icon-migration-*).</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Migrated">
+		<Value>Migriert</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.NotMigrated">
+		<Value>Nicht migriert</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Start">
+		<Value>Migration starten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Started">
+		<Value>Die Icon-Migration läuft…</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Title">
+		<Value>Icons migrieren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.Maintenance.Icons.Warning">
+		<Value>Hinweis</Value>
+	</LocaleResource>
 	<LocaleResource Name="Admin.System.Maintenance.SqlQuery">
 		<Value>SQL-Abfrage</Value>
 	</LocaleResource>
@@ -14252,6 +14762,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Admin.System.QueuedEmails.Requeued">
 		<Value>Die Nachricht wurde erfolgreich neu eingereiht.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.System.QueuedEmails.RequeuePendingAttachments">
+		<Value>Bitte warten Sie, bis alle Anhänge erstellt sind, bevor Sie diese E-Mail erneut einreihen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.System.QueuedEmails.Updated">
 		<Value>Die E-Mail wurde erfolgreich bearbeitet</Value>
@@ -14694,6 +15207,30 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Admin.Themes.Footer">
 		<Value>Footer</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.Flex">
+		<Value>Ein klarer, vielseitiger Shop mit hellen Flächen, gut lesbarer Typografie und einem Layout, das Ihre Produkte in den Mittelpunkt stellt. Die flexible Basis der Flex-Theme-Familie.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.FlexAfterglow">
+		<Value>Dunkle Graphittöne mit leuchtendem Mint, sanftem Orchideenlila und Apricot. Ein ruhiges Dark Theme mit strahlenden Akzenten.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.FlexBlack">
+		<Value>Ein markantes Box-Layout mit schlanker Barlow-Semi-Condensed-Typografie, schwarzer Serviceleiste und abgestuften Graphittönen in der Navigation. Weiße Inhaltsflächen und sanfte Neutraltöne sorgen für einen zurückhaltenden, modernen Kontrast.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.FlexBlue">
+		<Value>Ein durchgehend blauer Header, klare weiße Produktflächen und warme orangefarbene Akzente. Sanfte Blautöne und ein tiefblauer Footer verleihen diesem Klassiker einen zeitgemäßen Charakter.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.FlexLumen">
+		<Value>Strahlendes Weiß mit irisblauen Akzenten, sanften Lavendelflächen und Petrol. Vertraut, luftig und dezent modern.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.FlexRiso">
+		<Value>Inspiriert vom Risographie-Druck: Kobaltblau, Neonpink und Sonnengelb auf strahlend weißem Papier. Kompakte Überschriften im DIN-Stil und verspielte, leicht versetzte Farbakzente.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.FlexSorbet">
+		<Value>Eine frische Kombination aus Aubergine, Limette und Mint auf warmem Porzellanweiß. Ausdrucksstarke Serifenschriften setzen die Überschriften in Szene.</Value>
+	</LocaleResource>
+	<LocaleResource Name="Admin.Themes.Info.FlexTidal">
+		<Value>Atlantikblau, lebendiges Korallrot und kühles Eisblau. Klare Typografie, geradlinige Formen und helle Produktflächen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Themes.Misc">
 		<Value>Sonstige Einstellungen</Value>
@@ -15212,7 +15749,7 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Aktiv</Value>
 	</LocaleResource>
 	<LocaleResource Name="Common.AdditionalShippingSurcharge">
-		<Value>zzgl. &lt;b&gt;{0}&lt;/b&gt; zusätzlicher Versandgebühr</Value>
+		<Value>zzgl. &lt;b&gt;{0}&lt;/b&gt; Versandaufschlag</Value>
 	</LocaleResource>
 	<LocaleResource Name="Common.AddNew">
 		<Value>Hinzufügen</Value>
@@ -15345,6 +15882,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Common.ComingFrom">
 		<Value>aus</Value>
+	</LocaleResource>
+	<LocaleResource Name="Common.CompletedOn">
+		<Value>Abgeschlossen am</Value>
 	</LocaleResource>
 	<LocaleResource Name="Common.Config">
 		<Value>Konfiguration</Value>
@@ -15510,6 +16050,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Common.Edit">
 		<Value>Bearbeiten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Common.Email">
+		<Value>E-Mail</Value>
 	</LocaleResource>
 	<LocaleResource Name="Common.Empty">
 		<Value>Leer</Value>
@@ -15802,6 +16345,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Common.MoreInfo">
 		<Value>Mehr Info</Value>
 	</LocaleResource>
+	<LocaleResource Name="Common.MoreOptions">
+		<Value>Weitere Optionen</Value>
+	</LocaleResource>
 	<LocaleResource Name="Common.MoveDown">
 		<Value>Nach unten</Value>
 	</LocaleResource>
@@ -16057,6 +16603,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Common.SecurityPrompt">
 		<Value>Sicherheitsabfrage</Value>
 	</LocaleResource>
+	<LocaleResource Name="Common.Select.AddPlaceholder">
+		<Value>＋ Hinzufügen…</Value>
+	</LocaleResource>
 	<LocaleResource Name="Common.SelectAction">
 		<Value>Aktion wählen</Value>
 	</LocaleResource>
@@ -16203,6 +16752,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Common.UserProfile">
 		<Value>Benutzerprofil</Value>
+	</LocaleResource>
+	<LocaleResource Name="Common.Variants">
+		<Value>Varianten</Value>
 	</LocaleResource>
 	<LocaleResource Name="Common.View">
 		<Value>Ansicht</Value>
@@ -16406,7 +16958,7 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Keines</Value>
 	</LocaleResource>
 	<LocaleResource Name="Enums.AttributeControlType.Boxes">
-		<Value>Kästchen (Farbe &amp; Bild)</Value>
+		<Value>Farb- und Bildmuster</Value>
 	</LocaleResource>
 	<LocaleResource Name="Enums.AttributeControlType.Checkboxes">
 		<Value>Kontrollkästchen</Value>
@@ -16724,7 +17276,7 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Kontrollkästchen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Enums.FacetTemplateHint.Custom">
-		<Value>Kästchen (Farbe &amp; Bild)</Value>
+		<Value>Farb- und Bildmuster</Value>
 	</LocaleResource>
 	<LocaleResource Name="Enums.FacetTemplateHint.NumericRange">
 		<Value>Numerischer Bereich</Value>
@@ -16803,6 +17355,15 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Enums.InvalidLanguageRedirectBehaviour.Tolerate">
 		<Value>Tolerieren</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.JpegColorType.YCbCrRatio410">
+		<Value>YCbCr 4:1:0</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.JpegColorType.YCbCrRatio411">
+		<Value>YCbCr 4:1:1</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.JpegColorType.YCbCrRatio422">
+		<Value>YCbCr 4:2:2</Value>
 	</LocaleResource>
 	<LocaleResource Name="Enums.LogLevel.Debug">
 		<Value>Debug</Value>
@@ -16957,6 +17518,12 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Enums.ProductDescriptionPriority.ShortDescription">
 		<Value>Kurzbeschreibung</Value>
 	</LocaleResource>
+	<LocaleResource Name="Enums.ProductLegalInfo.Shipping">
+		<Value>Versandkostenhinweis</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.ProductLegalInfo.Tax">
+		<Value>Steuerhinweis (inkl./zzgl. MwSt.)</Value>
+	</LocaleResource>
 	<LocaleResource Name="Enums.ProductSortingEnum.CreatedOn">
 		<Value>Neu eingetroffen</Value>
 	</LocaleResource>
@@ -17007,6 +17574,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Enums.ProductVisibility.SearchResults">
 		<Value>In Suchergebnissen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.QuantizationMethod.Octree">
+		<Value>Hexadecatree (vormals Octree)</Value>
 	</LocaleResource>
 	<LocaleResource Name="Enums.RecurringPaymentType.Automatic">
 		<Value>Automatisch</Value>
@@ -17124,6 +17694,42 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Enums.SubCategoryDisplayType.Hide">
 		<Value>Nicht anzeigen</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchPriceDisplayMode.Adjustment">
+		<Value>Preisanpassung</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchPriceDisplayMode.FinalPrice">
+		<Value>Produkt-, Vergleichs- und Grundpreis</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchPriceDisplayMode.None">
+		<Value>Keine</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchShape.Circle">
+		<Value>Rund</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchShape.Rect">
+		<Value>Rechteckig</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchShape.Rounded">
+		<Value>Abgerundet</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchSize.Large">
+		<Value>L</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchSize.Medium">
+		<Value>M</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchSize.Small">
+		<Value>S</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchSize.XLarge">
+		<Value>XL</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchSize.XSmall">
+		<Value>XS</Value>
+	</LocaleResource>
+	<LocaleResource Name="Enums.SwatchSize.XXLarge">
+		<Value>XXL</Value>
 	</LocaleResource>
 	<LocaleResource Name="Enums.TaxBasedOn.BillingAddress">
 		<Value>Rechnungsanschrift</Value>
@@ -17987,6 +18593,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Offcanvas.Menu.ShowCurrentCat">
 		<Value>{0} anzeigen</Value>
 	</LocaleResource>
+	<LocaleResource Name="Order.AlreadyExists">
+		<Value>Die Bestellung wurde bereits angelegt. Kunden-ID: {0}.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Order.BillingAddress">
 		<Value>Rechnungsanschrift</Value>
 	</LocaleResource>
@@ -18097,6 +18706,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Order.Phone">
 		<Value>Telefon</Value>
+	</LocaleResource>
+	<LocaleResource Name="Order.PlaceOrderError">
+		<Value>Die Bestellung konnte aufgrund eines unerwarteten Fehlers nicht abgeschlossen werden. Kunden-ID: {0}.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Order.Print">
 		<Value>Drucken</Value>
@@ -18629,6 +19241,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Permissions.DisplayName.CreateDeployment">
 		<Value>Veröffentlichungsprofil erstellen</Value>
 	</LocaleResource>
+	<LocaleResource Name="Permissions.DisplayName.Dashboard">
+		<Value>Dashboard</Value>
+	</LocaleResource>
 	<LocaleResource Name="Permissions.DisplayName.DeleteAddress">
 		<Value>Adressen löschen</Value>
 	</LocaleResource>
@@ -18700,6 +19315,12 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Permissions.DisplayName.EditVariant">
 		<Value>Varianten bearbeiten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Permissions.DisplayName.ManageGlobal">
+		<Value>Gemeinsames Dashboard verwalten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Permissions.DisplayName.Personalize">
+		<Value>Eigenes Dashboard anpassen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Permissions.DisplayName.PriceLabel">
 		<Value>Preis Labels</Value>
@@ -19008,7 +19629,7 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Geben Sie die E-Mail-Adresse des Freundes ein.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Products.EmailAFriend.LoginNote">
-		<Value>Bitte melden Sie sich an, um diese Funktion nutzen zu können. &lt;a href='{0}'&gt;Jetzt anmelden&lt;/a&gt;</Value>
+		<Value>Bitte melden Sie sich an, um diese Funktion nutzen zu können. &lt;a href="{0}" rel="nofollow"&gt;Jetzt anmelden&lt;/a&gt;</Value>
 	</LocaleResource>
 	<LocaleResource Name="Products.EmailAFriend.OnlyRegisteredUsers">
 		<Value>Nur registrierte Benutzer können Freunden eine E-Mail senden.</Value>
@@ -19051,6 +19672,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Products.Free">
 		<Value>Kostenlos</Value>
+	</LocaleResource>
+	<LocaleResource Name="Products.FreeShippingInfo">
+		<Value>versandkostenfrei</Value>
 	</LocaleResource>
 	<LocaleResource Name="Products.GiftCard.Message">
 		<Value>Nachricht</Value>
@@ -19175,6 +19799,21 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Products.SelectProducts">
 		<Value>Bitte die gewünschten Produkte auswählen.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Products.ShippingInfo">
+		<Value>zzgl. Versandkosten</Value>
+	</LocaleResource>
+	<LocaleResource Name="Products.ShippingInfoUrl">
+		<Value>zzgl. &lt;a href="{0}"&gt;Versandkosten&lt;/a&gt;</Value>
+	</LocaleResource>
+	<LocaleResource Name="Products.ShippingInfoUrlWithSurcharge">
+		<Value>zzgl. &lt;a href="{0}"&gt;Versandkosten&lt;/a&gt; und &lt;b&gt;{1}&lt;/b&gt; Versandaufschlag</Value>
+	</LocaleResource>
+	<LocaleResource Name="Products.ShippingInfoWithSurcharge">
+		<Value>zzgl. Versandkosten und &lt;b&gt;{0}&lt;/b&gt; Versandaufschlag</Value>
+	</LocaleResource>
+	<LocaleResource Name="Products.ShippingSurchargeInfo">
+		<Value>zzgl. &lt;b&gt;{0}&lt;/b&gt; Versandaufschlag</Value>
+	</LocaleResource>
 	<LocaleResource Name="Products.Sku">
 		<Value>Art.-Nr.</Value>
 	</LocaleResource>
@@ -19216,6 +19855,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	</LocaleResource>
 	<LocaleResource Name="Products.Tags.ProductsTaggedWith">
 		<Value>Produkte markiert mit {0}</Value>
+	</LocaleResource>
+	<LocaleResource Name="Products.TaxLegalInfo">
+		<Value>Preise {0}</Value>
 	</LocaleResource>
 	<LocaleResource Name="Products.TierPrices">
 		<Value>Staffelpreise</Value>
@@ -19361,8 +20003,14 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="ReturnCase.ReceivedWithdrawal">
 		<Value>Widerruf eingegangen</Value>
 	</LocaleResource>
+	<LocaleResource Name="ReturnCase.ReturnEntireOrder">
+		<Value>Ich möchte die gesamte Bestellung zurücksenden:</Value>
+	</LocaleResource>
 	<LocaleResource Name="ReturnCase.ReturnItemExists">
 		<Value>Für diesen Artikel liegen Retouren vor.</Value>
+	</LocaleResource>
+	<LocaleResource Name="ReturnCase.ReturnItems">
+		<Value>Ich möchte die folgenden Artikel zurücksenden:</Value>
 	</LocaleResource>
 	<LocaleResource Name="ReturnCase.StartProcessing">
 		<Value>Verarbeitung starten</Value>
@@ -19377,10 +20025,10 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Widerrufsmenge</Value>
 	</LocaleResource>
 	<LocaleResource Name="ReturnCase.WithdrawEntireOrder">
-		<Value>Ich möchte die gesamte Bestellung stornieren:</Value>
+		<Value>Ich möchte den Vertrag für die gesamte Bestellung widerrufen:</Value>
 	</LocaleResource>
 	<LocaleResource Name="ReturnCase.WithdrawItems">
-		<Value>Ich möchte folgende Artikel stornieren:</Value>
+		<Value>Ich möchte den Vertrag für die folgenden Artikel widerrufen:</Value>
 	</LocaleResource>
 	<LocaleResource Name="ReturnRequests.Comments">
 		<Value>Kommentare</Value>
@@ -19938,19 +20586,19 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Das Produkt {0} wurde erfolgreich auf ihrer Wunschliste vermerkt</Value>
 	</LocaleResource>
 	<LocaleResource Name="ShoppingCart.Mini.EmptyCart.Info">
-		<Value>Sie haben noch keine Produkte in ihren Warenkorb gelegt.&lt;br /&gt; Benutzen Sie das &lt;i class='{0}'&gt;&lt;/i&gt; Symbol, um ein Produkt in den Warenkorb zu legen.</Value>
+		<Value>Sie haben noch keine Produkte in Ihren Warenkorb gelegt.&lt;br /&gt; Benutzen Sie das {0} Symbol, um ein Produkt in den Warenkorb zu legen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="ShoppingCart.Mini.EmptyCart.Title">
 		<Value>Warenkorb ist leer</Value>
 	</LocaleResource>
 	<LocaleResource Name="ShoppingCart.Mini.EmptyCompare.Info">
-		<Value>Sie haben noch keine Produkte in ihrer Vergleichsliste.&lt;br /&gt; Benutzen Sie das &lt;i class='{0}'&gt;&lt;/i&gt; Symbol, um ein Produkt in die Vergleichsliste aufzunehmen.</Value>
+		<Value>Sie haben noch keine Produkte in Ihrer Vergleichsliste.&lt;br /&gt; Benutzen Sie das {0} Symbol, um ein Produkt in die Vergleichsliste aufzunehmen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="ShoppingCart.Mini.EmptyCompare.Title">
 		<Value>Vergleichsliste ist leer</Value>
 	</LocaleResource>
 	<LocaleResource Name="ShoppingCart.Mini.EmptyWishlist.Info">
-		<Value>Sie haben noch keine Produkte auf ihrer Wunschliste vermerkt.&lt;br /&gt; Benutzen Sie das &lt;i class='{0}'&gt;&lt;/i&gt; Symbol, um ein Produkt in ihrer Wunschliste zu vermerken.</Value>
+		<Value>Sie haben noch keine Produkte auf Ihrer Wunschliste vermerkt.&lt;br /&gt; Benutzen Sie das {0} Symbol, um ein Produkt in Ihrer Wunschliste zu vermerken.</Value>
 	</LocaleResource>
 	<LocaleResource Name="ShoppingCart.Mini.EmptyWishlist.Title">
 		<Value>Wunschliste ist leer</Value>
@@ -20210,6 +20858,9 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Smartstore.AI.Prompts.DontCreateTitle">
 		<Value>Erstelle nicht den Titel: '{0}'.</Value>
 	</LocaleResource>
+	<LocaleResource Name="Smartstore.AI.Prompts.DontUseHtml">
+		<Value>Gib ausschließlich Klartext zurück. Verwende keine HTML-Tags.</Value>
+	</LocaleResource>
 	<LocaleResource Name="Smartstore.AI.Prompts.DontUseLineBreaks">
 		<Value>Verwende keine Zeilenumbrüche.</Value>
 	</LocaleResource>
@@ -20418,7 +21069,7 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Berücksichtige beim Übersetzen von Textteilen in Inline-Tags (z.B. &lt;strong&gt;, &lt;em&gt;, &lt;span&gt;, &lt;a&gt;, …) immer den vollständigen Satzkontext.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Smartstore.AI.Prompts.UseImagePlaceholders">
-		<Value>Wenn ein Bild einzufügen ist, verwende als Platzhalter ein &lt;div class="mb-3"&gt; mit einem &lt;i&gt;-Tag, das die Klassen 'far fa-xl fa-file-image ai-preview-file' enthält. Das title-Attribut muss der zugehörigen Abschnittsüberschrift entsprechen.</Value>
+		<Value>Wenn ein Bild einzufügen ist, gib diesen HTML-Platzhalter aus: &lt;div class="mb-3"&gt;&lt;sm-icon name="file-image" size="xl" class="ai-preview-file" title="ABSCHNITTSÜBERSCHRIFT"&gt;&lt;/sm-icon&gt;&lt;/div&gt;. Ersetze ABSCHNITTSÜBERSCHRIFT durch die zugehörige Abschnittsüberschrift, korrekt für ein HTML-Attribut maskiert. Behalte die Elementnamen und alle anderen Attribute exakt bei. Das sm-icon-Element muss leer bleiben und ein explizites schließendes Tag haben; ersetze es nicht durch ein i-, img- oder svg-Element und ergänze keine Font-Awesome-Klassen.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Smartstore.AI.Prompts.UseKeywords">
 		<Value>Verwende folgende Keywords: '{0}'.</Value>
@@ -20474,26 +21125,11 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 	<LocaleResource Name="Tax.LegalInfoFooter2">
 		<Value>* Alle Preise {0}, zzgl. Versandkosten</Value>
 	</LocaleResource>
-	<LocaleResource Name="Tax.LegalInfoProductDetail">
-		<Value>{0} {1} {2} zzgl. &lt;a href="{3}"&gt;Versandkosten&lt;/a&gt;</Value>
-	</LocaleResource>
-	<LocaleResource Name="Tax.LegalInfoProductDetail2">
-		<Value>{0} {1} {2} zzgl. Versandkosten</Value>
-	</LocaleResource>
 	<LocaleResource Name="Tax.LegalInfoProductGrid">
 		<Value>{0} {1} {2} zzgl. &lt;a href="{3}"&gt;Versandkosten&lt;/a&gt;</Value>
 	</LocaleResource>
 	<LocaleResource Name="Tax.LegalInfoProductList">
 		<Value>{0} {1} {2} zzgl. &lt;a href="{3}"&gt;Versandkosten&lt;/a&gt;</Value>
-	</LocaleResource>
-	<LocaleResource Name="Tax.LegalInfoShort">
-		<Value>Preise {0}, zzgl. &lt;a href='{1}'&gt;Versandkosten&lt;/a&gt;</Value>
-	</LocaleResource>
-	<LocaleResource Name="Tax.LegalInfoShort2">
-		<Value>Preise {0}, zzgl. Versandkosten</Value>
-	</LocaleResource>
-	<LocaleResource Name="Tax.LegalInfoShort3">
-		<Value>Preise {0}, {1}</Value>
 	</LocaleResource>
 	<LocaleResource Name="Tax.SelectType">
 		<Value>Steuer-Anzeigetyp</Value>
@@ -20961,10 +21597,10 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>'{PropertyName}' muss genau {MaxLength} lang sein. Sie haben {TotalLength} Zeichen eingegeben.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Validation.ExclusiveBetweenValidator">
-		<Value>'{PropertyName}' muss größer als {From} und kleiner als {To} sein. Sie haben '{Value}' eingegeben.</Value>
+		<Value>'{PropertyName}' muss größer als {From} und kleiner als {To} sein. Sie haben '{PropertyValue}' eingegeben.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Validation.InclusiveBetweenValidator">
-		<Value>'{PropertyName}' muss zwischen {From} and {To} liegen. Sie haben '{Value}' eingegeben.</Value>
+		<Value>'{PropertyName}' muss zwischen {From} und {To} liegen. Sie haben '{PropertyValue}' eingegeben.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Validation.LengthValidator">
 		<Value>'{PropertyName}' muss zwischen {MinLength} und {MaxLength} Zeichen lang sein. Sie haben {TotalLength} Zeichen eingegeben.</Value>
