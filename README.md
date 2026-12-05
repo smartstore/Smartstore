@@ -66,8 +66,9 @@ The state-of-the-art architecture — with `ASP.NET Core 11`, `Entity Framework 
 ## Key Features
 
 <p>
-  <img src="https://smartstore.com/media/7936/catalog/smartstore-6-details-small.png" alt="Smartstore Screenshots" />
+  <img src="assets/sm7-collage.png" alt="Smartstore 7 Screenshots" />
 </p>
+
 
 - Multi-store support
 - Multi-language with full RTL (right-to-left) and bidirectional text support
@@ -103,6 +104,10 @@ The state-of-the-art architecture — with `ASP.NET Core 11`, `Entity Framework 
 <p>&nbsp;</p>
 
 ## AI Features
+
+<p>
+  <img src="assets/sm7-ai-collage.png" alt="Smartstore 7 AI Screenshots" />
+</p>
 
 Smartstore comes with a built-in AI framework that brings generative AI directly into the merchant workflow — no third-party plugins required.
 
