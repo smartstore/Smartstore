@@ -75,7 +75,7 @@
                 displayWordLimit: tool.data('display-word-limit'),
                 displayStyle: tool.data('display-style'),
                 displayTone: tool.data('display-tone'),
-                selectedElementType: tool.data('range-is-on')
+                selectedElementType: tool.data('range-is-on') || 'block'
             };
 
             if (wordLimit !== undefined) {
