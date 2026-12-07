@@ -16,14 +16,12 @@
 			if (selectedValueTypeId == '@((int)ProductVariantAttributeValueType.Simple)') {
 				$('#group-linked-product').hide();
 				$('#group-quantity').hide();
-				$('#group-price-adjustment').show();
-				$('#group-weight-adjustment').show();
+                $('#attribute-adjustments').show();
 			}
 			else if (selectedValueTypeId == '@((int)ProductVariantAttributeValueType.ProductLinkage)') {
 				$('#group-linked-product').show();
 				$('#group-quantity').show();
-				$('#group-price-adjustment').hide();
-				$('#group-weight-adjustment').hide();
+                $('#attribute-adjustments').hide();
 			}
 		}).trigger('change');
 
@@ -169,22 +167,33 @@
             </div>
         </div>
     }
-    <div class="adminRow" id="group-price-adjustment">
-        <div class="adminTitle">
-            <smart-label asp-for="PriceAdjustment" />
+    <div id="attribute-adjustments">
+        <div class="adminRow">
+            <div class="adminTitle">
+                <smart-label asp-for="PriceAdjustment" />
+            </div>
+            <div class="adminData">
+                <editor asp-for="PriceAdjustment" sm-postfix="@ViewBag.PrimaryCurrencyCode" />
+                <span asp-validation-for="PriceAdjustment"></span>
+            </div>
         </div>
-        <div class="adminData">
-            <editor asp-for="PriceAdjustment" />
-            <span asp-validation-for="PriceAdjustment"></span>
+        <div class="adminRow">
+            <div class="adminTitle">
+                <smart-label asp-for="WeightAdjustment" />
+            </div>
+            <div class="adminData">
+                <editor asp-for="WeightAdjustment" sm-postfix="@ViewBag.BaseWeightKeyword" />
+                <span asp-validation-for="WeightAdjustment"></span>
+            </div>
         </div>
-    </div>
-    <div class="adminRow" id="group-weight-adjustment">
-        <div class="adminTitle">
-            <smart-label asp-for="WeightAdjustment" />
-        </div>
-        <div class="adminData">
-            <input asp-for="WeightAdjustment" />
-            <span asp-validation-for="WeightAdjustment"></span>
+        <div class="adminRow">
+            <div class="adminTitle">
+                <smart-label asp-for="ShippingAdjustment" />
+            </div>
+            <div class="adminData">
+                <editor asp-for="ShippingAdjustment" sm-postfix="@ViewBag.PrimaryCurrencyCode" />
+                <span asp-validation-for="ShippingAdjustment"></span>
+            </div>
         </div>
     </div>
     <div class="adminRow">

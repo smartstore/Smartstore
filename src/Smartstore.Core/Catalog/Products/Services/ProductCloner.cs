@@ -313,6 +313,7 @@ public partial class ProductCloner : IProductCloner
                     AdditionalColors = value.AdditionalColors,
                     PriceAdjustment = value.PriceAdjustment,
                     WeightAdjustment = value.WeightAdjustment,
+                    ShippingAdjustment = value.ShippingAdjustment,
                     IsPreSelected = value.IsPreSelected,
                     DisplayOrder = value.DisplayOrder,
                     ValueTypeId = value.ValueTypeId,

@@ -44,6 +44,11 @@ public class ProductAttributeOptionModel : EntityModelBase, ILocalizedModel<Prod
     [LocalizedDisplay("*WeightAdjustment")]
     public string WeightAdjustmentString { get; set; }
 
+    [LocalizedDisplay("*ShippingAdjustment")]
+    public decimal ShippingAdjustment { get; set; }
+    [LocalizedDisplay("*ShippingAdjustment")]
+    public string ShippingAdjustmentString { get; set; }
+
     [LocalizedDisplay("*IsPreSelected")]
     public bool IsPreSelected { get; set; }
 

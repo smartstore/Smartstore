@@ -3,6 +3,8 @@ using Smartstore.ComponentModel;
 using Smartstore.Core.Catalog;
 using Smartstore.Core.Catalog.Attributes;
 using Smartstore.Core.Catalog.Products;
+using Smartstore.Core.Common.Configuration;
+using Smartstore.Core.Common.Services;
 using Smartstore.Core.Localization;
 using Smartstore.Core.Logging;
 using Smartstore.Core.Rules.Filters;
@@ -10,7 +12,6 @@ using Smartstore.Core.Security;
 using Smartstore.Data;
 using Smartstore.Web.Models;
 using Smartstore.Web.Models.DataGrid;
-using Smartstore.Web.Rendering.Choices;
 
 namespace Smartstore.Admin.Controllers;
 
@@ -18,16 +19,23 @@ public class ProductAttributeController : AdminController
 {
     private readonly SmartDbContext _db;
     private readonly ILocalizedEntityService _localizedEntityService;
+    private readonly ICurrencyService _currencyService;
     private readonly CatalogSettings _catalogSettings;
+    private readonly MeasureSettings _measureSettings;
+
 
     public ProductAttributeController(
         SmartDbContext db, 
         ILocalizedEntityService localizedEntityService,
-        CatalogSettings catalogSettings)
+        ICurrencyService currencyService,
+        CatalogSettings catalogSettings,
+        MeasureSettings measureSettings)
     {
         _db = db;
         _localizedEntityService = localizedEntityService;
+        _currencyService = currencyService;
         _catalogSettings = catalogSettings;
+        _measureSettings = measureSettings;
     }
     
     // AJAX.
@@ -471,6 +479,7 @@ public class ProductAttributeController : AdminController
 
         ViewBag.btnId = btnId;
         ViewBag.formId = formId;
+        await PrepareAttributeOptionViewBag();
 
         return View(model);
     }
@@ -505,6 +514,8 @@ public class ProductAttributeController : AdminController
             ViewBag.formId = formId;
         }
 
+        await PrepareAttributeOptionViewBag();
+
         return View(model);
     }
 
@@ -530,6 +541,7 @@ public class ProductAttributeController : AdminController
 
         ViewBag.btnId = btnId;
         ViewBag.formId = formId;
+        await PrepareAttributeOptionViewBag();
 
         return View(model);
     }
@@ -568,7 +580,19 @@ public class ProductAttributeController : AdminController
             ViewBag.formId = formId;
         }
 
+        await PrepareAttributeOptionViewBag();
+
         return View(model);
+    }
+
+    private async Task PrepareAttributeOptionViewBag()
+    {
+        var weight = await _db.MeasureWeights
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == _measureSettings.BaseWeightId);
+
+        ViewBag.BaseWeightKeyword = weight?.SystemKeyword ?? string.Empty;
+        ViewBag.PrimaryCurrencyCode = _currencyService.PrimaryCurrency.CurrencyCode;
     }
 
     #endregion;
@@ -582,6 +606,7 @@ public class ProductAttributeController : AdminController
             model.NameString = model.NameString.HtmlEncode();
             model.PriceAdjustmentString = option.ValueType == ProductVariantAttributeValueType.Simple ? option.PriceAdjustment.ToString("G29") : string.Empty;
             model.WeightAdjustmentString = option.ValueType == ProductVariantAttributeValueType.Simple ? option.WeightAdjustment.ToString("G29") : string.Empty;
+            model.ShippingAdjustmentString = option.ValueType == ProductVariantAttributeValueType.Simple ? option.ShippingAdjustment.ToString("G29") : string.Empty;
             model.TypeName = Services.Localization.GetLocalizedEnum(option.ValueType);
             model.TypeNameIcon = option.ValueType == ProductVariantAttributeValueType.ProductLinkage ? "link" : null;
 

@@ -9,6 +9,7 @@
     var linkedProductStr = T(strRoot + "LinkedProduct");
     var priceAdjustmentStr = T(strRoot + "PriceAdjustment");
     var weightAdjustmentStr = T(strRoot + "WeightAdjustment");
+    var shippingAdjustmentStr = T(strRoot + "ShippingAdjustment");
     var isPreSelectedStr = T(strRoot + "IsPreSelected");
     var displayOrderStr = T("Common.DisplayOrder");
 }
@@ -64,6 +65,7 @@
                     { member: 'LinkedProductName', name: '@linkedProductStr', visible: true, title: '@linkedProductStr', entityMember: 'LinkedProductId' },
                     { member: 'PriceAdjustmentString', name: '@priceAdjustmentStr', visible: true, halign: 'center', title: '@priceAdjustmentStr', entityMember: 'PriceAdjustment' },
                     { member: 'WeightAdjustmentString', name: '@weightAdjustmentStr', visible: true, halign: 'center', title: '@weightAdjustmentStr', entityMember: 'WeightAdjustment' },
+                    { member: 'ShippingAdjustmentString', name: '@shippingAdjustmentStr', visible: true, halign: 'center', title: '@shippingAdjustmentStr', entityMember: 'ShippingAdjustment' },
                     { member: 'IsPreSelected', name: 'IsPreSelected', visible: true, halign: 'center', type: 'boolean', title: '@isPreSelectedStr' },
                     { member: 'DisplayOrder', name: 'DisplayOrder', visible: true, halign: 'center', type: 'int', title: '@displayOrderStr' },
                 ]" 

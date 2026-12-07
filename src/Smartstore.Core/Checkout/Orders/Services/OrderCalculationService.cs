@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Smartstore.Caching;
+using Smartstore.Core.Catalog.Attributes;
 using Smartstore.Core.Catalog.Discounts;
 using Smartstore.Core.Catalog.Pricing;
 using Smartstore.Core.Catalog.Products;
@@ -27,6 +28,7 @@ public partial class OrderCalculationService : IOrderCalculationService
     private readonly SmartDbContext _db;
     private readonly IPriceCalculationService _priceCalculationService;
     private readonly IProductService _productService;
+    private readonly IProductAttributeMaterializer _productAttributeMaterializer;
     private readonly IDiscountService _discountService;
     private readonly IShippingService _shippingService;
     private readonly IGiftCardService _giftCardService;
@@ -51,6 +53,7 @@ public partial class OrderCalculationService : IOrderCalculationService
         SmartDbContext db,
         IPriceCalculationService priceCalculationService,
         IProductService productService,
+        IProductAttributeMaterializer productAttributeMaterializer,
         IDiscountService discountService,
         IShippingService shippingService,
         IGiftCardService giftCardService,
@@ -72,6 +75,7 @@ public partial class OrderCalculationService : IOrderCalculationService
         _db = db;
         _priceCalculationService = priceCalculationService;
         _productService = productService;
+        _productAttributeMaterializer = productAttributeMaterializer;
         _discountService = discountService;
         _shippingService = shippingService;
         _giftCardService = giftCardService;
@@ -1071,41 +1075,92 @@ public partial class OrderCalculationService : IOrderCalculationService
         return (result, appliedDiscount);
     }
 
+    /// <remarks>
+    /// The charge may be negative to reduce the regular shipping rate.
+    /// The final shipping rate is clamped to zero in AdjustShippingRateAsync.
+    /// </remarks>
     protected virtual async Task<decimal> GetShippingChargeAsync(ShoppingCart cart)
     {
         var charge = 0m;
 
-        if (!await IsFreeShippingAsync(cart))
+        if (await IsFreeShippingAsync(cart))
         {
-            foreach (var cartItem in cart.Items)
-            {
-                var item = cartItem.Item;
+            return charge;
+        }
 
-                if (item.IsShippingEnabled && !item.IsFreeShipping && item.Product != null)
+        var selection = new ProductVariantAttributeSelection(null);
+        var selectedAttributes = new List<AttributeInfo>();
+
+        foreach (var cartItem in cart.Items)
+        {
+            var item = cartItem.Item;
+
+            if (item.IsShippingEnabled && !item.IsFreeShipping && item.Product != null)
+            {
+                // Apply additional shipping charge of the product.
+                if (_shippingSettings.ChargeOnlyHighestProductShippingSurcharge)
                 {
-                    if (_shippingSettings.ChargeOnlyHighestProductShippingSurcharge)
+                    if (charge < item.Product.AdditionalShippingCharge)
                     {
-                        if (charge < item.Product.AdditionalShippingCharge)
-                        {
-                            charge = item.Product.AdditionalShippingCharge;
-                        }
+                        charge = item.Product.AdditionalShippingCharge;
+                    }
+                }
+                else
+                {
+                    if (item.Product.ProductType == ProductType.BundledProduct && item.Product.BundlePerItemShipping)
+                    {
+                        cartItem.ChildItems.Each(x => charge += x.Item.Product.AdditionalShippingCharge * x.Item.Quantity);
                     }
                     else
                     {
-                        if (item.Product.ProductType == ProductType.BundledProduct && item.Product.BundlePerItemShipping)
-                        {
-                            cartItem.ChildItems.Each(x => charge += x.Item.Product.AdditionalShippingCharge * x.Item.Quantity);
-                        }
-                        else
-                        {
-                            charge += item.Product.AdditionalShippingCharge * item.Quantity;
-                        }
+                        charge += item.Product.AdditionalShippingCharge * item.Quantity;
                     }
+                }
+
+                // Keep attribute infos to apply shipping adjustment of selected attributes.
+                if (item.Product.ProductType == ProductType.BundledProduct && item.Product.BundlePerItemShipping)
+                {
+                    cartItem.ChildItems
+                        .Select(x => x.Item)
+                        .Where(x => x.IsShippingEnabled && !x.IsFreeShipping && x.Product != null)
+                        .Each(AddAttributes);
+                }
+                else
+                {
+                    AddAttributes(item);
                 }
             }
         }
 
+        if (selectedAttributes.Count == 0)
+        {
+            return charge;
+        }
+
+        // Apply shipping adjustment of selected attributes.
+        var attributeValues = await _productAttributeMaterializer.MaterializeProductVariantAttributeValuesAsync(selection);
+        var attributeValuesMap = attributeValues
+            .Where(x => x.ShippingAdjustment != 0m)
+            .ToDictionarySafe(x => (x.ProductVariantAttributeId, x.Id));
+
+        // INFO: Always iterate cart items (not attribute values). Attributes can occur multiple times in cart.
+        charge += selectedAttributes.Sum(x => attributeValuesMap.TryGetValue((x.AttributeId, x.ValueId), out var value)
+            ? value.ShippingAdjustment * x.Quantity
+            : 0m);
+
         return charge;
+
+        void AddAttributes(ShoppingCartItem item)
+        {
+            foreach (var attribute in item.AttributeSelection.AttributesMap.Where(x => !x.Value.IsNullOrEmpty()))
+            {
+                selection.AddAttribute(attribute.Key, attribute.Value);
+
+                selectedAttributes.AddRange(attribute.Value
+                    .Select(x => new AttributeInfo(attribute.Key, x.ToString().ToInt(), item.Quantity))
+                    .Where(x => x.ValueId != 0));
+            }
+        }
     }
 
     protected virtual async Task<CartShipping> GetAdjustedShippingTotalAsync(ShoppingCart cart)
@@ -1266,6 +1321,8 @@ public partial class OrderCalculationService : IOrderCalculationService
         public bool HasHighestTaxRate { get; internal set; }
         public decimal ProRataWeighting { get; internal set; } = 0m;
     }
+
+    private sealed record AttributeInfo(int AttributeId, int ValueId, int Quantity);
 
     #endregion
 }

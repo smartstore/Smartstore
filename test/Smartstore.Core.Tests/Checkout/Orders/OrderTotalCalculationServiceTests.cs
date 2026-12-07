@@ -56,6 +56,7 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
     IRequestCache _requestCache;
     ProductBatchContext _productBatchContext;
     Mock<IDiscountService> _discountServiceMock;
+    Mock<IProductAttributeMaterializer> _productAttributeMaterializerMock;
 
     Store _store;
     Currency _currency;
@@ -113,8 +114,8 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
             .Setup(x => x.GetValidGiftCardsAsync(It.IsAny<int>(), It.IsAny<Customer>()))
             .ReturnsAsync([]);
 
-        var productAttributeMaterializerMock = new Mock<IProductAttributeMaterializer>();
-        _productAttributeMaterializer = productAttributeMaterializerMock.Object;
+        _productAttributeMaterializerMock = new Mock<IProductAttributeMaterializer>();
+        _productAttributeMaterializer = _productAttributeMaterializerMock.Object;
 
         var checkoutAttributeMaterializerMock = new Mock<ICheckoutAttributeMaterializer>();
         _checkoutAttributeMaterializer = checkoutAttributeMaterializerMock.Object;
@@ -192,6 +193,7 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
             DbContext,
             _priceCalcService,
             _productService,
+            _productAttributeMaterializer,
             _discountService,
             _shippingService,
             _giftCardService,
@@ -212,7 +214,7 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
     }
 
     [Test]
-    public async Task Can_get_shopping_cart_subTotal_excluding_tax()
+    public async Task Can_get_cart_subTotal_excluding_tax()
     {
         var product1 = new Product
         {
@@ -309,7 +311,7 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
     }
 
     [Test]
-    public async Task Can_get_shopping_cart_subTotal_including_tax()
+    public async Task Can_get_cart_subTotal_including_tax()
     {
         var product1 = new Product
         {
@@ -362,7 +364,7 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
     }
 
     [Test]
-    public async Task Can_get_shopping_cart_subTotal_discount_excluding_tax()
+    public async Task Can_get_cart_subTotal_discount_excluding_tax()
     {
         var product1 = new Product
         {
@@ -429,7 +431,7 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
     }
 
     [Test]
-    public async Task Can_get_shopping_cart_subTotal_discount_including_tax()
+    public async Task Can_get_cart_subTotal_discount_including_tax()
     {
         var product1 = new Product
         {
@@ -493,229 +495,126 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
         subTotal.TaxRates[10].ShouldEqual(8.639);
     }
 
-    [Test]
-    public async Task Can_get_shoppingCartItem_additional_shippingCharge()
+    [TestCase(false, false, false, 42.5)]
+    [TestCase(true, false, false, 152.5)]
+    [TestCase(true, true, false, 116.5)]
+    [TestCase(true, false, true, 112.5)]
+    public async Task Can_get_cart_shipping_surcharge(
+        bool includeAttributeSurcharges,
+        bool chargeOnlyHighestProductSurcharge,
+        bool useSameAttributeValue,
+        decimal expectedSurcharge)
     {
-        var sci1 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 3,
-            Product = new Product()
-            {
-                Weight = 1.5M,
-                Height = 2.5M,
-                Length = 3.5M,
-                Width = 4.5M,
-                AdditionalShippingCharge = 5.5M,
-                IsShippingEnabled = true,
-            }
-        };
-        var sci2 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 4,
-            Product = new Product()
-            {
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 6.5M,
-                IsShippingEnabled = true,
-            }
-        };
+        _shippingSettings.ChargeOnlyHighestProductShippingSurcharge = chargeOnlyHighestProductSurcharge;
 
-        //sci3 is not shippable
-        var sci3 = new ShoppingCartItem()
+        if (includeAttributeSurcharges)
         {
-            RawAttributes = string.Empty,
-            Quantity = 5,
-            Product = new Product()
-            {
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 7.5M,
-                IsShippingEnabled = false,
-            }
-        };
+            _productAttributeMaterializerMock
+                .Setup(x => x.MaterializeProductVariantAttributeValuesAsync(It.IsAny<ProductVariantAttributeSelection>()))
+                .ReturnsAsync(
+                [
+                    new ProductVariantAttributeValue { Id = 101, ProductVariantAttributeId = 11, ShippingAdjustment = 10m },
+                    new ProductVariantAttributeValue { Id = 102, ProductVariantAttributeId = 12, ShippingAdjustment = 20m }
+                ]);
+        }
 
-        var items = new List<OrganizedShoppingCartItem>
+        var firstAttributeId = includeAttributeSurcharges ? 11 : 0;
+        var firstAttributeValueId = includeAttributeSurcharges ? 101 : 0;
+        var secondAttributeId = includeAttributeSurcharges ? 12 : 0;
+        var secondAttributeValueId = includeAttributeSurcharges ? 102 : 0;
+
+        if (useSameAttributeValue)
         {
-            new OrganizedShoppingCartItem(sci1),
-            new OrganizedShoppingCartItem(sci2),
-            new OrganizedShoppingCartItem(sci3)
-        };
+            secondAttributeId = firstAttributeId;
+            secondAttributeValueId = firstAttributeValueId;
+        }
 
-        var cart = new ShoppingCart(_customer, 0, items);
+        var firstItem = CreateShippingItem(firstAttributeId, firstAttributeValueId, 3, 5.5m);
+        var secondItem = CreateShippingItem(secondAttributeId, secondAttributeValueId, 4, 6.5m);
+        var nonShippableItem = CreateShippingItem(includeAttributeSurcharges ? 13 : 0, includeAttributeSurcharges ? 103 : 0, 5, 7.5m);
+        nonShippableItem.Product.IsShippingEnabled = false;
 
-        (await _orderCalcService.GetShoppingCartShippingChargeAsync(cart)).Amount.ShouldEqual(42.5M);
+        var cart = new ShoppingCart(_customer, 0,
+        [
+            new OrganizedShoppingCartItem(firstItem),
+            new OrganizedShoppingCartItem(secondItem),
+            new OrganizedShoppingCartItem(nonShippableItem)
+        ]);
+
+        (await _orderCalcService.GetShoppingCartShippingChargeAsync(cart)).Amount.ShouldEqual(expectedSurcharge);
+
+        _productAttributeMaterializerMock.Verify(
+            x => x.MaterializeProductVariantAttributeValuesAsync(It.IsAny<ProductVariantAttributeSelection>()),
+            includeAttributeSurcharges ? Times.Once() : Times.Never());
     }
 
     [Test]
-    public async Task Shipping_should_be_free_when_all_shoppingCartItems_are_marked_as_freeShipping()
+    public async Task Can_get_cart_shipping_surcharge_for_bundle()
     {
-        var sci1 = new ShoppingCartItem()
+        _productAttributeMaterializerMock
+            .Setup(x => x.MaterializeProductVariantAttributeValuesAsync(It.IsAny<ProductVariantAttributeSelection>()))
+            .ReturnsAsync(
+            [
+                new ProductVariantAttributeValue { Id = 101, ProductVariantAttributeId = 11, ShippingAdjustment = 10m }
+            ]);
+
+        var parentItem = new ShoppingCartItem
         {
             RawAttributes = string.Empty,
-            Quantity = 3,
-            Product = new Product()
+            Quantity = 1,
+            Product = new Product
             {
-                Weight = 1.5M,
-                Height = 2.5M,
-                Length = 3.5M,
-                Width = 4.5M,
-                IsFreeShipping = true,
-                IsShippingEnabled = true,
-            }
-        };
-        var sci2 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 4,
-            Product = new Product()
-            {
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                IsFreeShipping = true,
-                IsShippingEnabled = true,
+                ProductType = ProductType.BundledProduct,
+                BundlePerItemShipping = true,
+                IsShippingEnabled = true
             }
         };
 
-        var items = new List<OrganizedShoppingCartItem>
-        {
-            new OrganizedShoppingCartItem(sci1),
-            new OrganizedShoppingCartItem(sci2)
-        };
+        var organizedParentItem = new OrganizedShoppingCartItem(parentItem);
+        organizedParentItem.ChildItems.Add(new OrganizedShoppingCartItem(CreateShippingItem(11, 101, 2, 3m)));
+        var cart = new ShoppingCart(_customer, 0, [organizedParentItem]);
 
-        items.ForEach(sci => sci.Item.Customer = _customer);
-        items.ForEach(sci => sci.Item.CustomerId = _customer.Id);
-
-        var cart = new ShoppingCart(_customer, 0, items);
-
-        (await _orderCalcService.IsFreeShippingAsync(cart)).ShouldEqual(true);
+        (await _orderCalcService.GetShoppingCartShippingChargeAsync(cart)).Amount.ShouldEqual(26m);
     }
 
-    [Test]
-    public async Task Shipping_should_not_be_free_when_some_of_shoppingCartItems_are_not_marked_as_freeShipping()
+    [TestCase(true, true, false, true)]
+    [TestCase(true, false, false, false)]
+    [TestCase(false, false, true, true)]
+    public async Task Can_determine_free_shipping(
+        bool firstProductFreeShipping,
+        bool secondProductFreeShipping,
+        bool customerHasFreeShipping,
+        bool expected)
     {
-        var sci1 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 3,
-            Product = new Product()
-            {
-                Weight = 1.5M,
-                Height = 2.5M,
-                Length = 3.5M,
-                Width = 4.5M,
-                IsFreeShipping = true,
-                IsShippingEnabled = true,
-            }
-        };
-        var sci2 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 4,
-            Product = new Product()
-            {
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                IsFreeShipping = false,
-                IsShippingEnabled = true,
-            }
-        };
-
-        var items = new List<OrganizedShoppingCartItem>
-        {
-            new OrganizedShoppingCartItem(sci1),
-            new OrganizedShoppingCartItem(sci2)
-        };
-
-        items.ForEach(sci => sci.Item.Customer = _customer);
-        items.ForEach(sci => sci.Item.CustomerId = _customer.Id);
-
-        var cart = new ShoppingCart(_customer, 0, items);
-
-        (await _orderCalcService.IsFreeShippingAsync(cart)).ShouldEqual(false);
-    }
-
-    [Test]
-    public async Task Shipping_should_be_free_when_customer_is_in_role_with_free_shipping()
-    {
-        var sci1 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 3,
-            Product = new Product()
-            {
-                Weight = 1.5M,
-                Height = 2.5M,
-                Length = 3.5M,
-                Width = 4.5M,
-                IsFreeShipping = false,
-                IsShippingEnabled = true,
-            }
-        };
-        var sci2 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 4,
-            Product = new Product()
-            {
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                IsFreeShipping = false,
-                IsShippingEnabled = true,
-            }
-        };
-
-        var items = new List<OrganizedShoppingCartItem>
-        {
-            new OrganizedShoppingCartItem(sci1),
-            new OrganizedShoppingCartItem(sci2)
-        };
-
         var customer = new Customer();
-        var customerRole1 = new CustomerRole
+        if (customerHasFreeShipping)
         {
-            Active = true,
-            FreeShipping = true,
-        };
-        var customerRole2 = new CustomerRole
-        {
-            Active = true,
-            FreeShipping = false,
-        };
+            customer.CustomerRoleMappings.Add(new CustomerRoleMapping
+            {
+                CustomerId = customer.Id,
+                CustomerRole = new CustomerRole { Active = true, FreeShipping = true }
+            });
+        }
 
-        customer.CustomerRoleMappings.Add(new CustomerRoleMapping
+        var items = new List<OrganizedShoppingCartItem>
         {
-            CustomerId = customer.Id,
-            CustomerRole = customerRole1
-        });
-        customer.CustomerRoleMappings.Add(new CustomerRoleMapping
-        {
-            CustomerId = customer.Id,
-            CustomerRole = customerRole2
-        });
+            new(CreateShippingItem(0, 0, 1, isFreeShipping: firstProductFreeShipping)),
+            new(CreateShippingItem(0, 0, 1, isFreeShipping: secondProductFreeShipping))
+        };
 
         items.ForEach(sci => sci.Item.Customer = customer);
         items.ForEach(sci => sci.Item.CustomerId = customer.Id);
 
         var cart = new ShoppingCart(customer, 0, items);
 
-        (await _orderCalcService.IsFreeShippingAsync(cart)).ShouldEqual(true);
+        (await _orderCalcService.IsFreeShippingAsync(cart)).ShouldEqual(expected);
     }
 
-    [Test]
-    public async Task Can_get_shipping_total_with_fixed_shipping_rate_excluding_tax()
+    [TestCase(false, false, 5250)]
+    [TestCase(true, false, 5775)]
+    [TestCase(false, true, 4950)]
+    [TestCase(true, true, 5445)]
+    public async Task Can_get_shipping_total(bool includeTax, bool applyDiscount, int expectedTotalCents)
     {
         var sci1 = new ShoppingCartItem()
         {
@@ -767,9 +666,9 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
 
         var items = new List<OrganizedShoppingCartItem>
         {
-            new OrganizedShoppingCartItem(sci1),
-            new OrganizedShoppingCartItem(sci2),
-            new OrganizedShoppingCartItem(sci3)
+            new(sci1),
+            new(sci2),
+            new(sci3)
         };
 
         items.ForEach(sci => sci.Item.Customer = _customer);
@@ -777,250 +676,34 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
 
         var cart = new ShoppingCart(_customer, 0, items);
 
-        var shipping = await _orderCalcService.GetShoppingCartShippingTotalAsync(cart, false);
+        if (applyDiscount)
+        {
+            var discount = new Discount
+            {
+                Id = 1,
+                Name = "Discount 1",
+                DiscountType = DiscountType.AssignedToShipping,
+                DiscountAmount = 3,
+                DiscountLimitation = DiscountLimitationType.Unlimited
+            };
+
+            InitDiscountServiceMock(discount, DiscountType.AssignedToShipping);
+        }
+
+        var shipping = await _orderCalcService.GetShoppingCartShippingTotalAsync(cart, includeTax);
         shipping.ShippingTotal.ShouldNotBeNull();
-        //10 - default fixed shipping rate, 42.5 - additional shipping change
-        shipping.ShippingTotal.Value.Amount.ShouldEqual(52.5);
-        shipping.AppliedDiscount.ShouldBeNull();
-        //10 - default fixed tax rate
+        shipping.ShippingTotal.Value.Amount.ShouldEqual(expectedTotalCents / 100m);
         shipping.TaxRate.ShouldEqual(10);
-    }
 
-    [Test]
-    public async Task Can_get_shipping_total_with_fixed_shipping_rate_including_tax()
-    {
-        var sci1 = new ShoppingCartItem()
+        if (applyDiscount)
         {
-            RawAttributes = string.Empty,
-            Quantity = 3,
-            Product = new Product()
-            {
-                Id = 1,
-                Weight = 1.5M,
-                Height = 2.5M,
-                Length = 3.5M,
-                Width = 4.5M,
-                AdditionalShippingCharge = 5.5M,
-                IsShippingEnabled = true,
-            }
-        };
-        var sci2 = new ShoppingCartItem()
+            shipping.AppliedDiscount.ShouldNotBeNull();
+            shipping.AppliedDiscount.Name.ShouldEqual("Discount 1");
+        }
+        else
         {
-            RawAttributes = string.Empty,
-            Quantity = 4,
-            Product = new Product()
-            {
-                Id = 2,
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 6.5M,
-                IsShippingEnabled = true,
-            }
-        };
-
-        //sci3 is not shippable
-        var sci3 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 5,
-            Product = new Product()
-            {
-                Id = 3,
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 7.5M,
-                IsShippingEnabled = false,
-            }
-        };
-
-        var items = new List<OrganizedShoppingCartItem>
-        {
-            new OrganizedShoppingCartItem(sci1),
-            new OrganizedShoppingCartItem(sci2),
-            new OrganizedShoppingCartItem(sci3)
-        };
-
-        items.ForEach(sci => sci.Item.Customer = _customer);
-        items.ForEach(sci => sci.Item.CustomerId = _customer.Id);
-
-        var cart = new ShoppingCart(_customer, 0, items);
-
-        var shipping = await _orderCalcService.GetShoppingCartShippingTotalAsync(cart, true);
-        shipping.ShippingTotal.ShouldNotBeNull();
-        //10 - default fixed shipping rate, 42.5 - additional shipping change
-        shipping.ShippingTotal.Value.Amount.ShouldEqual(57.75);
-        shipping.AppliedDiscount.ShouldBeNull();
-        //10 - default fixed tax rate
-        shipping.TaxRate.ShouldEqual(10);
-    }
-
-    [Test]
-    public async Task Can_get_shipping_total_discount_excluding_tax()
-    {
-        var sci1 = new ShoppingCartItem
-        {
-            RawAttributes = string.Empty,
-            Quantity = 3,
-            Product = new Product
-            {
-                Id = 1,
-                Weight = 1.5M,
-                Height = 2.5M,
-                Length = 3.5M,
-                Width = 4.5M,
-                AdditionalShippingCharge = 5.5M,
-                IsShippingEnabled = true,
-            }
-        };
-        var sci2 = new ShoppingCartItem
-        {
-            RawAttributes = string.Empty,
-            Quantity = 4,
-            Product = new Product
-            {
-                Id = 2,
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 6.5M,
-                IsShippingEnabled = true,
-            }
-        };
-
-        //sci3 is not shippable
-        var sci3 = new ShoppingCartItem
-        {
-            RawAttributes = string.Empty,
-            Quantity = 5,
-            Product = new Product
-            {
-                Id = 3,
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 7.5M,
-                IsShippingEnabled = false,
-            }
-        };
-
-        var items = new List<OrganizedShoppingCartItem> { new(sci1), new(sci2), new(sci3) };
-
-        items.ForEach(sci => sci.Item.Customer = _customer);
-        items.ForEach(sci => sci.Item.CustomerId = _customer.Id);
-
-        var cart = new ShoppingCart(_customer, 0, items);
-
-        //discounts
-        var discount1 = new Discount
-        {
-            Id = 1,
-            Name = "Discount 1",
-            DiscountType = DiscountType.AssignedToShipping,
-            DiscountAmount = 3,
-            DiscountLimitation = DiscountLimitationType.Unlimited,
-        };
-
-        InitDiscountServiceMock(discount1, DiscountType.AssignedToShipping);
-
-        var shipping = await _orderCalcService.GetShoppingCartShippingTotalAsync(cart, false);
-        shipping.AppliedDiscount.ShouldNotBeNull();
-        shipping.AppliedDiscount.Name.ShouldEqual("Discount 1");
-        shipping.ShouldNotBeNull();
-        //10 - default fixed shipping rate, 42.5 - additional shipping change, -3 - discount
-        shipping.ShippingTotal.Value.Amount.ShouldEqual(49.5);
-        //10 - default fixed tax rate
-        shipping.TaxRate.ShouldEqual(10);
-    }
-
-    [Test]
-    public async Task Can_get_shipping_total_discount_including_tax()
-    {
-        var sci1 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 3,
-            Product = new Product()
-            {
-                Id = 1,
-                Weight = 1.5M,
-                Height = 2.5M,
-                Length = 3.5M,
-                Width = 4.5M,
-                AdditionalShippingCharge = 5.5M,
-                IsShippingEnabled = true,
-            }
-        };
-        var sci2 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 4,
-            Product = new Product()
-            {
-                Id = 2,
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 6.5M,
-                IsShippingEnabled = true,
-            }
-        };
-
-        //sci3 is not shippable
-        var sci3 = new ShoppingCartItem()
-        {
-            RawAttributes = string.Empty,
-            Quantity = 5,
-            Product = new Product()
-            {
-                Id = 3,
-                Weight = 11.5M,
-                Height = 12.5M,
-                Length = 13.5M,
-                Width = 14.5M,
-                AdditionalShippingCharge = 7.5M,
-                IsShippingEnabled = false,
-            }
-        };
-
-        var items = new List<OrganizedShoppingCartItem>
-        {
-            new OrganizedShoppingCartItem(sci1),
-            new OrganizedShoppingCartItem(sci2),
-            new OrganizedShoppingCartItem(sci3)
-        };
-
-        items.ForEach(sci => sci.Item.Customer = _customer);
-        items.ForEach(sci => sci.Item.CustomerId = _customer.Id);
-
-        var cart = new ShoppingCart(_customer, 0, items);
-
-        //discounts
-        var discount1 = new Discount()
-        {
-            Id = 1,
-            Name = "Discount 1",
-            DiscountType = DiscountType.AssignedToShipping,
-            DiscountAmount = 3,
-            DiscountLimitation = DiscountLimitationType.Unlimited,
-        };
-
-        InitDiscountServiceMock(discount1, DiscountType.AssignedToShipping);
-
-        var shipping = await _orderCalcService.GetShoppingCartShippingTotalAsync(cart, true);
-        shipping.AppliedDiscount.ShouldNotBeNull();
-        shipping.AppliedDiscount.Name.ShouldEqual("Discount 1");
-        shipping.ShippingTotal.Value.ShouldNotBeNull();
-        //10 - default fixed shipping rate, 42.5 - additional shipping change, -3 - discount
-        shipping.ShippingTotal.Value.Amount.ShouldEqual(54.45);
-        //10 - default fixed tax rate
-        shipping.TaxRate.ShouldEqual(10);
+            shipping.AppliedDiscount.ShouldBeNull();
+        }
     }
 
     [Test]
@@ -1382,7 +1065,7 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
     //}
 
     [Test]
-    public async Task Can_get_shopping_cart_total()
+    public async Task Can_get_cart_total()
     {
         var product1 = new Product
         {
@@ -1506,6 +1189,35 @@ public class OrderTotalCalculationServiceTests : ServiceTestBase
         _rewardPointsSettings.RoundDownPointsForPurchasedAmount = roundDown;
 
         _orderCalcService.GetRewardPointsForPurchase(amount, toDecreasePointsBalanceHistory).ShouldEqual(result);
+    }
+
+    private static ShoppingCartItem CreateShippingItem(
+        int attributeId,
+        int attributeValueId,
+        int quantity,
+        decimal additionalShippingCharge = 0m,
+        bool isFreeShipping = false)
+    {
+        string rawAttributes = null;
+
+        if (attributeId != 0 && attributeValueId != 0)
+        {
+            var selection = new ProductVariantAttributeSelection(null);
+            selection.AddAttributeValue(attributeId, attributeValueId);
+            rawAttributes = selection.AsJson();
+        }
+
+        return new ShoppingCartItem
+        {
+            RawAttributes = rawAttributes,
+            Quantity = quantity,
+            Product = new Product
+            {
+                AdditionalShippingCharge = additionalShippingCharge,
+                IsShippingEnabled = true,
+                IsFreeShipping = isFreeShipping
+            }
+        };
     }
 
     private void InitDiscountServiceMock(Discount discount, DiscountType type)

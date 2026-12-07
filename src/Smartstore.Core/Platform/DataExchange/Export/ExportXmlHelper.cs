@@ -1014,6 +1014,7 @@ public class ExportXmlHelper : Disposable
                     _writer.WriteElementString(nameof(ProductVariantAttributeValue.AdditionalColors), string.Join(',', entityPvav.AdditionalColors ?? []));
                     _writer.WriteElementString(nameof(ProductVariantAttributeValue.PriceAdjustment), ((decimal)value.PriceAdjustment).ToString(_culture));
                     _writer.WriteElementString(nameof(ProductVariantAttributeValue.WeightAdjustment), ((decimal)value.WeightAdjustment).ToString(_culture));
+                    _writer.WriteElementString(nameof(ProductVariantAttributeValue.ShippingAdjustment), ((decimal)value.ShippingAdjustment).ToString(_culture));
                     _writer.WriteElementString(nameof(ProductVariantAttributeValue.IsPreSelected), entityPvav.IsPreSelected.ToString());
                     _writer.WriteElementString(nameof(ProductVariantAttributeValue.DisplayOrder), entityPvav.DisplayOrder.ToString());
                     _writer.WriteElementString(nameof(ProductVariantAttributeValue.ValueTypeId), entityPvav.ValueTypeId.ToString());

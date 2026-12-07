@@ -657,9 +657,11 @@ public partial class ProductController : AdminController
                 Colors = ColorPaletteModel.Create(x.Color, x.AdditionalColors),
                 PictureId = x.MediaFileId,
                 PriceAdjustment = x.PriceAdjustment,
-                WeightAdjustment = x.WeightAdjustment,
                 PriceAdjustmentString = x.ValueType == ProductVariantAttributeValueType.Simple ? x.PriceAdjustment.ToString("G29") : string.Empty,
+                WeightAdjustment = x.WeightAdjustment,
                 WeightAdjustmentString = x.ValueType == ProductVariantAttributeValueType.Simple ? x.WeightAdjustment.ToString("G29") : string.Empty,
+                ShippingAdjustment = x.ShippingAdjustment,
+                ShippingAdjustmentString = x.ValueType == ProductVariantAttributeValueType.Simple ? x.ShippingAdjustment.ToString("G29") : string.Empty,
                 IsPreSelected = x.IsPreSelected,
                 DisplayOrder = x.DisplayOrder,
                 ValueTypeId = x.ValueTypeId,
@@ -801,6 +803,7 @@ public partial class ProductController : AdminController
 
         ViewBag.btnId = btnId;
         ViewBag.formId = formId;
+        await PrepareAttributeValueViewBag();
 
         return View(model);
     }
@@ -815,7 +818,7 @@ public partial class ProductController : AdminController
             return RedirectToAction(nameof(List));
         }
 
-        if (model.ValueTypeId == (int)ProductVariantAttributeValueType.ProductLinkage && await IsBundleItemAsync(pva.ProductId))
+        if (model.ValueTypeId == (int)ProductVariantAttributeValueType.ProductLinkage && await IsBundleItem(pva.ProductId))
         {
             var product = await _db.Products.FindByIdAsync(pva.ProductId, false);
             var productName = product?.Name.NaIfEmpty();
@@ -842,7 +845,7 @@ public partial class ProductController : AdminController
                 return View(model);
             }
 
-            await CommonHelper.TryAction(() => UpdateLocalesAsync(pvav, model));
+            await CommonHelper.TryAction(() => UpdateLocales(pvav, model));
 
             ViewBag.RefreshPage = true;
             ViewBag.btnId = btnId;
@@ -851,7 +854,8 @@ public partial class ProductController : AdminController
             return View(model);
         }
 
-        // If we got this far something failed. Redisplay form!
+        await PrepareAttributeValueViewBag();
+
         return View(model);
     }
 
@@ -880,6 +884,7 @@ public partial class ProductController : AdminController
             IsListTypeAttribute = pvav.ProductVariantAttribute.IsListTypeAttribute(),
             PriceAdjustment = pvav.PriceAdjustment,
             WeightAdjustment = pvav.WeightAdjustment,
+            ShippingAdjustment = pvav.ShippingAdjustment,
             IsPreSelected = pvav.IsPreSelected,
             DisplayOrder = pvav.DisplayOrder,
             ValueTypeId = pvav.ValueTypeId,
@@ -910,6 +915,7 @@ public partial class ProductController : AdminController
 
         ViewBag.btnId = btnId;
         ViewBag.formId = formId;
+        await PrepareAttributeValueViewBag();
 
         return View(model);
     }
@@ -927,7 +933,7 @@ public partial class ProductController : AdminController
             return RedirectToAction(nameof(List));
         }
 
-        if (model.ValueTypeId == (int)ProductVariantAttributeValueType.ProductLinkage && await IsBundleItemAsync(pvav.ProductVariantAttribute.ProductId))
+        if (model.ValueTypeId == (int)ProductVariantAttributeValueType.ProductLinkage && await IsBundleItem(pvav.ProductVariantAttribute.ProductId))
         {
             var product = await _db.Products.FindByIdAsync(pvav.ProductVariantAttribute.ProductId, false);
             var productName = product?.Name.NaIfEmpty();
@@ -945,7 +951,7 @@ public partial class ProductController : AdminController
 
             try
             {
-                await UpdateLocalesAsync(pvav, model);
+                await UpdateLocales(pvav, model);
                 await _db.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -958,6 +964,8 @@ public partial class ProductController : AdminController
             ViewBag.btnId = btnId;
             ViewBag.formId = formId;
         }
+
+        await PrepareAttributeValueViewBag();
 
         return View(model);
     }
@@ -979,7 +987,7 @@ public partial class ProductController : AdminController
         return Json(new { Success = true, Count = numDeleted });
     }
 
-    private async Task UpdateLocalesAsync(ProductVariantAttributeValue pvav, ProductModel.ProductVariantAttributeValueModel model)
+    private async Task UpdateLocales(ProductVariantAttributeValue pvav, ProductModel.ProductVariantAttributeValueModel model)
     {
         foreach (var localized in model.Locales)
         {
@@ -988,11 +996,11 @@ public partial class ProductController : AdminController
         }
     }
 
-    private async Task<bool> IsBundleItemAsync(int productId)
+    private Task<bool> IsBundleItem(int productId)
     {
         if (productId == 0)
         {
-            return false;
+            return Task.FromResult(false);
         }
 
         var query =
@@ -1001,8 +1009,17 @@ public partial class ProductController : AdminController
             where pbi.ProductId == productId && !bundle.Deleted
             select pbi;
 
-        var result = await query.AnyAsync();
-        return result;
+        return query.AnyAsync();
+    }
+
+    private async Task PrepareAttributeValueViewBag()
+    {
+        var weight = await _db.MeasureWeights
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == _measureSettings.BaseWeightId);
+
+        ViewBag.BaseWeightKeyword = weight?.SystemKeyword ?? string.Empty;
+        ViewBag.PrimaryCurrencyCode = _currencyService.PrimaryCurrency.CurrencyCode;
     }
 
     #endregion

@@ -601,6 +601,7 @@ public class ProductsController : WebApiController<Product>
                                 AdditionalColors = val.AdditionalColors,
                                 PriceAdjustment = val.PriceAdjustment,
                                 WeightAdjustment = val.WeightAdjustment,
+                                ShippingAdjustment = val.ShippingAdjustment,
                                 IsPreSelected = val.IsPreSelected,
                                 DisplayOrder = ++maxDisplayOrder
                             };
@@ -615,6 +616,7 @@ public class ProductsController : WebApiController<Product>
                             value.AdditionalColors = val.AdditionalColors;
                             value.PriceAdjustment = val.PriceAdjustment;
                             value.WeightAdjustment = val.WeightAdjustment;
+                            value.ShippingAdjustment = val.ShippingAdjustment;
                             value.IsPreSelected = val.IsPreSelected;
                         }
                     }

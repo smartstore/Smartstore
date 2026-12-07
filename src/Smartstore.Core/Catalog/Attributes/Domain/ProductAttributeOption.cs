@@ -82,6 +82,11 @@ public partial class ProductAttributeOption : BaseEntity, ILocalizedEntity, ISea
     public decimal WeightAdjustment { get; set; }
 
     /// <summary>
+    /// Gets or sets the shipping adjustment.
+    /// </summary>
+    public decimal ShippingAdjustment { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the option is pre-selected.
     /// </summary>
     public bool IsPreSelected { get; set; }
@@ -128,6 +133,7 @@ public partial class ProductAttributeOption : BaseEntity, ILocalizedEntity, ISea
             AdditionalColors = AdditionalColors,
             PriceAdjustment = PriceAdjustment,
             WeightAdjustment = WeightAdjustment,
+            ShippingAdjustment = ShippingAdjustment,
             IsPreSelected = IsPreSelected,
             DisplayOrder = DisplayOrder,
             ValueTypeId = ValueTypeId,

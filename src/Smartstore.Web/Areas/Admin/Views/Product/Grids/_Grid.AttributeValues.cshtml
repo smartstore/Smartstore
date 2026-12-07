@@ -43,8 +43,9 @@
                 @Html.LabeledProductName("item.row.LinkedProductTypeName", "item.row.LinkedProductTypeLabelHint", "item.row.LinkedProductEditUrl")
             </display-template>
         </column>
-        <column for="PriceAdjustmentString" width="1fr" entity-member="PriceAdjustment" halign="center" />
-        <column for="WeightAdjustmentString" width="1fr" entity-member="WeightAdjustment" halign="center" />
+        <column for="PriceAdjustmentString" entity-member="PriceAdjustment" halign="center" />
+        <column for="WeightAdjustmentString" entity-member="WeightAdjustment" halign="center" />
+        <column for="ShippingAdjustmentString" entity-member="ShippingAdjustment" halign="center" />
         <column for="IsPreSelected" halign="center" />
         <column for="DisplayOrder" halign="center" />
     </columns>

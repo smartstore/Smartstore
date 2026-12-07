@@ -81,6 +81,12 @@ public class ManagedProductAttribute
         public decimal WeightAdjustment { get; set; }
 
         /// <summary>
+        /// A shipping adjustment.
+        /// </summary>
+        [JsonPropertyName("shippingAdjustment")]
+        public decimal ShippingAdjustment { get; set; }
+
+        /// <summary>
         /// A value indicating whether the value is preselected.
         /// </summary>
         [JsonPropertyName("isPreSelected")]

@@ -628,6 +628,12 @@ public class ProductModel : ProductOverviewModel, ILocalizedModel<ProductLocaliz
         [LocalizedDisplay("*WeightAdjustment")]
         public string WeightAdjustmentString { get; set; }
 
+        [LocalizedDisplay("*ShippingAdjustment")]
+        public decimal ShippingAdjustment { get; set; }
+
+        [LocalizedDisplay("*ShippingAdjustment")]
+        public string ShippingAdjustmentString { get; set; }
+
         [LocalizedDisplay("*IsPreSelected")]
         public bool IsPreSelected { get; set; }
 
