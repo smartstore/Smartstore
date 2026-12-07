@@ -1,5 +1,12 @@
 # Release Notes
 
+## Smartstore 7.1.0
+
+### New Features
+
+- #1427 Enable shipping adjustments for product attributes.
+
+
 ## Smartstore 7.0.0
 
 ### Breaking Changes
