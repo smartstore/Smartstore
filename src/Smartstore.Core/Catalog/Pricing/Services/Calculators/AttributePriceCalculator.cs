@@ -96,6 +96,10 @@ public class AttributePriceCalculator : PriceCalculator
                 {
                     c.Quantity = 1;
 
+                    // Only the linked product's price is required. Determining all of its attribute adjustments could
+                    // recurse through circular product linkages.
+                    c.Options.DeterminePriceAdjustments = false;
+
                     // Note the logic here!
                     var applyLinkedDiscounts = !context.Options.IgnoreDiscounts && _priceSettings.ApplyDiscountsOfLinkedProducts;
                     c.Options.IgnoreDiscounts = !applyLinkedDiscounts;
