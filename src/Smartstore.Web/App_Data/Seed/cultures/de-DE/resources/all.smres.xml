@@ -10639,7 +10639,7 @@ auch wenn die typspezifischen Limits nicht erreicht wurden. Ein leerer Wert bede
 		<Value>Kontaktanfragen</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard.ContactRequests.Description">
-		<Value>Die neuesten ab jetzt erfassten Kontaktanfragen mit Verweisen auf die Nachrichten.</Value>
+		<Value>Die neuesten erfassten Kontaktanfragen mit Verweisen auf die Nachrichten.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard.ContactRequests.Empty">
 		<Value>Keine Kontaktanfragen vorhanden. Angezeigt werden nur neu erfasste Anfragen, deren E-Mails noch nicht gelöscht wurden.</Value>

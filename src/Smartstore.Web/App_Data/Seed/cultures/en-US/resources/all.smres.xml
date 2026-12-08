@@ -10874,13 +10874,13 @@ within the observation window, additional requests may be denied, even if type-s
 		<Value>Dashboard</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard.ContactRequests">
-		<Value>Contact enquiries</Value>
+		<Value>Contact inquiries</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard.ContactRequests.Description">
-		<Value>The latest newly recorded contact enquiries with links to their messages.</Value>
+		<Value>The latest newly recorded contact inquiries with links to their messages.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard.ContactRequests.Empty">
-		<Value>No contact enquiries available. Only newly recorded enquiries whose emails have not been deleted are shown.</Value>
+		<Value>No contact inquiries available. Only newly recorded inquiries whose emails have not been deleted are shown.</Value>
 	</LocaleResource>
 	<LocaleResource Name="Admin.Dashboard.Customize">
 		<Value>Customize dashboard</Value>
