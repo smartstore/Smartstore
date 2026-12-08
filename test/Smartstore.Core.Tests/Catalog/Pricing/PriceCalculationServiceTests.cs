@@ -172,119 +172,6 @@ public class PriceCalculationServiceTests : ServiceTestBase
         await DbContext.SaveChangesAsync();
     }
 
-    private void InitTierPrices()
-    {
-        _product.TierPrices.Add(new TierPrice
-        {
-            Id = 1,
-            Price = 10,
-            Quantity = 2,
-            Product = _product,
-            CalculationMethod = TierPriceCalculationMethod.Fixed
-        });
-
-        _product.TierPrices.Add(new TierPrice
-        {
-            Id = 2,
-            Price = 8,
-            Quantity = 5,
-            Product = _product,
-            CalculationMethod = TierPriceCalculationMethod.Fixed
-        });
-
-        _product.TierPrices.Add(new TierPrice
-        {
-            Id = 3,
-            Price = 1,
-            Quantity = 10,
-            Product = _product,
-            CalculationMethod = TierPriceCalculationMethod.Adjustment
-        });
-
-        _product.TierPrices.Add(new TierPrice
-        {
-            Id = 4,
-            Price = 50,
-            Quantity = 20,
-            Product = _product,
-            CalculationMethod = TierPriceCalculationMethod.Percental
-        });
-
-        // set HasTierPrices property
-        _product.HasTierPrices = true;
-
-        DbContext.Products.Add(_product);
-    }
-
-    private void InitTierPricesForCustomerRoles()
-    {
-        var customerRole1 = new CustomerRole
-        {
-            Id = 1,
-            Name = "Some role 1",
-            Active = true,
-        };
-
-        var customerRole2 = new CustomerRole
-        {
-            Id = 2,
-            Name = "Some role 2",
-            Active = true,
-        };
-
-        DbContext.CustomerRoles.Add(customerRole1);
-        DbContext.CustomerRoles.Add(customerRole2);
-
-        _product.TierPrices.Add(new TierPrice
-        {
-            Price = 10,
-            Quantity = 2,
-            Product = _product,
-            CustomerRole = customerRole1,
-            CalculationMethod = TierPriceCalculationMethod.Fixed
-        });
-
-        _product.TierPrices.Add(new TierPrice
-        {
-            Price = 9,
-            Quantity = 2,
-            Product = _product,
-            CustomerRole = customerRole2,
-            CalculationMethod = TierPriceCalculationMethod.Fixed
-        });
-
-        _product.TierPrices.Add(new TierPrice
-        {
-            Price = 8,
-            Quantity = 5,
-            Product = _product,
-            CustomerRole = customerRole1,
-            CalculationMethod = TierPriceCalculationMethod.Fixed
-        });
-
-        _product.TierPrices.Add(new TierPrice
-        {
-            Price = 5,
-            Quantity = 10,
-            Product = _product,
-            CustomerRole = customerRole2,
-            CalculationMethod = TierPriceCalculationMethod.Fixed
-        });
-
-        // set HasTierPrices property
-        _product.HasTierPrices = true;
-
-        DbContext.Products.Add(_product);
-        DbContext.Customers.Add(_customer);
-
-        _customer.CustomerRoleMappings.Add(new CustomerRoleMapping
-        {
-            CustomerId = _customer.Id,
-            CustomerRoleId = customerRole1.Id,
-            CustomerRole = customerRole1
-        });
-    }
-
     [TestCase("{0} / {1} {2}", "{0} / 100 g")]
     [TestCase("{1} {2} costs {0}", "100 g costs {0}")]
     [TestCase("{2} / {3} {1}", "{0} / 100 g")]
@@ -706,6 +593,21 @@ public class PriceCalculationServiceTests : ServiceTestBase
     }
 
     [Test]
+    public async Task Can_get_linked_product_price_adjustment()
+    {
+        await CreateCircularProductLinkage();
+        _priceCalculationContext.Options.DeterminePriceAdjustments = true;
+
+        var price = await _priceCalcService.CalculatePriceAsync(_priceCalculationContext);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(price.AttributePriceAdjustments.Single().Price.Amount, Is.EqualTo(5M));
+            Assert.That(price.FinalPrice.Amount, Is.EqualTo(_product.Price));
+        }
+    }
+
+    [Test]
     public async Task Can_get_product_discount()
     {
         _priceCalculationContext.Options.IgnoreDiscounts = false;
@@ -810,5 +712,163 @@ public class PriceCalculationServiceTests : ServiceTestBase
         var (_, subtotal) = await _priceCalcService.CalculateSubtotalAsync(calculationContext);
 
         subtotal.FinalPrice.Amount.ShouldEqual(24.68);
+    }
+
+    private void InitTierPrices()
+    {
+        _product.TierPrices.Add(new TierPrice
+        {
+            Id = 1,
+            Price = 10,
+            Quantity = 2,
+            Product = _product,
+            CalculationMethod = TierPriceCalculationMethod.Fixed
+        });
+
+        _product.TierPrices.Add(new TierPrice
+        {
+            Id = 2,
+            Price = 8,
+            Quantity = 5,
+            Product = _product,
+            CalculationMethod = TierPriceCalculationMethod.Fixed
+        });
+
+        _product.TierPrices.Add(new TierPrice
+        {
+            Id = 3,
+            Price = 1,
+            Quantity = 10,
+            Product = _product,
+            CalculationMethod = TierPriceCalculationMethod.Adjustment
+        });
+
+        _product.TierPrices.Add(new TierPrice
+        {
+            Id = 4,
+            Price = 50,
+            Quantity = 20,
+            Product = _product,
+            CalculationMethod = TierPriceCalculationMethod.Percental
+        });
+
+        // set HasTierPrices property
+        _product.HasTierPrices = true;
+
+        DbContext.Products.Add(_product);
+    }
+
+    private async Task CreateCircularProductLinkage()
+    {
+        var linkedProduct = new Product
+        {
+            Id = 2,
+            Name = "Linked product",
+            Price = 5M,
+            Published = true,
+            ProductType = ProductType.SimpleProduct
+        };
+        var productAttribute = new ProductVariantAttribute
+        {
+            Product = _product,
+            ProductAttribute = new ProductAttribute { Name = "Linked product" },
+            AttributeControlType = AttributeControlType.DropdownList
+        };
+        var linkedProductAttribute = new ProductVariantAttribute
+        {
+            Product = linkedProduct,
+            ProductAttribute = new ProductAttribute { Name = "Linked product" },
+            AttributeControlType = AttributeControlType.DropdownList
+        };
+
+        productAttribute.ProductVariantAttributeValues.Add(new ProductVariantAttributeValue
+        {
+            ProductVariantAttribute = productAttribute,
+            Name = linkedProduct.Name,
+            ValueType = ProductVariantAttributeValueType.ProductLinkage,
+            LinkedProductId = linkedProduct.Id,
+            Quantity = 1
+        });
+        linkedProductAttribute.ProductVariantAttributeValues.Add(new ProductVariantAttributeValue
+        {
+            ProductVariantAttribute = linkedProductAttribute,
+            Name = _product.Name,
+            ValueType = ProductVariantAttributeValueType.ProductLinkage,
+            LinkedProductId = _product.Id,
+            Quantity = 1
+        });
+
+        DbContext.Products.AddRange(_product, linkedProduct);
+        DbContext.ProductVariantAttributes.AddRange(productAttribute, linkedProductAttribute);
+        await DbContext.SaveChangesAsync();
+    }
+
+    private void InitTierPricesForCustomerRoles()
+    {
+        var customerRole1 = new CustomerRole
+        {
+            Id = 1,
+            Name = "Some role 1",
+            Active = true,
+        };
+
+        var customerRole2 = new CustomerRole
+        {
+            Id = 2,
+            Name = "Some role 2",
+            Active = true,
+        };
+
+        DbContext.CustomerRoles.Add(customerRole1);
+        DbContext.CustomerRoles.Add(customerRole2);
+
+        _product.TierPrices.Add(new TierPrice
+        {
+            Price = 10,
+            Quantity = 2,
+            Product = _product,
+            CustomerRole = customerRole1,
+            CalculationMethod = TierPriceCalculationMethod.Fixed
+        });
+
+        _product.TierPrices.Add(new TierPrice
+        {
+            Price = 9,
+            Quantity = 2,
+            Product = _product,
+            CustomerRole = customerRole2,
+            CalculationMethod = TierPriceCalculationMethod.Fixed
+        });
+
+        _product.TierPrices.Add(new TierPrice
+        {
+            Price = 8,
+            Quantity = 5,
+            Product = _product,
+            CustomerRole = customerRole1,
+            CalculationMethod = TierPriceCalculationMethod.Fixed
+        });
+
+        _product.TierPrices.Add(new TierPrice
+        {
+            Price = 5,
+            Quantity = 10,
+            Product = _product,
+            CustomerRole = customerRole2,
+            CalculationMethod = TierPriceCalculationMethod.Fixed
+        });
+
+        // set HasTierPrices property
+        _product.HasTierPrices = true;
+
+        DbContext.Products.Add(_product);
+        DbContext.Customers.Add(_customer);
+
+        _customer.CustomerRoleMappings.Add(new CustomerRoleMapping
+        {
+            CustomerId = _customer.Id,
+            CustomerRoleId = customerRole1.Id,
+            CustomerRole = customerRole1
+        });
     }
 }
