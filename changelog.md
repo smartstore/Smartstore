@@ -6,6 +6,10 @@
 
 - #1427 Enable shipping adjustments for product attributes.
 
+### Bugfixes
+
+- Fix stack overflow in circular linked product pricing.
+
 
 ## Smartstore 7.0.0
 
