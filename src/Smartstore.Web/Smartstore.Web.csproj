@@ -81,8 +81,8 @@
 
 	<!-- Copy publishable files in Themes directory -->
 	<ItemGroup>
-        <Content CopyToPublishDirectory="PreserveNewest" Exclude="Themes\*\Views\**\*.cshtml" Include="Themes\Flex\**; Themes\FlexBlack\**; Themes\FlexBlue\**" />
-        <None CopyToPublishDirectory="PreserveNewest" Include="Themes\Flex\Views\**\*.cshtml; Themes\FlexBlack\Views\**\*.cshtml; Themes\FlexBlue\Views\**\*.cshtml" />	
+        <Content CopyToPublishDirectory="PreserveNewest" Exclude="Themes\*\Views\**\*.cshtml" Include="Themes\Flex\**; Themes\FlexBlack\**; Themes\FlexBlue\**; Themes\FlexAfterglow\**; Themes\FlexLumen\**; Themes\FlexPorcelain\**; Themes\FlexRiso\**; Themes\FlexSorbet\**; Themes\FlexTidal\**" />
+        <None CopyToPublishDirectory="PreserveNewest" Include="Themes\Flex\Views\**\*.cshtml; Themes\FlexBlack\Views\**\*.cshtml; Themes\FlexBlue\Views\**\*.cshtml; Themes\FlexAfterglow\Views\**\*.cshtml; Themes\FlexLumen\Views\**\*.cshtml; Themes\FlexPorcelain\Views\**\*.cshtml; Themes\FlexRiso\Views\**\*.cshtml; Themes\FlexSorbet\Views\**\*.cshtml; Themes\FlexTidal\Views\**\*.cshtml" />
     </ItemGroup>
 
 	<!-- Copy publishable files in Views directory -->
