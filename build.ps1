@@ -23,6 +23,12 @@ $DotNetChannel = "STS"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 1
 $env:DOTNET_NOLOGO = 1
 
+# Limit parallelism and keep Windows builds independent of persistent MSBuild workers.
+if (-not $env:DOTNET_PROCESSOR_COUNT) { $env:DOTNET_PROCESSOR_COUNT = '2' }
+$env:DOTNET_CLI_USE_MSBUILD_SERVER = '0'
+$env:MSBUILDDISABLENODEREUSE = '1'
+$env:MSBUILDTERMINALLOGGER = 'off'
+
 ###########################################################################
 # EXECUTION
 ###########################################################################
