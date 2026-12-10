@@ -23,6 +23,7 @@ public class ConsumerInvoker : IConsumerInvoker
         ConsumerDescriptor descriptor,
         IConsumer consumer,
         IConsumeContext<TMessage> envelope,
+        IComponentContext consumerScope = null,
         CancellationToken cancelToken = default) where TMessage : IEventMessage
     {
         var d = descriptor;
@@ -36,7 +37,7 @@ public class ConsumerInvoker : IConsumerInvoker
         {
             // The all async case.
             ct = _asyncRunner.CreateCompositeCancellationToken(cancelToken);
-            task = ((Task)InvokeCore(null, ct));
+            task = (Task)InvokeCore(consumerScope, ct);
             task.ContinueWith(t =>
             {
                 if (t.IsFaulted) HandleException(t.Exception, d);
@@ -55,7 +56,7 @@ public class ConsumerInvoker : IConsumerInvoker
             // The all sync case
             try
             {
-                InvokeCore(null, ct);
+                InvokeCore(consumerScope, ct);
             }
             catch (Exception ex)
             {

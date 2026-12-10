@@ -14,26 +14,21 @@ public class ConsumerResolver : IConsumerResolver
         _appContext = appContext;
     }
 
-
-    public virtual IConsumer Resolve(ConsumerDescriptor descriptor)
+    public virtual IConsumer Resolve(ConsumerDescriptor descriptor, IComponentContext consumerScope = null)
     {
-        var scope = EngineContext.Current.Scope;
-
-        if (descriptor.ModuleDescriptor != null)
+        if (descriptor.ModuleDescriptor != null && !_appContext.IsInstalled)
         {
-            if (!_appContext.IsInstalled)
-            {
-                return null;
-            }
+            return null;
+        }
 
-            if (!scope.Resolve<IModuleConstraint>().Matches(descriptor.ModuleDescriptor, null))
-            {
-                return null;
-            }
+        var scope = consumerScope ?? EngineContext.Current.Scope.RequestContainer;
+
+        if (descriptor.ModuleDescriptor != null && !scope.Resolve<IModuleConstraint>().Matches(descriptor.ModuleDescriptor, null))
+        {
+            return null;
         }
 
         return scope.ResolveKeyed<IConsumer>(descriptor.ContainerType);
-
     }
 
     public virtual object ResolveParameter(ParameterInfo p, IComponentContext c = null)

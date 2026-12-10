@@ -1,4 +1,8 @@
-﻿namespace Smartstore.Events;
+﻿#nullable enable
+
+using Autofac;
+
+namespace Smartstore.Events;
 
 /// <summary>
 /// Responsible for dispatching event messages to subscribers
@@ -20,6 +24,15 @@ public interface IEventPublisher
     /// </summary>
     /// <param name="message">The message instance.</param>
     Task PublishAsync<T>(T message, CancellationToken cancelToken = default) where T : IEventMessage;
+
+    /// <summary>
+    /// Publishes an event using <paramref name="consumerScope"/> for module checks, consumers and injected
+    /// method parameters of awaited handlers. The caller owns the scope and must keep it alive until the task
+    /// completes. A null scope uses ambient resolution. Fire-and-forget handlers retain their usual scopes.
+    /// </summary>
+    Task PublishAsync<T>(T message, CancellationToken cancelToken, IComponentContext? consumerScope) where T : IEventMessage
+        => consumerScope == null ? PublishAsync(message, cancelToken)
+            : throw new NotSupportedException("This event publisher does not support an explicit consumer scope.");
 }
 
 public sealed class NullEventPublisher : IEventPublisher
@@ -35,5 +48,8 @@ public sealed class NullEventPublisher : IEventPublisher
     {
         return Task.CompletedTask;
     }
+
+    public Task PublishAsync<T>(T message, CancellationToken cancelToken, IComponentContext? consumerScope) where T : IEventMessage
+        => Task.CompletedTask;
 }
 

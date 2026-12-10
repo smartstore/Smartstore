@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Autofac;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -63,7 +64,10 @@ public class EventPublisher : IEventPublisher
         }
     }
 
-    public virtual async Task PublishAsync<T>(T message, CancellationToken cancelToken = default) where T : IEventMessage
+    public virtual Task PublishAsync<T>(T message, CancellationToken cancelToken = default) where T : IEventMessage
+        => PublishAsync(message, cancelToken, null);
+
+    public virtual async Task PublishAsync<T>(T message, CancellationToken cancelToken, IComponentContext consumerScope) where T : IEventMessage
     {
         var descriptors = _registry.GetConsumers(message);
 
@@ -81,21 +85,19 @@ public class EventPublisher : IEventPublisher
         for (var i = 0; i < descriptors.Length; i++)
         {
             var d = descriptors[i];
-            var consumer = _resolver.Resolve(d);
-
-            if (consumer != null)
+            // Background work may outlive the caller's scope.
+            var scope = d.FireForget ? null : consumerScope;
+            var consumer = _resolver.Resolve(d, scope);
+            if (consumer == null)
             {
-                if (d.FireForget)
-                {
-                    // No await
-                    // "_ =" to discard 'async/await' compiler warning
-                    _ = _invoker.InvokeAsync(d, consumer, envelope, cancelToken);
-                }
-                else
-                {
-                    // Await the task
-                    await _invoker.InvokeAsync(d, consumer, envelope, cancelToken);
-                }
+                continue;
+            }
+
+            var task = _invoker.InvokeAsync(d, consumer, envelope, scope, cancelToken);
+
+            if (!d.FireForget)
+            {
+                await task;
             }
         }
     }

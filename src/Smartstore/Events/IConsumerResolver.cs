@@ -1,4 +1,6 @@
-﻿using System.Reflection;
+﻿#nullable enable
+
+using System.Reflection;
 using Autofac;
 
 namespace Smartstore.Events;
@@ -9,6 +11,11 @@ namespace Smartstore.Events;
 /// </summary>
 public interface IConsumerResolver
 {
-    IConsumer Resolve(ConsumerDescriptor descriptor);
-    object ResolveParameter(ParameterInfo p, IComponentContext c = null);
+    /// <summary>
+    /// Checks module constraints and resolves the consumer from <paramref name="consumerScope"/>, or the
+    /// ambient scope when null. Returns null when the consumer's module is unavailable.
+    /// </summary>
+    IConsumer? Resolve(ConsumerDescriptor descriptor, IComponentContext? consumerScope = null);
+
+    object ResolveParameter(ParameterInfo p, IComponentContext? c = null);
 }
