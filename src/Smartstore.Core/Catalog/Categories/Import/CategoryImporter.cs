@@ -169,7 +169,7 @@ public class CategoryImporter : EntityImporterBase
             }
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Category>(context, batch), cancelToken);
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Category>(context, batch), cancelToken, _services.Container);
     }
 
     protected virtual async Task<int> ProcessCategoriesAsync(

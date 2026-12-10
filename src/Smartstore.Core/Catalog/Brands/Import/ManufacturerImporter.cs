@@ -138,7 +138,7 @@ public class ManufacturerImporter : EntityImporterBase
             }
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Manufacturer>(context, batch), cancelToken);
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Manufacturer>(context, batch), cancelToken, _services.Container);
     }
 
     protected virtual async Task<int> ProcessManufacturersAsync(

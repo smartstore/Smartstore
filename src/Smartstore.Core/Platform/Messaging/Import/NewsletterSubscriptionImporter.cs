@@ -116,6 +116,6 @@ public class NewsletterSubscriptionImporter : IEntityImporter
             await scope.CommitAsync(cancelToken);
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<NewsletterSubscription>(context, batch), cancelToken);
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<NewsletterSubscription>(context, batch), cancelToken, _services.Container);
     }
 }

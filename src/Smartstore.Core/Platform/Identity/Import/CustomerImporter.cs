@@ -161,7 +161,7 @@ public class CustomerImporter : EntityImporterBase
             }
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Customer>(context, batch), cancelToken);
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Customer>(context, batch), cancelToken, _services.Container);
     }
 
     protected virtual async Task<int> ProcessCustomersAsync(

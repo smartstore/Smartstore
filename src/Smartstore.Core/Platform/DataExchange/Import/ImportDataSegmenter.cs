@@ -116,6 +116,12 @@ public class ImportDataSegmenter : IImportDataSegmenterConsumer
         _culture = CultureInfo.InvariantCulture;
     }
 
+    /// <summary>
+    /// Creates an import context that shares this segmenter, its data table and its column map.
+    /// </summary>
+    public ImportExecuteContext CreateExecuteContext(string progressInfo, CancellationToken cancelToken = default)
+        => new(progressInfo, _table, cancelToken) { DataSegmenter = this, ColumnMap = ColumnMap };
+
     public CultureInfo Culture
     {
         get => _culture;

@@ -297,7 +297,7 @@ public class ProductImporter : EntityImporterBase
             }
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Product>(context, batch), context.CancelToken);
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<Product>(context, batch), context.CancelToken, _services.Container);
     }
 
     protected virtual async Task<int> InternalProcessProductsAsync(
@@ -1105,7 +1105,7 @@ public class ProductImporter : EntityImporterBase
             // INFO: Product.HasTierPrices is updated by TierPriceHook.
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<TierPrice>(context, batch));
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<TierPrice>(context, batch), default, _services.Container);
     }
 
     protected virtual async Task ProcessAttributeValuesAsync(ImportExecuteContext context)
@@ -1191,7 +1191,7 @@ public class ProductImporter : EntityImporterBase
             context.Result.ModifiedRecords += Math.Max(0, savedEntities - context.Result.NewRecords);
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<ProductVariantAttributeValue>(context, batch));
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<ProductVariantAttributeValue>(context, batch), default, _services.Container);
     }
 
     protected virtual async Task ProcessAttributeCombinationsAsync(ImportExecuteContext context)
@@ -1302,7 +1302,7 @@ public class ProductImporter : EntityImporterBase
             // INFO: Product.LowestAttributeCombinationPrice is updated by ProductVariantAttributeCombinationHook.
         }
 
-        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<ProductVariantAttributeCombination>(context, batch));
+        await _services.EventPublisher.PublishAsync(new ImportBatchExecutedEvent<ProductVariantAttributeCombination>(context, batch), default, _services.Container);
     }
 
     /// <summary>
