@@ -39,7 +39,7 @@ using Smartstore.Core.Data.Migrations;
 using Smartstore.Core.Logging.Serilog;
 using Smartstore.Utilities;
 
-var rgSystemSource = new Regex("^File|^System|^Microsoft|^Serilog|^SixLabors|^Autofac|^Castle|^MiniProfiler|^Newtonsoft|^Pipelines|^Azure|^StackExchange|^FluentMigrator|^AngleSharp", RegexOptions.Compiled);
+var rgSystemSource = new Regex(@"^(?:System|Microsoft|Serilog|SixLabors|Autofac|Castle|MiniProfiler|Newtonsoft|Pipelines|Azure|StackExchange|FluentMigrator|AngleSharp|AspNet)(?:\.|\z)", RegexOptions.Compiled);
 var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? Environments.Production;
 var isDevEnvironment = IsDevEnvironment();
 var baseDirectory = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
@@ -250,7 +250,7 @@ Logger SetupSerilog(IConfiguration configuration)
 bool IsDbSource(LogEvent e)
 {
     // Allow only app logs >= INFO or system logs >= WARNING
-    return e.Level >= LogEventLevel.Warning || !rgSystemSource.IsMatch(e.GetSourceContext());
+    return e.Level >= LogEventLevel.Warning || !rgSystemSource.IsMatch(e.GetSourceContext() ?? string.Empty);
 }
 
 bool IsFileSource(LogEvent e)
