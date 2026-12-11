@@ -13,7 +13,11 @@ public enum LibraryLicense
     MPL20,
     MSPL,
     zlib,
-    PostgreSQL
+    PostgreSQL,
+    BSD2AndApache2,
+    JSMin,
+    SixLaborsSplit,
+    Apache2OrMSPL
 }
 
 public class LibraryModel
