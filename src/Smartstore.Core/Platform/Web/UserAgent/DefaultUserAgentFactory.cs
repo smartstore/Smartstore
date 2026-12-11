@@ -45,6 +45,11 @@ public class DefaultUserAgentFactory : IUserAgentFactory
             entry.SlidingExpiration = TimeSpan.FromDays(1);
             entry.SetSize(1);
 
+            if (_parser is DefaultUserAgentParser parser && parser.YamlChangeToken is { } token)
+            {
+                entry.AddExpirationToken(token);
+            }
+
             return _parser.Parse(userAgent);
         });
     }
