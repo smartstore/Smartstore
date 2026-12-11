@@ -19,6 +19,7 @@ public partial class DefaultUserAgentParser : Disposable, IUserAgentParser
     // Used only to serialise rare YAML reload callbacks.
     private readonly object _reloadLock = new();
     private IDisposable _yamlWatcher;
+    private volatile IChangeToken _yamlChangeToken;
     private readonly ILogger _logger;
 
     // Match a standalone bot product with an optional version. CUBOT is a device brand.
@@ -52,6 +53,8 @@ public partial class DefaultUserAgentParser : Disposable, IUserAgentParser
         }
     }
 
+    internal IChangeToken YamlChangeToken => _yamlChangeToken;
+
     #region YAML
 
     private void ReadMappings()
@@ -80,6 +83,8 @@ public partial class DefaultUserAgentParser : Disposable, IUserAgentParser
         }
         finally
         {
+            _yamlChangeToken = changeToken;
+
             // Change monitoring
             if (_yamlWatcher != null)
             {
