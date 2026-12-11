@@ -177,6 +177,8 @@ bots:
   - match: Google-Extended
   - match: Google-InspectionTool
   - match: Google-CloudVertexBot
+  - match: Google-Agent
+  - match: pageburst
     name: $1
 
   - match: AdsBot-Google
@@ -201,9 +203,14 @@ bots:
 
   # AI Bots
   - match: GPTBot
+  - match: ChatGPT-User
+  - match: OAI-SearchBot
+  - match: OAI-AdsBot
+    name: $1
+
   - match: ChatGPT
     name: OpenAI ChatGPT
-  - match: OAI-SearchBot
+
   - match: OAI-Bot
     name: OpenAI GPT Bot
 
@@ -223,20 +230,28 @@ bots:
   - match: MetaAI
     name: Meta AI
 
+  - match: Perplexity-User
+    name: $1
+
   - match: PerplexityBot/
     name: Perplexity Bot
 
   - match: Perplexity
     name: Perplexity
 
+  - match: Claude-Agent
+  - match: Claude-User
+  - match: Claude-SearchBot
+    name: $1
+
+  - match: ClaudeBot
+    name: Claude Bot
+
   - match: anthropic-ai
     name: Anthropic AI
 
   - match: Anthropic
     name: Anthropic
-
-  - match: /[cC]laude[bB]ot/
-    name: Claude Bot
 
   - match: CohereBot
     name: Cohere Bot
@@ -252,6 +267,11 @@ bots:
 
   - match: meta-
     name: Meta
+
+  - match: MistralAI-User
+  - match: MistralAI-Index
+  - match: MistralAI-Training
+    name: $1
 
   - match: MistralAI-crawler
     name: Mistral AI Crawler
@@ -393,10 +413,13 @@ bots:
 
   - match: Wappalyzer
   - match: PayPal IPN
+  - match: Amzn-SearchBot
+  - match: Amzn-User
   - match: Amazonbot
   - match: ShopAlike
   - match: Cloudflare
   - match: BingPreview
+  - match: MicrosoftPreview
   - match: LinkedInBot
     name: $1
 

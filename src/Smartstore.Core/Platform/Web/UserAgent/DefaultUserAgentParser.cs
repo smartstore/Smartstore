@@ -8,7 +8,7 @@ using Smartstore.Utilities;
 
 namespace Smartstore.Core.Web;
 
-public class DefaultUserAgentParser : Disposable, IUserAgentParser
+public partial class DefaultUserAgentParser : Disposable, IUserAgentParser
 {
     const string GenericBot = "Generic bot";
     const string DefaultYamlPath = "App_Data/useragent.yml";
@@ -20,6 +20,10 @@ public class DefaultUserAgentParser : Disposable, IUserAgentParser
     private readonly object _reloadLock = new();
     private IDisposable _yamlWatcher;
     private readonly ILogger _logger;
+
+    // Match a standalone bot product with an optional version. CUBOT is a device brand.
+    [GeneratedRegex(@"(?:^|[ \t(;])(?!CUBOT\b)(?:[a-z][a-z0-9_-]*)?bot(?:/(?:[0-9][a-z0-9._-]*)?)?(?=$|[ \t;)])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BotProductRegex();
 
     private sealed record UaSnapshot(
         UaMatcher[] Browsers,
@@ -320,6 +324,12 @@ public class DefaultUserAgentParser : Disposable, IUserAgentParser
                 botName = bots[i].Name;
                 return true;
             }
+        }
+
+        if (userAgent.ContainsNoCase("bot") && BotProductRegex().IsMatch(userAgent))
+        {
+            botName = GenericBot;
+            return true;
         }
 
         botName = null;
