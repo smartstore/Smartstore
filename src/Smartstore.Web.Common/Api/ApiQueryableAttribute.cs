@@ -5,8 +5,6 @@ namespace Smartstore.Web.Api;
 
 public class MaxApiQueryOptions
 {
-    public static readonly string Key = "Smartstore.WebApi.MaxQueryOptions";
-
     public int MaxTop { get; init; }
     public int MaxExpansionDepth { get; init; }
 }
@@ -28,7 +26,7 @@ public class ApiQueryableAttribute : EnableQueryAttribute
         {
             var context = actionExecutedContext.HttpContext;
 
-            if (context.Items.TryGetValue(MaxApiQueryOptions.Key, out var obj) && obj is MaxApiQueryOptions maxValues)
+            if (context.RequestServices.GetService<MaxApiQueryOptions>() is { } maxValues)
             {
                 if (MaxTop != int.MaxValue)
                 {

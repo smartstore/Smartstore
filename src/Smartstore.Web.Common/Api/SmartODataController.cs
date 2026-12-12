@@ -476,7 +476,7 @@ public abstract class SmartODataController<TEntity> : ODataController
 
         ODataQuerySettings settings = null;
 
-        if (HttpContext.Items.TryGetValue(MaxApiQueryOptions.Key, out var obj) && obj is MaxApiQueryOptions maxValues)
+        if (HttpContext.RequestServices.GetService<MaxApiQueryOptions>() is { } maxValues)
         {
             validationSettings.MaxTop = maxValues.MaxTop;
             validationSettings.MaxExpansionDepth = maxValues.MaxExpansionDepth;

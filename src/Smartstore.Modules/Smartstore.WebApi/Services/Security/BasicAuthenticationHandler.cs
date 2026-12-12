@@ -98,12 +98,6 @@ public sealed class BasicAuthenticationHandler : AuthenticationHandler<BasicAuth
 
             user.LastRequest = DateTime.UtcNow;
 
-            Request.HttpContext.Items[MaxApiQueryOptions.Key] = new MaxApiQueryOptions
-            {
-                MaxTop = state.MaxTop,
-                MaxExpansionDepth = state.MaxExpansionDepth
-            };
-
             headers[CustomerIdHeader] = user.CustomerId.ToString();
             headers.CacheControl = "no-cache";
 

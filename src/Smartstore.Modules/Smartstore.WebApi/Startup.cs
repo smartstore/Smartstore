@@ -41,6 +41,18 @@ internal class Startup : StarterBase
         services.AddSingleton<IApiUserStore, ApiUserStore>();
         services.AddScoped<IWebApiService, WebApiService>();
 
+        // OData batch operations share a request scope but have separate HttpContext.Items.
+        services.AddScoped<MaxApiQueryOptions>(sp =>
+        {
+            var state = sp.GetRequiredService<IWebApiService>().GetState();
+
+            return new MaxApiQueryOptions
+            {
+                MaxTop = state.MaxTop,
+                MaxExpansionDepth = state.MaxExpansionDepth
+            };
+        });
+
         services.Configure<AuthenticationOptions>((options) =>
         {
             if (!options.Schemes.Any(x => x.Name == "Api"))
