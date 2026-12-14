@@ -156,8 +156,9 @@ public partial interface IOrderProcessingService
     /// <param name="data">Data required for order recovery.</param>
     /// <returns>Order placement result.</returns>
     /// <remarks>
-    /// If necessary, the caller should check before calling this method to see if the order has since been 
-    /// created through the regular checkout process.
+    /// To avoid conflicts with the regular order creation process during checkout, this method should only be used 
+    /// when processing webhook messages. To do this, it is recommended to check whether enough time has elapsed since 
+    /// the payment was made to ensure that the checkout is complete.
     /// </remarks>
     Task<OrderPlacementResult> RecoverOrderAsync(OrderRecoveryData data, CancellationToken cancelToken = default);
 
