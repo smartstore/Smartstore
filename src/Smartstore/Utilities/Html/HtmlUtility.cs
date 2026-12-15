@@ -391,7 +391,8 @@ public static partial class HtmlUtility
     }
 
     /// <summary>
-    /// Checks whether HTML code only contains whitespace stuff (<![CDATA[<p>&nbsp;</p>]]>)
+    /// Checks whether HTML contains only whitespace and empty editor markup.
+    /// Nonblank inputs longer than 500 characters are treated as content without parsing.
     /// </summary>
     public static bool IsEmptyHtml(string? html)
     {
@@ -417,6 +418,7 @@ public static partial class HtmlUtility
         var parser = context.GetService<IHtmlParser>();
         using var doc = parser!.ParseDocument(html);
 
+        IElement? body = null;
         foreach (var el in doc.All)
         {
             switch (el.LocalName)
@@ -426,14 +428,8 @@ public static partial class HtmlUtility
                 case "br":
                     continue;
                 case "body":
-                    if (el.ChildElementCount > 0)
-                    {
-                        continue;
-                    }
-                    else
-                    {
-                        return el.Text().Trim().IsEmpty();
-                    }
+                    body = el;
+                    continue;
                 case "p":
                 case "div":
                 case "span":
@@ -448,6 +444,15 @@ public static partial class HtmlUtility
                     }
                 default:
                     return false;
+            }
+        }
+
+        // The element scan misses direct body text between elements such as line breaks.
+        for (var node = body?.FirstChild; node != null; node = node.NextSibling)
+        {
+            if (node is IText textNode && !string.IsNullOrWhiteSpace(textNode.Data))
+            {
+                return false;
             }
         }
 
