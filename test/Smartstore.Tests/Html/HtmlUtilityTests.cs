@@ -2,7 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 using System.Web;
+using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using NUnit.Framework;
 using Smartstore.Utilities.Html;
@@ -145,9 +148,159 @@ public class HtmlUtilityTests
     }
 
     [Test]
-    public void IsEmptyHtml_keeps_long_markup_as_content()
+    public void IsEmptyHtml_scans_long_markup_completely()
     {
-        Assert.That(HtmlUtility.IsEmptyHtml("<p>" + new string(' ', 501) + "</p>"), Is.False);
+        var emptyMarkup = string.Concat(Enumerable.Repeat("<p class=\"lead\">&nbsp;<br></p>\r\n", 1000));
+
+        Assert.That(HtmlUtility.IsEmptyHtml("<p>" + new string(' ', 501) + "</p>"), Is.True);
+        Assert.That(HtmlUtility.IsEmptyHtml(emptyMarkup), Is.True);
+        Assert.That(HtmlUtility.IsEmptyHtml(emptyMarkup + "<p>Text</p>"), Is.False);
+        Assert.That(HtmlUtility.IsEmptyHtml(emptyMarkup.AsSpan()), Is.True);
+    }
+
+    [TestCase("<P CLASS=x><SPAN></SPAN></P>", true)]
+    [TestCase("<p style=\"color: red; margin: 0 auto\" data-x='1'></p>", true)]
+    [TestCase("<p/><br/><div />", true)]
+    [TestCase("<body><p></p></body>", true)]
+    [TestCase("<!DOCTYPE html><html><head></head><body></body></html>", true)]
+    [TestCase("<!--><!---><!-- a -- b --><!-- c --->", true)]
+    [TestCase("<!-- unterminated <p>Text</p>", true)]
+    [TestCase("<p", true)]
+    [TestCase("</p></br></table></>", true)]
+    [TestCase("<?xml version=\"1.0\"?><![CDATA[x]]>", true)]
+    [TestCase("&nbsp;&#160;&#xA0;&#xa0;&ensp;&emsp;&thinsp;", true)]
+    [TestCase("<p title=a>b</p>", false)]
+    [TestCase("<p title=\"a>b\"></p>", false)]
+    [TestCase("<", false)]
+    [TestCase("</", false)]
+    [TestCase("< p>", false)]
+    [TestCase("&", false)]
+    [TestCase("&#133;", false)]
+    [TestCase("&#x200B;", false)]
+    [TestCase("&nbspx", false)]
+    [TestCase("&NBSP;", false)]
+    [TestCase("&amp;nbsp", false)]
+    [TestCase("<pre></pre>", false)]
+    [TestCase("<hr>", false)]
+    [TestCase("<script></script>", false)]
+    [TestCase("<style>p{}</style>", false)]
+    [TestCase("<d\u0131v></d\u0131v>", false)]
+    [TestCase("\u200B", false)]
+    public void IsEmptyHtml_handles_markup_edge_cases(string input, bool expected)
+    {
+        Assert.That(HtmlUtility.IsEmptyHtml(input), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void IsEmptyHtml_treats_exactly_dotnet_white_space_characters_as_empty()
+    {
+        var mismatches = new List<int>();
+        for (var i = 0; i <= char.MaxValue; i++)
+        {
+            var c = (char)i;
+            if (HtmlUtility.IsEmptyHtml(c.ToString()) != char.IsWhiteSpace(c))
+            {
+                mismatches.Add(i);
+            }
+        }
+
+        Assert.That(mismatches, Is.Empty);
+    }
+
+    [Test]
+    public void IsEmptyHtml_matches_html_parser_on_generated_markup()
+    {
+        // Fragments that can be combined in any order. Some differences to the parser-based reference are
+        // deliberate and therefore excluded; each errs on the side of content unless noted:
+        // - "&amp;nbsp;" is empty everywhere (the reference treats it as empty only as an element's whole text).
+        // - Only the white space references editors produce are recognized, not e.g. "&nbsp" or "&#32;".
+        // - A ">" inside an attribute value ends the tag.
+        // - An unclosed tag other than empty editor markup is content (the parser drops it).
+        // - Stray table parts such as a "<td>" outside a table are content (the parser ignores them).
+        // - "--!>" does not end a comment, so the comment extends to the next "-->" (errs on the side of empty).
+        string[] fragments =
+        [
+            "<p>", "</p>", "<P>", "<div class='x'>", "</div>", "<span style=\"color:red\">", "</span>", "<br>", "<br/>", "</br>",
+            "<html>", "<head>", "</head>", "<body>", "</body>", "<!DOCTYPE html>", "<p ",
+            "&nbsp;", "&#160;", "&#xA0;", "&#x85;", "&#133;", "&#0;", "&ensp;", "&ensp", "&emsp;", "&thinsp;",
+            "&amp;", "&lt;", "&copy;", "&", "&#", "< ", "</", "</>", "</table>",
+            " ", "\t", "\r\n", "\u00A0", "\u2003", "\u200B", "x", "Text",
+            "<!-- c -->", "<!-->", "<!---->", "<?xml?>", "<![CDATA[ x ]]>",
+            "<img src=x>", "<hr>", "<table></table>", "<script>x()</script>", "<style>.a{}</style>", "<b></b>"
+        ];
+
+        var parser = new HtmlParser();
+        var random = new Random(4711);
+        var builder = new StringBuilder();
+        var mismatches = new List<string>();
+
+        for (var i = 0; i < 20000; i++)
+        {
+            builder.Clear();
+            var count = random.Next(1, 9);
+            for (var j = 0; j < count; j++)
+            {
+                builder.Append(fragments[random.Next(fragments.Length)]);
+            }
+
+            var html = builder.ToString();
+            if (HtmlUtility.IsEmptyHtml(html) != IsEmptyHtmlReference(parser, html))
+            {
+                mismatches.Add(html);
+            }
+        }
+
+        Assert.That(mismatches.Distinct().Take(20), Is.Empty);
+    }
+
+    /// <summary>
+    /// The former parser-based implementation without its length limit, used as the reference for the scanner.
+    /// </summary>
+    private static bool IsEmptyHtmlReference(HtmlParser parser, string html)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return true;
+        }
+
+        using var doc = parser.ParseDocument(html);
+
+        IElement? body = null;
+        foreach (var el in doc.All)
+        {
+            switch (el.LocalName)
+            {
+                case "html":
+                case "head":
+                case "br":
+                    continue;
+                case "body":
+                    body = el;
+                    continue;
+                case "p":
+                case "div":
+                case "span":
+                    var text = el.Text().Trim();
+                    if (text.Length == 0 || text == "&nbsp;")
+                    {
+                        continue;
+                    }
+
+                    return false;
+                default:
+                    return false;
+            }
+        }
+
+        for (var node = body?.FirstChild; node != null; node = node.NextSibling)
+        {
+            if (node is IText textNode && !string.IsNullOrWhiteSpace(textNode.Data))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     [TestCase("12px", "0.75em")]
@@ -210,7 +363,7 @@ public class HtmlUtilityTests
     [TestCase("&amp;", false)]
     [TestCase("&lt;", false)]
     [TestCase("&copy;", false)]
-    [TestCase("<br>&amp;nbsp;", false)]
+    [TestCase("<br>&amp;nbsp;", true)]
     [TestCase("<p>&amp;nbsp;</p>", true)]
     [TestCase("text", false)]
     [TestCase("<p>text</p>", false)]
