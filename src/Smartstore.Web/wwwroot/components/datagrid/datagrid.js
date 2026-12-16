@@ -400,7 +400,24 @@ Smartstore.Admin.DataGridVue.components["sm-datagrid"] = {
                             }
                             else {
                                 if (v !== undefined && v !== null) {
-                                    el.value = v;
+                                    if (el.multiple) {
+                                        const values = (Array.isArray(v) ? v : [v])
+                                            .filter(value => value !== null && value !== undefined)
+                                            .map(value => value.toString());
+
+                                        if (el.dataset.tags === "true") {
+                                            values.forEach(value => {
+                                                if (![...el.options].some(option => option.value === value)) {
+                                                    el.add(new Option(value, value));
+                                                }
+                                            });
+                                        }
+
+                                        $(el).val(values);
+                                    }
+                                    else {
+                                        el.value = v;
+                                    }
                                 }   
                             }
                         }
