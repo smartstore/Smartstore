@@ -97,7 +97,7 @@
                             @item.QuantityInAllShipments
                         </td>
                         <td>
-                            @Html.Editor(fieldId, "Int32", fieldId, new { htmlAttributes = new { value = item.QuantityToAdd, @class = "form-control-sm" } })
+                            <input type="number" name="@fieldId" id="@fieldId" value="@item.QuantityToAdd" class="form-control-sm" />
                         </td>
                     </tr>
                 }
