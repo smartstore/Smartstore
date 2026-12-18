@@ -70,7 +70,7 @@
         <input type="number"
                 id="@(id)-MinQuantity"
                 name="@(id)-MinQuantity"
-                attr-value='(minQuantity.HasValue(), minQuantity)'
+                value="@minQuantity.Convert<int?>()"
                 title="@fromStr"
                 placeholder="@fromStr"
                 min="0"
@@ -82,7 +82,7 @@
         <input type="number"
                 id="@(id)-MaxQuantity"
                 name="@(id)-MaxQuantity"
-                attr-value='(maxQuantity.HasValue(), maxQuantity)'
+                value="@maxQuantity.Convert<int?>()"
                 title="@toStr"
                 placeholder="@toStr"
                 min="0"
