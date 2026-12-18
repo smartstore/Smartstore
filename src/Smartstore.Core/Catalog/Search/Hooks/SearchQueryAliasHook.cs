@@ -97,7 +97,7 @@ internal class SearchQueryAliasHook : AsyncDbSaveHook<BaseEntity>
 
             if (IsPropertyModified(entry, nameof(ProductAttribute.Alias)))
             {
-                await _catalogSearchQueryAliasMapper.Value.ClearAttributeCacheAsync();
+                await _catalogSearchQueryAliasMapper.Value.ClearVariantCacheAsync();
             }
         }
         else if (entity is ProductAttributeOption attributeOption)
@@ -156,7 +156,7 @@ internal class SearchQueryAliasHook : AsyncDbSaveHook<BaseEntity>
 
             if (IsPropertyModified(entry, nameof(ProductVariantAttributeValue.Alias)))
             {
-                await _catalogSearchQueryAliasMapper.Value.ClearAttributeCacheAsync();
+                await _catalogSearchQueryAliasMapper.Value.ClearVariantCacheAsync();
             }
         }
         else if (entity is LocalizedProperty prop)
@@ -171,7 +171,8 @@ internal class SearchQueryAliasHook : AsyncDbSaveHook<BaseEntity>
             if (!keyGroup.EqualsNoCase(nameof(SpecificationAttribute)) &&
                 !keyGroup.EqualsNoCase(nameof(SpecificationAttributeOption)) &&
                 !keyGroup.EqualsNoCase(nameof(ProductAttribute)) &&
-                !keyGroup.EqualsNoCase(nameof(ProductAttributeOption)))
+                !keyGroup.EqualsNoCase(nameof(ProductAttributeOption)) &&
+                !keyGroup.EqualsNoCase(nameof(ProductVariantAttributeValue)))
             {
                 return HookResult.Ok;
             }
