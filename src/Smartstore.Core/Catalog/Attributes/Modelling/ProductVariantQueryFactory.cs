@@ -175,13 +175,16 @@ public partial class ProductVariantQueryFactory : IProductVariantQueryFactory
         {
             foreach (var value in values)
             {
+                var (normalizedValue, valueAlias) = ParseVariantValue(value);
+
                 query.AddVariant(new()
                 {
-                    Value = value ?? string.Empty,
+                    Value = normalizedValue,
                     ProductId = ids[0].ToInt(),
                     BundleItemId = ids[1].ToInt(),
                     AttributeId = ids[2].ToInt(),
-                    VariantAttributeId = ids[3].ToInt()
+                    VariantAttributeId = ids[3].ToInt(),
+                    ValueAlias = valueAlias
                 });
             }
         }
@@ -252,28 +255,31 @@ public partial class ProductVariantQueryFactory : IProductVariantQueryFactory
             {
                 // We cannot use GetVariantOptionIdByAlias. It doesn't necessarily provide a ProductVariantAttributeValue.Id associated with this product.
                 //var optionId = _catalogSearchQueryAliasMapper.GetVariantOptionIdByAlias(value, attributeId, languageId);
-                var optionId = 0;
-                string valueAlias = null;
-
-                var valueIds = value.SplitSafe('-').ToArray();
-                if (valueIds.Length >= 2)
-                {
-                    optionId = valueIds.ElementAtOrDefault(valueIds.Length - 1).ToInt();
-                    valueAlias = string.Join('-', valueIds.Take(valueIds.Length - 1));
-                }
+                var (normalizedValue, valueAlias) = ParseVariantValue(value);
 
                 query.AddVariant(new()
                 {
-                    Value = optionId == 0 ? value.EmptyNull() : optionId.ToString(),
+                    Value = normalizedValue,
                     ProductId = productId,
                     BundleItemId = bundleItemId,
                     AttributeId = attributeId,
                     VariantAttributeId = variantAttributeId,
                     Alias = alias,
-                    ValueAlias = optionId != 0 ? valueAlias : null
+                    ValueAlias = valueAlias
                 });
             }
         }
+    }
+
+    private static (string Value, string Alias) ParseVariantValue(string value)
+    {
+        var elements = value.SplitSafe('-').ToArray();
+        if (elements.Length >= 2 && int.TryParse(elements[^1], out var optionId) && optionId > 0)
+        {
+            return (optionId.ToString(), string.Join('-', elements.Take(elements.Length - 1)));
+        }
+
+        return (value.EmptyNull(), null);
     }
 
     protected virtual void ConvertGiftCard(ProductVariantQuery query, string key, string value)

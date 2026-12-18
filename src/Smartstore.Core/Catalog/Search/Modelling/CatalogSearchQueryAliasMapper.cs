@@ -371,7 +371,7 @@ public partial class CatalogSearchQueryAliasMapper : ICatalogSearchQueryAliasMap
                 {
                     foreach (var option in options)
                     {
-                        result[CreateOptionKey("attr.option", 0, option.Id)] = option.Alias;
+                        result[CreateOptionKey("vari.option", 0, option.Id)] = option.Alias;
                     }
                 }
             }
