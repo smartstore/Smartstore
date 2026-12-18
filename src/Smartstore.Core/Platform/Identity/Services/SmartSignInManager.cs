@@ -81,4 +81,12 @@ public class SmartSignInManager : SignInManager<Customer>
 
         return result;
     }
+
+    /// <inheritdoc />
+    public override Task<bool> ValidateSecurityStampAsync(Customer user, string securityStamp)
+    {
+        // Cookies issued before stamps were introduced contain no stamp claim. Treat them like an empty stamp,
+        // so that they stay valid until the credentials change, instead of signing out everybody after an update.
+        return base.ValidateSecurityStampAsync(user, securityStamp ?? string.Empty);
+    }
 }

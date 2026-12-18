@@ -11,6 +11,8 @@
 - Fix stack overflow in circular linked product pricing.
 - Fix variant value alias mapping, cache invalidation, and query string-based preselection.
 - Fix numeric values in number input in rule builder value template and other views.
+- Changing or resetting a password now ends other active sessions of the customer.
+- Web API: The `GenericAttributes` endpoint no longer includes system-managed customer attributes.
 
 
 ## Smartstore 7.0.0

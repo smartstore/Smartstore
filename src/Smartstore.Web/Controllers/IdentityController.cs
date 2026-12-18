@@ -498,6 +498,9 @@ public class IdentityController : PublicController
                 passwordResult = await _userManager.ResetPasswordAsync(customer, token, model.NewPassword);
                 if (passwordResult.Succeeded)
                 {
+                    // All other sessions of the customer are signed out.
+                    await _signInManager.RefreshCurrentSignInAsync(customer);
+
                     model.Result = T("Account.ChangePassword.Success");
                 }
                 else

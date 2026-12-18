@@ -29,6 +29,9 @@ internal sealed class IdentityStarter : StarterBase
             .AddPasswordValidator<UserValidator>()
             .AddSignInManager<SmartSignInManager>();
 
+        services.Replace(
+            ServiceDescriptor.Scoped<ISecurityStampValidator, SmartSecurityStampValidator>());
+
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IConfigureOptions<IdentityOptions>, IdentityOptionsConfigurer>());
 

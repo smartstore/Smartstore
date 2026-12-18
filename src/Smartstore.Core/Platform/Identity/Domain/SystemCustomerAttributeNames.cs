@@ -21,6 +21,7 @@ public static partial class SystemCustomerAttributeNames
     public static string AvatarColor => "AvatarColor";
     public static string PasswordRecoveryToken => "PasswordRecoveryToken";
     public static string AccountActivationToken => "AccountActivationToken";
+    public static string SecurityStamp => "SecurityStamp";
     public static string ImpersonatedCustomerId => "ImpersonatedCustomerId";
     public static string AdminAreaStoreScopeConfiguration => "AdminAreaStoreScopeConfiguration";
     public static string MostRecentlyUsedCategories => "MostRecentlyUsedCategories";

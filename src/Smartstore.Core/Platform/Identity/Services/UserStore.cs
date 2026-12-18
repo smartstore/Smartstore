@@ -11,6 +11,7 @@ public interface IUserStore :
     IUserEmailStore<Customer>,
     IUserRoleStore<Customer>,
     IUserPasswordStore<Customer>,
+    IUserSecurityStampStore<Customer>,
     IUserLoginStore<Customer>
 {
     /// <summary>
@@ -447,6 +448,33 @@ internal class UserStore : AsyncDbSaveHook<Customer>, IUserStore
     public Task<bool> HasPasswordAsync(Customer user, CancellationToken cancellationToken = default)
     {
         return Task.FromResult(user.Password != null);
+    }
+
+    #endregion
+
+    #region IUserSecurityStampStore
+
+    public Task SetSecurityStampAsync(Customer user, string stamp, CancellationToken cancellationToken = default)
+    {
+        Guard.NotNull(user);
+
+        // UserManager also sets a stamp before a new customer is saved. Generic attributes are read-only at that point.
+        // Skipping is safe: there are no sessions yet, and a missing stamp is a valid (empty) stamp.
+        var attributes = user.GenericAttributes;
+        if (!attributes.IsReadOnly)
+        {
+            attributes.SecurityStamp = stamp;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<string> GetSecurityStampAsync(Customer user, CancellationToken cancellationToken = default)
+    {
+        Guard.NotNull(user);
+
+        // UserManager throws if the stamp is null, which it is until the credentials change for the first time.
+        return Task.FromResult(user.GenericAttributes.SecurityStamp ?? string.Empty);
     }
 
     #endregion

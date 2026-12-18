@@ -268,9 +268,17 @@ public class CustomerImporter : EntityImporterBase
             }
             else
             {
+                var oldPassword = customer.Password;
+
                 row.SetProperty(context.Result, (x) => x.Password);
                 row.SetProperty(context.Result, (x) => x.PasswordFormatId);
                 row.SetProperty(context.Result, (x) => x.PasswordSalt);
+
+                if (customer.Id > 0 && customer.Password != oldPassword)
+                {
+                    // The import bypasses UserManager. Invalidate existing sessions of the customer.
+                    customer.GenericAttributes.SecurityStamp = Guid.NewGuid().ToString();
+                }
             }
 
             row.SetProperty(context.Result, (x) => x.AdminComment);
