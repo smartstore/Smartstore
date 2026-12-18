@@ -9,6 +9,8 @@
 ### Bugfixes
 
 - Fix stack overflow in circular linked product pricing.
+- Fix variant value alias mapping, cache invalidation, and query string-based preselection.
+- Fix numeric values in number input in rule builder value template and other views.
 
 
 ## Smartstore 7.0.0
