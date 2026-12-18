@@ -164,6 +164,10 @@ public class CustomerController : PublicController
                 {
                     await _signInManager.SignInAsync(customer, true);
                 }
+                else
+                {
+                    await _signInManager.RefreshCurrentSignInAsync(customer);
+                }
             }
             else
             {

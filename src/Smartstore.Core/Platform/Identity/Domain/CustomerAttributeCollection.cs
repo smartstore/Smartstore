@@ -185,6 +185,19 @@ public class CustomerAttributeCollection : GenericAttributeCollection<Customer>
     }
 
     /// <summary>
+    /// Gets or sets a random value that changes whenever the customer's credentials change (e.g. password, email, username).
+    /// Authentication cookies and security tokens issued for a previous value are no longer accepted.
+    /// </summary>
+    /// <remarks>
+    /// <c>null</c> for accounts whose credentials have not changed since the stamp was introduced.
+    /// </remarks>
+    public string SecurityStamp
+    {
+        get => Get<string>(SystemCustomerAttributeNames.SecurityStamp);
+        set => Set(SystemCustomerAttributeNames.SecurityStamp, value);
+    }
+
+    /// <summary>
     /// Gets or sets the ID of the customer currently impersonated by the admin.
     /// </summary>
     public int? ImpersonatedCustomerId

@@ -709,6 +709,11 @@ public class CustomerController : AdminController
         {
             var token = await _userManager.GenerateChangeEmailTokenAsync(customer, newEmail);
             var result = await _userManager.ChangeEmailAsync(customer, newEmail, token);
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshCurrentSignInAsync(customer);
+            }
+
             AddModelErrors(result, nameof(model.Email));
         }
 
@@ -718,6 +723,11 @@ public class CustomerController : AdminController
             && !newUsername.EqualsNoCase(customer.Username))
         {
             var result = await _userManager.SetUserNameAsync(customer, newUsername);
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshCurrentSignInAsync(customer);
+            }
+
             AddModelErrors(result, nameof(model.Username));
         }
 
@@ -844,6 +854,8 @@ public class CustomerController : AdminController
 
             if (passwordResult.Succeeded)
             {
+                await _signInManager.RefreshCurrentSignInAsync(customer);
+
                 return new EmptyResult();
             }
 
