@@ -293,7 +293,9 @@ body.sticky-header #content .section-header::after {
     }
 
     .page-main {
-        grid-template-columns: 1fr minmax(380px, 20%);
+        // Let the content column shrink below its min-content width, otherwise the nowrap section header
+        // pushes the sidebar out of the viewport and header actions never collapse.
+        grid-template-columns: minmax(0, 1fr) minmax(380px, 20%);
     }
 
     .cph {
