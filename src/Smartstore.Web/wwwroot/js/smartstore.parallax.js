@@ -146,7 +146,7 @@
             top: top,
             height: height,
             bottom: bottom,
-            speedRatio: speedRatios[currentViewport]
+            speedRatio: speedRatios[currentViewport] ?? 1
         };
     }
 
