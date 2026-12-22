@@ -45,7 +45,7 @@
         <column for="PublicKey" sortable="false" width="2fr">
             <display-template>
                 <div class="dg-cell-value">
-                    <div v-if="!_.isEmpty(item.row.SecretKey)" class="apiuser-info"@*v-bind:class="{ hide: _.isEmpty(item.row.SecretKey) }"*@>
+                    <div v-if="item.row.SecretKey" class="apiuser-info">
                         <div class="d-table">
                             <div class="d-table-row">
                                 <div class="d-table-cell">@publicKeyStr:&nbsp;</div><div class="d-table-cell apiuser-publickey">{{ item.row.PublicKey }}</div>
@@ -69,7 +69,7 @@
         <a datarow-action="DataRowAction.Custom" href="javascript:;" class="apiuser-grid-cmd enable-user" title="@T("Plugins.Api.WebApi.Activate.Hint")"
            :data-key="item.row.Id"
            data-url="@Url.Action("EnableUser", new { enable = true })"
-           v-bind:class="{ disabled: _.isEmpty(item.row.PublicKey) || item.row.Enabled }">
+           v-bind:class="{ disabled: !item.row.PublicKey || item.row.Enabled }">
             @T("Plugins.Api.WebApi.Activate")
         </a>
         <a datarow-action="DataRowAction.Custom" href="javascript:;" class="apiuser-grid-cmd enable-user" title="@T("Plugins.Api.WebApi.Deactivate.Hint")"
@@ -84,19 +84,19 @@
         <a datarow-action="DataRowAction.Custom" href="javascript:;" class="apiuser-grid-cmd create-keys" title="@T("Plugins.Api.WebApi.CreateKeys.Hint")"
            :data-key="item.row.Id"
            data-url="@Url.Action("UserKeys", new { create = true })"
-           v-bind:class="{ hide: !_.isEmpty(item.row.PublicKey) }">
+           v-bind:class="{ hide: item.row.PublicKey }">
             @T("Plugins.Api.WebApi.CreateKeys")
         </a>
         <a datarow-action="DataRowAction.Custom" href="javascript:;" class="apiuser-grid-cmd show-keys" 
            :data-key="item.row.Id"
            data-url="@Url.Action("UserKeys", new { create = false })"
-           v-bind:class="{ hide: _.isEmpty(item.row.PublicKey) }">
+           v-bind:class="{ hide: !item.row.PublicKey }">
             @T("Plugins.Api.WebApi.ShowKeys")
         </a>
         <a datarow-action="DataRowAction.Custom" href="javascript:;" class="apiuser-grid-cmd delete-keys" title="@T("Plugins.Api.WebApi.RemoveKeys.Hint")"
            :data-key="item.row.Id"
            data-url="@Url.Action("DeleteUserKeys")"
-           v-bind:class="{ disabled: _.isEmpty(item.row.PublicKey) }">
+           v-bind:class="{ disabled: !item.row.PublicKey }">
             @T("Plugins.Api.WebApi.RemoveKeys")
         </a>
     </row-commands>
