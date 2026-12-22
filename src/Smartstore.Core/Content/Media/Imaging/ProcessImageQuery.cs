@@ -168,6 +168,12 @@ public class ProcessImageQuery : MutableQueryCollection
         return this;
     }
 
+    public override MutableQueryCollection Add(string name, StringValues values, bool isUnique)
+    {
+        // Must not bypass token validation. Only one value per token is allowed, first wins.
+        return Add(name, values.Count > 0 ? values[0] : null, isUnique);
+    }
+
     private T Get<T>(string name)
     {
         return this[name].ToString().Convert<T>();

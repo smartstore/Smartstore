@@ -14,6 +14,7 @@
 - Changing or resetting a password now ends other active sessions of the customer.
 - Web API: The `GenericAttributes` endpoint no longer includes system-managed customer attributes.
 - Fix desktop navigation child links in main menu.
+- Fix HTTP 500 for certain ICO favicons and avoid needless image processing caused by unknown media URL parameters (e.g. `?v=7.0`).
 
 
 ## Smartstore 7.0.0

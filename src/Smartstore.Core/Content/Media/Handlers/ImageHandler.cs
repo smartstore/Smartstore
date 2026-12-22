@@ -14,6 +14,13 @@ public class ImageHandler : ImageHandlerBase
 
     protected override bool IsProcessable(MediaHandlerContext context)
     {
+        // ICO is a container for multiple icon sizes. Resizing would scale every frame to the same size,
+        // and ImageSharp rejects some valid ICO files. Always serve the original file.
+        if (context.PathData.Extension.EqualsNoCase("ico"))
+        {
+            return false;
+        }
+
         return context.ImageQuery.NeedsProcessing(true) && _imageProcessor.Factory.IsSupportedImage(context.PathData.Extension);
     }
 
