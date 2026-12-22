@@ -13,6 +13,7 @@
 - Fix numeric values in number input in rule builder value template and other views.
 - Changing or resetting a password now ends other active sessions of the customer.
 - Web API: The `GenericAttributes` endpoint no longer includes system-managed customer attributes.
+- Fix desktop navigation child links in main menu.
 
 
 ## Smartstore 7.0.0
