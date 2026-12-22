@@ -397,6 +397,11 @@ jQuery(function () {
             if (e.type === 'click') {
                 let item = $(e.target).closest('.dropdown-item');
                 if (item.length && item.parent()[0] == this) {
+                    // The simple main menu opens nested groups on hover. Once open, its category link must remain navigable.
+                    if (group.is('.show') && group.closest('.megamenu-dropdown-container.simple').length) {
+                        return;
+                    }
+
                     type = $(this).is('.show') ? 'leave' : 'enter';
                     leaveDelay = 0;
                     item.trigger("blur");
