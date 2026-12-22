@@ -23,6 +23,9 @@ $(function () {
                 if (priority) $(button).contents().filter(function () {
                     return this.nodeType === Node.TEXT_NODE && this.textContent.trim();
                 }).wrapAll('<span></span>');
+                // Icon-only buttons need a visible label in the overflow menu, taken from their tooltip or accessible name.
+                const caption = divider || label ? null : button.title || button.dataset.originalTitle || button.getAttribute('aria-label');
+                const menuLabel = caption ? Object.assign(document.createElement('span'), { textContent: caption }) : null;
                 const icons = Array.from(button.children).filter(child => child.matches('.icon, .icon-stack, sm-icon, sm-icon-stack'));
                 // Reserve the same icon column for every menu item, including actions without artwork.
                 const fixedWidthIcons = icons.filter(icon => !icon.classList.contains('icon-fw'));
@@ -31,7 +34,7 @@ $(function () {
                     : null;
                 const spacer = divider || icons.length ? null : Object.assign(document.createElement('span'), { className: 'icon icon-fw' });
                 spacer?.setAttribute('aria-hidden', 'true');
-                return { button, placeholder, divider, priority, compactIcon, fixedWidthIcons, spacer, classes: Array.from(button.classList).filter(name => name === 'vr' || name === 'btn' || name.startsWith('btn-')) };
+                return { button, placeholder, divider, priority, compactIcon, fixedWidthIcons, spacer, menuLabel, classes: Array.from(button.classList).filter(name => name === 'vr' || name === 'btn' || name.startsWith('btn-')) };
             });
         const buttons = actions.filter(action => !action.divider);
         if (!buttons.length) return;
@@ -52,7 +55,7 @@ $(function () {
             if (compact === compactState) return;
             compactState = compact;
             dropdown.prop('hidden', !compact || !secondaryButtons.length);
-            overflowActions.forEach(({ button, placeholder, divider, fixedWidthIcons, spacer, classes }) => {
+            overflowActions.forEach(({ button, placeholder, divider, fixedWidthIcons, spacer, menuLabel, classes }) => {
                 // Apply and undo menu presentation in one place; retain functional classes and existing icons.
                 button.classList.toggle(divider ? 'dropdown-divider' : 'dropdown-item', compact);
                 classes.forEach(name => button.classList.toggle(name, !compact));
@@ -60,10 +63,12 @@ $(function () {
                 if (compact) {
                     // Move the original nodes to preserve handlers, form ownership and submit values.
                     if (spacer) button.prepend(spacer);
+                    if (menuLabel) button.append(menuLabel);
                     menu.append(button);
                 }
                 else {
                     spacer?.remove();
+                    menuLabel?.remove();
                     placeholder.after(button);
                 }
             });
