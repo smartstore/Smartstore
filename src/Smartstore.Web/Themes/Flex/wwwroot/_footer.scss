@@ -130,8 +130,18 @@
 }
 
 .footer-social .btn-social {
+    --social-margin-x: 0.25rem;
+    --social-margin-y: 0.2rem;
     border-color: transparent !important;
-    margin: 0.2rem 0.25rem;
+    margin: var(--social-margin-y) var(--social-margin-x);
+
+    // Extend the hover area into the margins, so that the hover effect
+    // moves seamlessly from one button to the next.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * (var(--social-margin-y) + #{$btn-border-width})) calc(-1 * (var(--social-margin-x) + #{$btn-border-width}));
+    }
 
     &:not(:focus-visible) {
         box-shadow: none;
