@@ -6,6 +6,9 @@
 @{
     var inverseFooter = Display.GetThemeVariable<bool>("inverse-footer");
     var showLinks = Model.ShowSocialLinks && Model.SocialLinks.Count > 0;
+
+    // Many icons look overloaded in a large size
+    var socialIconSize = Model.SocialLinks.Count > 5 ? "lg" : "xl";
     
     if (showLinks && Assets.JsonLd.TryGetFragment("Organization", out var org))
     {
@@ -29,7 +32,7 @@
                                class="btn btn-icon rounded-circle btn-flat btn-social btn-brand-@link.CssClass" 
                                title="@link.DisplayName"
                                aria-label="@link.DisplayName">
-                                <icon name="@(link.CssClass == "x-twitter" ? "twitter-x" : link.CssClass)" aria-hidden="true" />
+                                <icon name="@(link.CssClass == "x-twitter" ? "twitter-x" : link.CssClass)" size="@socialIconSize" aria-hidden="true" />
                             </a>
                         }
                     </div>
