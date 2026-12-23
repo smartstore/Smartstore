@@ -37,7 +37,7 @@ public class LanguagesController : WebApiController<Language>
     }
 
     [HttpPatch]
-    [Permission(Permissions.Catalog.Category.Update)]
+    [Permission(Permissions.Configuration.Language.Update)]
     public Task<IActionResult> Patch(int key, Delta<Language> model)
     {
         return PatchAsync(key, model);

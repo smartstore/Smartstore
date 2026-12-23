@@ -31,6 +31,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     }
 
     [HttpGet("MediaFiles")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [ProducesResponseType(typeof(IEnumerable<FileItemInfo>), Status200OK)]
     public IActionResult Get(ODataQueryOptions<MediaFile> options)
     {
@@ -56,6 +57,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     }
 
     [HttpGet("MediaFiles({key})")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [ProducesResponseType(typeof(FileItemInfo), Status200OK)]
     public async Task<IActionResult> Get(int key)
     {
@@ -108,6 +110,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// </summary>
     /// <param name="path" example="content/my-file.jpg">The path of the file.</param>
     [HttpPost("MediaFiles/GetFileByPath")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(FileItemInfo), Status200OK)]
     [ProducesResponseType(Status404NotFound)]
@@ -134,6 +137,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// </summary>
     /// <param name="ids" example="[1,2,3]">Comma separated list of MediaFile identifiers.</param>
     [HttpGet("MediaFiles/GetFilesByIds(ids={ids})")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Produces(MediaType.Json)]
     [ProducesResponseType(typeof(IEnumerable<FileItemInfo>), Status200OK)]
     public async Task<IActionResult> GetFilesByIds([FromODataUri, Required] int[] ids)
@@ -159,6 +163,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// Downloads a file.
     /// </summary>
     [HttpGet("MediaFiles/DownloadFile(id={id})")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [ProducesResponseType(Status200OK)]
     [ProducesResponseType(Status404NotFound)]
     public async Task<IActionResult> DownloadFile(int id)
@@ -186,6 +191,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// </summary>
     /// <param name="query">The query that defines the search criteria.</param>
     [HttpPost("MediaFiles/SearchFiles")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(IEnumerable<FileItemInfo>), Status200OK)]
     public async Task<IActionResult> SearchFiles([FromODataBody] MediaSearchQuery query)
@@ -212,6 +218,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// </summary>
     /// <param name="query">The query that defines the filter criteria.</param>
     [HttpPost("MediaFiles/CountFiles")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(int), Status200OK)]
     public async Task<IActionResult> CountFiles([FromODataBody] MediaSearchQuery query)
@@ -233,6 +240,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// </summary>
     /// <param name="filter">Filter criteria.</param>
     [HttpPost("MediaFiles/CountFilesGrouped")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(MediaCountResult), Status200OK)]
     public async Task<IActionResult> CountFilesGrouped([FromODataBody] MediaFilesFilter filter)
@@ -270,6 +278,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// </summary>
     /// <param name="path" example="content/my-file.jpg">The path of the file.</param>
     [HttpPost("MediaFiles/FileExists")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(bool), Status200OK)]
     public async Task<IActionResult> FileExists([FromODataBody, Required] string path)
@@ -291,6 +300,7 @@ public class MediaFilesController : WebApiController<MediaFile>
     /// </summary>
     /// <param name="path" example="content/my-file.jpg">The path of the file.</param>
     [HttpPost("MediaFiles/CheckUniqueFileName")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(CheckUniquenessResult), Status200OK)]
     public async Task<IActionResult> CheckUniqueFileName([FromODataBody, Required] string path)

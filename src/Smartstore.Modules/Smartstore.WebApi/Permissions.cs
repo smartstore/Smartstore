@@ -2,6 +2,11 @@
 
 namespace Smartstore.Web.Api;
 
+internal static class ExternalPermissionNames
+{
+    public const string MediaManagerRead = "mediamanager.read";
+}
+
 internal static class WebApiPermissions
 {
     public const string Self = "webapi";
@@ -23,16 +28,16 @@ internal class WebApiPermissionProvider : IPermissionProvider
 
     public IEnumerable<DefaultPermissionRecord> GetDefaultPermissions()
     {
-        return new[]
-        {
+        return
+        [
             new DefaultPermissionRecord
             {
                 CustomerRoleSystemName = SystemCustomerRoleNames.Administrators,
-                PermissionRecords = new[]
-                {
+                PermissionRecords =
+                [
                     new PermissionRecord { SystemName = WebApiPermissions.Self }
-                }
+                ]
             }
-        };
+        ];
     }
 }

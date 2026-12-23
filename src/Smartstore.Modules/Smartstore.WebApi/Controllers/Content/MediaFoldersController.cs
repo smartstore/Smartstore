@@ -25,6 +25,7 @@ public class MediaFoldersController : WebApiController<MediaFolder>
     }
 
     [HttpGet("MediaFolders")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [ProducesResponseType(typeof(IEnumerable<FolderNodeInfo>), Status200OK)]
     public IActionResult Get()
     {
@@ -49,6 +50,7 @@ public class MediaFoldersController : WebApiController<MediaFolder>
     }
 
     [HttpGet("MediaFolders({key})"), ApiQueryable]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     public IActionResult Get(int key)
     {
         try
@@ -100,6 +102,7 @@ public class MediaFoldersController : WebApiController<MediaFolder>
     /// </summary>
     /// <param name="path" example="content/my-folder">The path of the folder.</param>
     [HttpPost("MediaFolders/FolderExists")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(bool), Status200OK)]
     public IActionResult FolderExists([FromODataBody, Required] string path)
@@ -121,6 +124,7 @@ public class MediaFoldersController : WebApiController<MediaFolder>
     /// </summary>
     /// <param name="path" example="content/my-folder">The path of the folder.</param>
     [HttpPost("MediaFolders/CheckUniqueFolderName")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(CheckUniquenessResult), Status200OK)]
     public IActionResult CheckUniqueFolderName([FromODataBody, Required] string path)
@@ -145,6 +149,7 @@ public class MediaFoldersController : WebApiController<MediaFolder>
     /// Gets the root folder node.
     /// </summary>
     [HttpGet("MediaFolders/GetRootNode")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Produces(MediaType.Json)]
     [ProducesResponseType(typeof(FolderNodeInfo), Status200OK)]
     public IActionResult GetRootNode()
@@ -170,6 +175,7 @@ public class MediaFoldersController : WebApiController<MediaFolder>
     /// </summary>
     /// <param name="path" example="content/my-folder">The path of the folder.</param>
     [HttpPost("MediaFolders/GetNodeByPath")]
+    [Permission(ExternalPermissionNames.MediaManagerRead)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(FolderNodeInfo), Status200OK)]
     [ProducesResponseType(Status404NotFound)]
