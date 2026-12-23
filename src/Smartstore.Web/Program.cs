@@ -68,6 +68,10 @@ builder.Host
     .ConfigureLogging(SetupLogging)
     .UseSerilog(dispose: true);
 
+// SmartApplicationContext replaces the web root file provider. Keep the original one,
+// because only that one knows the Hot Reload scripts the .NET SDK generates during build.
+var sdkFileProvider = builder.Environment.WebRootFileProvider;
+
 var startupLogger = new SerilogLoggerFactory(Log.Logger).CreateLogger("File");
 var appContext = new SmartApplicationContext(builder.Environment, configuration, startupLogger);
 var engine = EngineFactory.Create(appContext.AppConfiguration);
@@ -119,6 +123,14 @@ app.Lifetime.ApplicationStarted.Register(() =>
 
 // Initialize databases
 await InitializeDatabases();
+
+if (app.Environment.IsDevelopment())
+{
+    // Serve the Hot Reload scripts of the .NET SDK
+    app.UseWhen(
+        ctx => ctx.Request.Path.StartsWithSegments("/_framework"),
+        x => x.UseStaticFiles(new StaticFileOptions { FileProvider = sdkFileProvider }));
+}
 
 // Configure application
 engineStarter.ConfigureApplication(app);
