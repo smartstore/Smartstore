@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -131,7 +132,10 @@ internal class Startup : StarterBase
         var ignorePaths = settings.MiniProfilerIgnorePaths;
         if (ignorePaths != null && ignorePaths.Length > 0)
         {
-            var currentPath = request.Path.Value;
+            // A 404 response is re-executed as "/Error/404". Check the path that was originally requested.
+            var reExecuteFeature = request.HttpContext.Features.Get<IStatusCodeReExecuteFeature>();
+            var currentPath = reExecuteFeature?.OriginalPath ?? request.Path.Value;
+
             foreach (var ignorePath in ignorePaths)
             {
                 if (currentPath.StartsWith(ignorePath, StringComparison.OrdinalIgnoreCase))
