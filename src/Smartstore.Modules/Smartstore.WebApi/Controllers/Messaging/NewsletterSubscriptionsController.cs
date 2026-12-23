@@ -71,6 +71,7 @@ public class NewsletterSubscriptionsController : WebApiController<NewsletterSubs
     /// </summary>
     /// <remarks>Also sends an activation message to the related email address.</remarks>
     [HttpPost("NewsletterSubscriptions({key})/Subscribe")]
+    [Permission(Permissions.Promotion.Newsletter.Update)]
     [Produces(MediaType.Json)]
     [ProducesResponseType(typeof(NewsletterSubscription), Status200OK)]
     [ProducesResponseType(Status404NotFound)]
@@ -85,6 +86,7 @@ public class NewsletterSubscriptionsController : WebApiController<NewsletterSubs
     /// </summary>
     /// <remarks>Also sends a deactivation message to the related email address.</remarks>
     [HttpPost("NewsletterSubscriptions({key})/Unsubscribe")]
+    [Permission(Permissions.Promotion.Newsletter.Update)]
     [Produces(MediaType.Json)]
     [ProducesResponseType(typeof(NewsletterSubscription), Status200OK)]
     [ProducesResponseType(Status404NotFound)]

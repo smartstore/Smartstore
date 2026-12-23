@@ -9,12 +9,14 @@ namespace Smartstore.Web.Api.Controllers;
 public class UrlRecordsController : WebApiController<UrlRecord>
 {
     [HttpGet("UrlRecords"), ApiQueryable]
+    [Permission(Permissions.System.UrlRecord.Read)]
     public IQueryable<UrlRecord> Get()
     {
         return Entities.AsNoTracking();
     }
 
     [HttpGet("UrlRecords({key})"), ApiQueryable]
+    [Permission(Permissions.System.UrlRecord.Read)]
     public SingleResult<UrlRecord> Get(int key)
     {
         return GetById(key);

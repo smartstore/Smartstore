@@ -364,6 +364,7 @@ public class ShoppingCartItemsController : WebApiController<ShoppingCartItem>
     /// A value indicating whether to remove checkout attributes that require shipping, if the cart does not require shipping at all.
     /// </param>
     [HttpPost("ShoppingCartItems({key})/DeleteItem")]
+    [Permission(Permissions.Cart.Read)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(Status204NoContent)]
     public async Task<IActionResult> DeleteItem(int key,
@@ -404,6 +405,7 @@ public class ShoppingCartItemsController : WebApiController<ShoppingCartItem>
     /// <param name="storeId" example="0">Identifier to filter cart items by store. 0 to delete all items.</param>
     /// <response code="200">Number of deleted shopping cart items.</response>
     [HttpPost("ShoppingCartItems/DeleteCart")]
+    [Permission(Permissions.Cart.Read)]
     [Consumes(MediaType.Json), Produces(MediaType.Json)]
     [ProducesResponseType(typeof(int), Status200OK)]
     public async Task<IActionResult> DeleteCart(
