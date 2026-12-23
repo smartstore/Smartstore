@@ -33,7 +33,8 @@ public interface IIconKitService
     IReadOnlySet<string> GetSourceAddresses();
 
     /// <summary>
-    /// Gets a sprite reference for a resolved icon, or null when it belongs to no kit.
+    /// Gets a sprite reference for a resolved icon, or null when no kit sprite contains it.
+    /// Each kit has one sprite, built with the kit's configured library and variant.
     /// Kit declaration order determines precedence within the resolved area.
     /// </summary>
     /// <param name="icon">The resolved icon, including its library and variant.</param>

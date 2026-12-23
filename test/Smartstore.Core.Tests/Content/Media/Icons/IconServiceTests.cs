@@ -3076,7 +3076,7 @@ public class IconServiceTests
     [Test]
     public async Task Address_And_Renderer_Modifiers_Override_Mapping_Without_Changing_Kits()
     {
-        Write("Icons/config.json", """{"defaultLibrary":"hugeicons"}""");
+        Write("Icons/config.json", """{"defaultLibrary":"hugeicons","defaultVariant":"rounded"}""");
         Write("Icons/kits.json", """{"shared":["left"]}""");
         Write("Icons/hugeicons/mapping.json", """{"left":"cart-01?flip=xy&rotate=90&stroke-scale=1.2"}""");
         var kits = CreateKitService(_service, new HttpContextAccessor());
@@ -3656,19 +3656,26 @@ public class IconServiceTests
     }
 
     /// <summary>
-    /// One matching alternate-library icon must not force generation of an incomplete kit.
+    /// An icon from another library must not reference a second sprite of the same kit.
     /// </summary>
     [Test]
-    public async Task Incomplete_Alternate_Kit_Retains_Valid_Symbols()
+    public async Task Alternate_Selections_Render_Inline_Instead_Of_Using_Another_Kit_Sprite()
     {
         WriteLibrary("other", "ot", "rd");
         WriteZip("other", "rounded", ("cart", _svg), ("foreign", _svg));
         Write("Icons/kits.json", """{"brands":{"defaultLibrary":"other","defaultVariant":"rounded","icons":["cart","foreign"]}}""");
         var kits = CreateKitService(_service, new HttpContextAccessor());
-        var selected = await _service.GetIconAsync("hi:cart/sr");
-        Assert.That(kits.GetSpriteHref(selected), Does.EndWith("#cart"));
-        var normal = await _service.GetIconAsync("cart");
-        Assert.That(kits.GetSpriteHref(normal), Is.Not.Null);
+        foreach (var address in new[] { "hi:cart/sr", "hi:cart-01!/sr" })
+        {
+            Assert.That(kits.GetSpriteHref(await _service.GetIconAsync(address)), Is.Null, address);
+        }
+
+        // The kit's own library and variant keep using its sprite, even when selected explicitly.
+        foreach (var address in new[] { "cart", "ot:cart/rd", "ot:cart!/rd" })
+        {
+            Assert.That(kits.GetSpriteHref(await _service.GetIconAsync(address)), Is.EqualTo(kits.GetUrl("brands") + "#cart"), address);
+        }
+
         _cache.VerifyNoOtherCalls();
     }
 

@@ -59,7 +59,7 @@ public sealed class IconKitIndex
         }
 
         // Only the renderer needs memberships across all kits. Recovery and browsing do not.
-        _memberships = new(() => CreateMemberships(catalog));
+        _memberships = new(() => CreateMemberships(catalog, library, variant));
     }
 
     private static Entry[] ResolveEntries(
@@ -97,15 +97,29 @@ public sealed class IconKitIndex
         }).ToArray();
     }
 
-    private Dictionary<(string Area, string Concept, string Address, IconTransform Transform, double StrokeScale), (string Kit, string Symbol, bool Pinned)> CreateMemberships(IconCatalog catalog)
+    private Dictionary<(string Area, string Concept, string Address, IconTransform Transform, double StrokeScale), (string Kit, string Symbol, bool Pinned)> CreateMemberships(
+        IconCatalog catalog,
+        IconCatalog.Library library,
+        IconCatalog.Variant variant)
     {
         var memberships = new Dictionary<(string Area, string Concept, string Address, IconTransform Transform, double StrokeScale), (string Kit, string Symbol, bool Pinned)>();
 
         // Keep declaration order: the first matching kit owns a direct source reference.
         foreach (var kit in catalog.Kits.Values)
         {
+            // A kit has one sprite only: the one for its configured library and variant.
+            // Icons requested from any other selection are rendered inline.
+            var isKitSelection = library == catalog.SelectLibrary(kit.DefaultLibrary)
+                && variant == catalog.SelectVariant(library, null, kit);
+
             foreach (var entry in GetEntries(kit.Name))
             {
+                // Pinned sources do not depend on the selection and are always part of that sprite.
+                if (!isKitSelection && !entry.Pinned)
+                {
+                    continue;
+                }
+
                 // Mixed kits can contain identical names from different libraries or variants.
                 // Match the actual canonical identity, not just the unqualified source name.
                 var address = entry.CreateInfo().Address;
