@@ -14,6 +14,9 @@ public interface IDownloadService
     /// <param name="stream">The source file stream</param>
     /// <param name="fileName">Name of file.</param>
     /// <returns>The inserted <see cref="MediaFileInfo"/> object instance.</returns>
+    /// <exception cref="DeniedMediaTypeException">
+    /// Thrown if the file is an SVG, HTML or XML document. Such files are able to execute scripts in the store origin.
+    /// </exception>
     Task<MediaFileInfo> InsertDownloadAsync(Download download, Stream stream, string fileName);
 
     /// <summary>

@@ -21,6 +21,7 @@ using Smartstore.Core.Messaging;
 using Smartstore.Core.Security;
 using Smartstore.Core.Seo;
 using Smartstore.Engine.Modularity;
+using Smartstore.Imaging;
 using Smartstore.IO;
 using Smartstore.Utilities;
 using Smartstore.Web.Models.Common;
@@ -41,6 +42,7 @@ public class CustomerController : PublicController
     private readonly IOrderService _orderService;
     private readonly IPaymentService _paymentService;
     private readonly IMediaService _mediaService;
+    private readonly IImageFactory _imageFactory;
     private readonly IDownloadService _downloadService;
     private readonly ICurrencyService _currencyService;
     private readonly IShippingService _shippingService;
@@ -69,6 +71,7 @@ public class CustomerController : PublicController
         IOrderService orderService,
         IPaymentService paymentService,
         IMediaService mediaService,
+        IImageFactory imageFactory,
         IDownloadService downloadService,
         ICurrencyService currencyService,
         IShippingService shippingService,
@@ -96,6 +99,7 @@ public class CustomerController : PublicController
         _orderService = orderService;
         _paymentService = paymentService;
         _mediaService = mediaService;
+        _imageFactory = imageFactory;
         _downloadService = downloadService;
         _currencyService = currencyService;
         _shippingService = shippingService;
@@ -808,7 +812,18 @@ public class CustomerController : PublicController
             var uploadedFile = Request.Form.Files[0];
             if (uploadedFile != null && uploadedFile.FileName.HasValue())
             {
-                if (uploadedFile.Length <= maxFileSize)
+                using var stream = uploadedFile.OpenReadStream();
+
+                if (uploadedFile.Length > maxFileSize)
+                {
+                    NotifyError(T("Account.Avatar.MaximumUploadedFileSize", _customerSettings.MaxAvatarFileSize.Kilobytes().Humanize()));
+                }
+                else if (!await _imageFactory.IsRasterImageAsync(uploadedFile.FileName, stream))
+                {
+                    // Security: never accept SVG, HTML etc. from customers. The file is publicly accessible.
+                    NotifyError(T("Account.Avatar.InvalidFileType"));
+                }
+                else
                 {
                     var oldAvatar = await _db.MediaFiles.FindByIdAsync(customer.GenericAttributes.AvatarPictureId ?? 0);
                     if (oldAvatar != null)
@@ -817,8 +832,6 @@ public class CustomerController : PublicController
                     }
 
                     var path = _mediaService.CombinePaths(SystemAlbumProvider.Customers, PathUtility.SanitizeFileName(uploadedFile.FileName));
-
-                    using var stream = uploadedFile.OpenReadStream();
                     var newAvatar = await _mediaService.SaveFileAsync(path, stream, false, DuplicateFileHandling.Rename);
 
                     if (newAvatar != null)
@@ -832,10 +845,6 @@ public class CustomerController : PublicController
 
                         NotifyInfo(T("Account.Avatar.AvatarChanged"));
                     }
-                }
-                else
-                {
-                    NotifyError(T("Account.Avatar.MaximumUploadedFileSize", _customerSettings.MaxAvatarFileSize.Kilobytes().Humanize()));
                 }
             }
         }

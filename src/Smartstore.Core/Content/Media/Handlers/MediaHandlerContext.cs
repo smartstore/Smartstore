@@ -66,7 +66,8 @@ public class MediaHandlerContext
                 //	return null;
 
                 // File path must match requested path and file title
-                // TODO: (mm) (mc) what about MIME and EXT?
+                // INFO: The requested extension may differ from the stored one. This is safe because
+                // MediaMiddleware derives the MIME type from the served file, never from the request path.
                 if (mediaFile.FolderId != PathData.Folder?.Id || !mediaFile.NameWithoutExtension.EqualsNoCase(PathData.FileTitle))
                 {
                     _sourceFileResolved = true;

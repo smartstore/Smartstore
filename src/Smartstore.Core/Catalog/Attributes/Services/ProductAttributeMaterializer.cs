@@ -258,10 +258,17 @@ public partial class ProductAttributeMaterializer : IProductAttributeMaterialize
                                         EntityName = "ProductAttribute"
                                     };
 
-                                    using var stream = postedFile.OpenReadStream();
-                                    await _downloadService.Value.InsertDownloadAsync(download, stream, postedFile.FileName);
+                                    try
+                                    {
+                                        using var stream = postedFile.OpenReadStream();
+                                        await _downloadService.Value.InsertDownloadAsync(download, stream, postedFile.FileName);
 
-                                    selection.AddAttributeValue(pva.Id, download.DownloadGuid.ToString());
+                                        selection.AddAttributeValue(pva.Id, download.DownloadGuid.ToString());
+                                    }
+                                    catch (DeniedMediaTypeException ex)
+                                    {
+                                        warnings.Add(ex.Message);
+                                    }
                                 }
                             }
                         }

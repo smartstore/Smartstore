@@ -77,6 +77,19 @@ public static class MimeTypes
         return extension != null;
     }
 
+    /// <summary>
+    /// Checks whether browsers render the given MIME type as a document that is able to execute scripts (HTML, SVG and XML).
+    /// </summary>
+    /// <param name="mimeType">The mime type</param>
+    public static bool IsActiveContent(string mimeType)
+    {
+        return mimeType.HasValue()
+            && (mimeType.EqualsNoCase("text/html")
+                || mimeType.EqualsNoCase("text/xml")
+                || mimeType.EqualsNoCase("application/xml")
+                || mimeType.EndsWithNoCase("+xml"));
+    }
+
     public static void Register(string mimeType, string extension)
     {
         Guard.NotEmpty(mimeType);

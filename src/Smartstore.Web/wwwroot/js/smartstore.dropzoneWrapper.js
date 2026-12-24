@@ -237,7 +237,10 @@
                 logEvent("success", file, response, progress);
 
                 if (opts.maxFiles === 1) {
-                    displaySingleFilePreview(response, fuContainer, options);
+                    // Keep the current preview if the server rejected the file.
+                    if (response.success !== false || response.dupe) {
+                        displaySingleFilePreview(response, fuContainer, options);
+                    }
                 }
                 else if (displayPreviewInList) {
                     var template = $(file.previewTemplate);

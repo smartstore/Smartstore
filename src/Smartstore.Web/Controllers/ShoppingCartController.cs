@@ -924,7 +924,22 @@ public class ShoppingCartController : PublicController
         };
 
         using var stream = postedFile.OpenReadStream();
-        var mediaFile = await _downloadService.InsertDownloadAsync(download, stream, postedFile.FileName);
+        MediaFileInfo mediaFile;
+
+        try
+        {
+            mediaFile = await _downloadService.InsertDownloadAsync(download, stream, postedFile.FileName);
+        }
+        catch (DeniedMediaTypeException ex)
+        {
+            NotifyError(ex.Message);
+
+            return Json(new
+            {
+                success = false,
+                downloadGuid = Guid.Empty
+            });
+        }
 
         return Json(new
         {
@@ -964,7 +979,22 @@ public class ShoppingCartController : PublicController
         };
 
         using var stream = fileResult.OpenReadStream();
-        var mediaFile = await _downloadService.InsertDownloadAsync(download, stream, fileResult.FileName);
+        MediaFileInfo mediaFile;
+
+        try
+        {
+            mediaFile = await _downloadService.InsertDownloadAsync(download, stream, fileResult.FileName);
+        }
+        catch (DeniedMediaTypeException ex)
+        {
+            NotifyError(ex.Message);
+
+            return Json(new
+            {
+                success = false,
+                downloadGuid = Guid.Empty
+            });
+        }
 
         return Json(new
         {

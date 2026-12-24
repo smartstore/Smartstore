@@ -200,16 +200,19 @@ public class MediaMiddleware
                 return;
             }
 
-            if (string.Equals(responseFile.Extension, "." + pathData.Extension, StringComparison.CurrentCultureIgnoreCase))
-            {
-                pathData.MimeType = MimeTypes.MapNameToMimeType(responseFile.Extension);
-            }
+            // Security: the extension in the request path is user input and may differ from the extension of the stored file.
+            // Always derive the MIME type from the file that is actually served. Otherwise an uploaded "file.jpg" containing
+            // markup could be requested as "file.html" and would be rendered as an active document.
+            pathData.MimeType = MimeTypes.MapNameToMimeType(responseFile.Extension);
 
             // Create FileStreamResult object
             var fileResult = await CreateFileResultAsync(responseFile, pathData);
 
             // Cache control
             ApplyResponseCaching(context, mediaSettings);
+
+            // Security: prevent browsers from guessing another (possibly active) content type
+            context.Response.Headers.XContentTypeOptions = "nosniff";
 
             // INFO: Although we are outside of the MVC pipeline we gonna use ActionContext anyway, because "FileStreamResult"
             // does everything we need (ByteRange, ETag etc.), so wo we gonna use it instead of reinventing the wheel.

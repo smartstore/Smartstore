@@ -2,6 +2,8 @@
 using Smartstore.Core.Checkout.Orders;
 using Smartstore.Core.Checkout.Payment;
 using Smartstore.Core.Data;
+using Smartstore.Core.Localization;
+using Smartstore.IO;
 
 namespace Smartstore.Core.Content.Media;
 
@@ -16,12 +18,23 @@ public partial class DownloadService : IDownloadService
         _mediaService = mediaService;
     }
 
+    public Localizer T { get; set; } = NullLocalizer.Instance;
+
     public virtual async Task<MediaFileInfo> InsertDownloadAsync(Download download, Stream stream, string fileName)
     {
         Guard.NotNull(download);
         Guard.NotEmpty(fileName);
 
         var path = _mediaService.CombinePaths(SystemAlbumProvider.Downloads, fileName);
+
+        // Security: check the final name that IMediaService would save (normalized and unescaped), not the raw input.
+        // Otherwise the check could be bypassed with names like "file.sv%67".
+        var pathData = new MediaPathData(path, true);
+        if (MimeTypes.IsActiveContent(pathData.MimeType))
+        {
+            throw new DeniedMediaTypeException(T("Common.FileUploader.DeniedFileType"));
+        }
+
         var file = await _mediaService.SaveFileAsync(path, stream, dupeFileHandling: DuplicateFileHandling.Rename);
         file.File.Hidden = true;
         download.MediaFile = file.File;
