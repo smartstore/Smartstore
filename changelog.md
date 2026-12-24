@@ -17,6 +17,14 @@
 - Fix HTTP 500 for certain ICO favicons and avoid needless image processing caused by unknown media URL parameters (e.g. `?v=7.0`).
 - Fix product review microdata.
 - Web API: Added missing permission checks.
+- Media: Hardened customer file uploads and media delivery. Customers can no longer upload SVG, HTML and XML files.
+
+### Security
+
+Many thanks to the following people for responsibly reporting security issues:
+
+- Peter Wilfahrt ([p-w](https://github.com/p-w))
+- PhantomTee
 
 
 ## Smartstore 7.0.0
