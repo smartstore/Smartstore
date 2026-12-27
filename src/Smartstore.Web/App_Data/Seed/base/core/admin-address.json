@@ -7,11 +7,11 @@
     "email": "admin@myshop.com",
     "company": "John Smith LLC",
     "country": "US",
-    "stateProvince": "US/AA",
+    "stateProvince": "US/NY",
     "city": "New York",
     "address1": "1234 Main Road",
     "address2": "",
-    "zipPostalCode": "12212",
+    "zipPostalCode": "10001",
     "phoneNumber": "12345678",
     "faxNumber": ""
   }
