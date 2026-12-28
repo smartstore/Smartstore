@@ -225,6 +225,14 @@ Creates a composite Docker container with the **Smartstore** application image a
 
 Creates a composite Docker container with the **Smartstore** application image and the latest **MS SQL Server** image.
 
+#### `compose.postgres.sh`
+
+Creates a composite Docker container with the **Smartstore** application image and the latest **PostgreSQL** image.
+
+#### Database password
+
+On first run, the scripts create a `.env` file with a random database password, which you need in the Smartstore installer. The database port is not published. See [build/README.md](build/README.md#creating-docker-containers) for the installer values, database access from the host, and **how to secure containers created with an earlier version**.
+
 <p>&nbsp;</p>
 
 ## Try It Online

@@ -67,4 +67,44 @@ Requires, that the application was previously built, is located in `build/artifa
 
 To create a ready-to-run Docker container including a database server run `compose.{DbSystem}.sh`.
 
-<table><thead><tr><th width="229">command</th><th>Description</th></tr></thead><tbody><tr><td><strong>compose.mysql.sh</strong></td><td>Creates a composite Docker container including the <strong>Smartstore</strong> application image and the latest <strong>MySql</strong> image.</td></tr><tr><td><strong>compose.sqlserver.sh</strong></td><td>Creates a composite Docker container including the <strong>Smartstore</strong> application image and the latest <strong>MS SQL Server</strong> image.</td></tr></tbody></table>
+<table><thead><tr><th width="229">command</th><th>Description</th></tr></thead><tbody><tr><td><strong>compose.mysql.sh</strong></td><td>Creates a composite Docker container including the <strong>Smartstore</strong> application image and the latest <strong>MySql</strong> image.</td></tr><tr><td><strong>compose.sqlserver.sh</strong></td><td>Creates a composite Docker container including the <strong>Smartstore</strong> application image and the latest <strong>MS SQL Server</strong> image.</td></tr><tr><td><strong>compose.postgres.sh</strong></td><td>Creates a composite Docker container including the <strong>Smartstore</strong> application image and the latest <strong>PostgreSQL</strong> image.</td></tr></tbody></table>
+
+### Database password
+
+On first run, the scripts create a `.env` file in the repository root with a random database password. To choose your own password, or if you run `docker-compose` directly, copy `.env.example` to `.env` and set `SMARTSTORE_DB_PASSWORD` first. Without a password, the containers do not start. Keep `.env` private.
+
+Enter these values in the Smartstore installer, together with the password from `.env`:
+
+| Database   | Server | User          |
+| ---------- | ------ | ------------- |
+| MySQL      | `db`   | `root`        |
+| PostgreSQL | `db`   | `super_admin` |
+| SQL Server | `db`   | `sa`          |
+
+### Accessing the database from the host
+
+The database port is not published. To connect with a database tool, create a `docker-compose.override.yml` in the repository root that binds the port to the local machine only. Example for MySQL:
+
+```yaml
+services:
+  db:
+    ports:
+      - "127.0.0.1:3307:3306"
+```
+
+Use `127.0.0.1:5432:5432` for PostgreSQL and `127.0.0.1:1434:1433` for SQL Server. The override file is loaded automatically for MySQL only. For the other databases, pass it explicitly:
+
+```bash
+docker-compose -f docker-compose.postgres.yml -f docker-compose.override.yml up -d
+```
+
+### Securing existing containers
+
+Earlier versions published the database port on all network interfaces and used a publicly known default password. Changing `.env` does not change the password of an existing database. If you created your containers with an earlier version:
+
+1. Change the password of the database superuser within the database. For MySQL, change both `root@'%'` and `root@localhost`.
+2. Update the connection string in `App_Data/Tenants/Default/Settings.txt` and restart the web container.
+3. Set the same password in `.env`.
+4. Run the compose script again to recreate the containers without the published database port.
+
+If the database port was reachable from an untrusted network, also check the administrator accounts and renew stored credentials such as API keys and SMTP passwords.
