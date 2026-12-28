@@ -14,12 +14,13 @@ services:
     image: postgres:latest
     environment:
       POSTGRES_USER: super_admin
-      POSTGRES_PASSWORD: Smartstore2022!
+      POSTGRES_PASSWORD: "${SMARTSTORE_DB_PASSWORD:?Set SMARTSTORE_DB_PASSWORD in .env (see .env.example)}"
       PGDATA: /data/postgres
     volumes:
        - postgres-db:/data/postgres
-    ports:
-      - "5432:5432"
+    # Reachable by the web container only. Do not publish this port on all interfaces.
+    expose:
+      - "5432"
 
 
 volumes:

@@ -1,16 +1,23 @@
+version: "3.4"
 services:
   web:
+    image: ghcr.io/smartstore/smartstore-linux
+    container_name: web
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    depends_on:
+      - db
     volumes:
       - "D:/mount/smtenants/sqlserver:/app/App_Data/Tenants"
   db:
     image: "mcr.microsoft.com/mssql/server"
     container_name: sqlserver
     environment:
-      SA_PASSWORD: "Smartstore2022!"
+      SA_PASSWORD: "${SMARTSTORE_DB_PASSWORD:?Set SMARTSTORE_DB_PASSWORD in .env (see .env.example)}"
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Express"
-    ports:
-      - '1434:1433'
+    # Reachable by the web container only. Do not publish this port on all interfaces.
     expose:
       - '1433'
     volumes:

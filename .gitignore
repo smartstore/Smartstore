@@ -249,3 +249,7 @@ Log.txt
 
 # Local native-package and Docker test scratch space.
 /.temp/
+
+# Local Docker Compose settings (contain secrets)
+/.env
+/docker-compose.override.yml

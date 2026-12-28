@@ -16,10 +16,8 @@ services:
     environment:
       #MYSQL_DATABASE: smartstore
       #MYSQL_USER: "root"
-      MYSQL_PASSWORD: "Smartstore2022!"
-      MYSQL_ROOT_PASSWORD: "Smartstore2022!"
-    ports:
-      - '3307:3306'
+      MYSQL_ROOT_PASSWORD: "${SMARTSTORE_DB_PASSWORD:?Set SMARTSTORE_DB_PASSWORD in .env (see .env.example)}"
+    # Reachable by the web container only. Do not publish this port on all interfaces.
     expose:
       - '3306'
     volumes:
