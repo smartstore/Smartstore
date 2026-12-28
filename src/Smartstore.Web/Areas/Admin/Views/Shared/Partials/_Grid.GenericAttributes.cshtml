@@ -7,7 +7,7 @@
           allow-row-selection="true"
           allow-edit="true">
     <datasource read="@Url.Action("GenericAttributesList", "GenericAttribute", new { entityName = Model.EntityName, entityId = Model.AttributeEntityId })"
-                delete="@Url.Action("GenericAttributeDelete", "GenericAttribute", new { entityName = Model.EntityName })"
+                delete="@Url.Action("GenericAttributeDelete", "GenericAttribute", new { entityName = Model.EntityName, entityId = Model.AttributeEntityId })"
                 update="@Url.Action("GenericAttributeUpdate", "GenericAttribute")"
                 insert="@Url.Action("GenericAttributeInsert", "GenericAttribute", new { entityName = Model.EntityName, entityId = Model.AttributeEntityId })" />
     <sorting allow-unsort="true" allow-multisort="false">

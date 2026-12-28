@@ -31,8 +31,9 @@ public class GenericAttributeController : AdminController
         if (entityName.HasValue() && entityId > 0)
         {
             var (readPermission, _) = GetPermissionNames(entityName);
+            var canAccess = readPermission.HasValue() ? Services.Permissions.Authorize(readPermission) : Services.WorkContext.CurrentCustomer.IsAdmin();
 
-            if (readPermission.IsEmpty() || Services.Permissions.Authorize(readPermission))
+            if (canAccess)
             {
                 var allAttributes = _genericAttributeService.GetAttributesForEntity(entityName, entityId).UnderlyingEntities;
                 var attributes = allAttributes
@@ -64,6 +65,7 @@ public class GenericAttributeController : AdminController
         return Json(gridModel);
     }
 
+    [HttpPost]
     public async Task<IActionResult> GenericAttributeInsert(GenericAttributeModel model, string entityName, int entityId)
     {
         model.Key = model.Key.TrimSafe();
@@ -73,12 +75,12 @@ public class GenericAttributeController : AdminController
         {
             var storeId = Services.StoreContext.CurrentStore.Id;
             var (readPermission, updatePermission) = GetPermissionNames(entityName);
-            if (updatePermission.HasValue() && !Services.Permissions.Authorize(updatePermission))
+            if (entityId <= 0 || entityName.IsEmpty())
             {
-                NotifyError(await Services.Permissions.GetUnauthorizedMessageAsync(updatePermission));
                 return Json(new { success = false });
             }
-            else
+
+            if (await CanUpdate(updatePermission))
             {
                 var attr = await _db.GenericAttributes
                     .Where(x => x.EntityId == entityId && x.KeyGroup == entityName && x.Key == model.Key && x.StoreId == storeId)
@@ -103,6 +105,10 @@ public class GenericAttributeController : AdminController
                     return Json(new { success = false });
                 }
             }
+            else
+            {
+                return Json(new { success = false });
+            }
         }
         else
         {
@@ -112,6 +118,7 @@ public class GenericAttributeController : AdminController
         }
     }
 
+    [HttpPost]
     public async Task<IActionResult> GenericAttributeUpdate(GenericAttributeModel model)
     {
         var entityName = model.EntityName;
@@ -122,25 +129,27 @@ public class GenericAttributeController : AdminController
 
         if (ModelState.IsValid)
         {
+            // The submitted group may differ from the group that owns the attribute.
+            var attr = await _db.GenericAttributes.FindByIdAsync(model.Id);
             var storeId = Services.StoreContext.CurrentStore.Id;
-            var (readPermission, updatePermission) = GetPermissionNames(model.EntityName);
 
-            if (updatePermission.HasValue() && !await Services.Permissions.AuthorizeAsync(updatePermission))
+            if (attr == null 
+                || entityId <= 0 
+                || attr.EntityId != entityId 
+                || attr.KeyGroup != entityName
+                || (attr.StoreId != storeId && !(attr.StoreId == 0 && GetActiveStoreScopeConfiguration() == 0)))
             {
-                NotifyError(await Services.Permissions.GetUnauthorizedMessageAsync(updatePermission));
                 return Json(new { success = false });
             }
-            else
-            {
-                var attr = await _db.GenericAttributes.FindByIdAsync(model.Id);
 
+            var (_, updatePermission) = GetPermissionNames(attr.KeyGroup);
+            if (await CanUpdate(updatePermission))
+            {
                 // If the key changed, ensure it isn't being used by another attribute.
                 if (!attr.Key.EqualsNoCase(model.Key))
                 {
                     var attributes = _genericAttributeService.GetAttributesForEntity(entityName, entityId).UnderlyingEntities;
-                    var attr2 = attributes
-                        .Where(x => x.StoreId == storeId && x.Key.Equals(model.Key, StringComparison.InvariantCultureIgnoreCase))
-                        .FirstOrDefault();
+                    var attr2 = attributes.FirstOrDefault(x => x.StoreId == attr.StoreId && x.Key.Equals(model.Key, StringComparison.InvariantCultureIgnoreCase));
 
                     if (attr2 != null && attr2.Id != attr.Id)
                     {
@@ -156,6 +165,10 @@ public class GenericAttributeController : AdminController
 
                 return Json(new { success = true });
             }
+            else
+            {
+                return Json(new { success = false });
+            }
         }
         else
         {
@@ -166,7 +179,7 @@ public class GenericAttributeController : AdminController
     }
 
     [HttpPost]
-    public async Task<IActionResult> GenericAttributeDelete(GridSelection selection, string entityName)
+    public async Task<IActionResult> GenericAttributeDelete(GridSelection selection, string entityName, int entityId)
     {
         var ids = selection.GetEntityIds();
         var numDeleted = 0;
@@ -175,18 +188,37 @@ public class GenericAttributeController : AdminController
         {
             var (readPermission, updatePermission) = GetPermissionNames(entityName);
 
-            if (updatePermission.HasValue() && !await Services.Permissions.AuthorizeAsync(updatePermission))
+            if (entityId <= 0 || entityName.IsEmpty() || !await CanUpdate(updatePermission))
             {
-                NotifyError(await Services.Permissions.GetUnauthorizedMessageAsync(updatePermission));
                 return Json(new { Success = false, Count = numDeleted });
             }
 
+            var storeId = Services.StoreContext.CurrentStore.Id;
+            var includeGlobal = GetActiveStoreScopeConfiguration() == 0;
+
             numDeleted = await _db.GenericAttributes
-                .Where(x => ids.Contains(x.Id))
+                .Where(x => ids.Contains(x.Id) && x.KeyGroup == entityName && x.EntityId == entityId)
+                .Where(x => x.StoreId == storeId || (includeGlobal && x.StoreId == 0))
                 .ExecuteDeleteAsync();
         }
 
         return Json(new { Success = true, Count = numDeleted });
+    }
+
+    private async Task<bool> CanUpdate(string permission)
+    {
+        if (permission.IsEmpty())
+        {
+            return Services.WorkContext.CurrentCustomer.IsAdmin();
+        }
+
+        if (await Services.Permissions.AuthorizeAsync(permission))
+        {
+            return true;
+        }
+
+        NotifyError(await Services.Permissions.GetUnauthorizedMessageAsync(permission));
+        return false;
     }
 
     private static (string ReadPermission, string UpdatePermission) GetPermissionNames(string entityName)
@@ -204,6 +236,8 @@ public class GenericAttributeController : AdminController
             return (Permissions.Customer.Read, Permissions.Customer.Update);
         }
 
+        // Modules can define additional groups without a core permission mapping.
+        // A missing mapping requires full administrator rights for both reads and writes.
         return (null, null);
     }
 }
