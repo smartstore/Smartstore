@@ -17,6 +17,7 @@
 		<PackageReference Include="Nuke.Common" Version="10.1.0" />
 		<PackageReference Include="NuGet.Packaging" Version="8.0.0" />
 		<PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+		<PackageReference Include="YamlDotNet" Version="18.1.2" />
 		<PackageDownload Include="GitVersion.Tool" Version="[6.7.0]" />
 	</ItemGroup>
 
