@@ -47,8 +47,6 @@ public class AmazonPayAdminController : AdminController
         model.ModuleVersion = module.Version.ToString();
         model.LeadCode = AmazonPayProvider.LeadCode;
         model.PlatformId = AmazonPayProvider.PlatformId;
-        // Not implemented. Not available for europe at the moment.
-        model.PublicKey = string.Empty;
         model.MerchantStoreDescription = store.Name.Truncate(2048);
         model.LanguageLocale = language.UniqueSeoCode.EmptyNull().ToLower() switch
         {
@@ -96,7 +94,6 @@ public class AmazonPayAdminController : AdminController
                     model.CurrentMerchantLoginRedirectUrls.Add(checkoutReviewUrl);
                     model.CurrentMerchantLoginRedirectUrls.Add(signIn);
 
-                    model.KeyShareUrl = CreateUrl(nameof(AmazonPayController.ShareKey), baseUri);
                     model.IpnUrl = CreateUrl(nameof(AmazonPayController.IPNHandler), baseUri);
                     model.MerchantSandboxIpnUrl = model.IpnUrl;
                     model.MerchantProductionIpnUrl = model.IpnUrl;
@@ -173,7 +170,6 @@ public class AmazonPayAdminController : AdminController
 
         ModelState.Clear();
 
-        model.PublicKey = model.PublicKey.TrimSafe();
         model.ClientId = model.ClientId.TrimSafe();
         model.SellerId = model.SellerId.TrimSafe();
 

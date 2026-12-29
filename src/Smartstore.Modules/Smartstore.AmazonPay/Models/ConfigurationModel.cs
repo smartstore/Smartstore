@@ -65,8 +65,6 @@ public class ConfigurationModel : ModelBase
     public string ModuleVersion { get; set; }
     public string LeadCode { get; set; }
     public string PlatformId { get; set; }
-    public string PublicKey { get; set; }
-    public string KeyShareUrl { get; set; }
     public string LanguageLocale { get; set; }
 
     /// <summary>
