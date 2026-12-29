@@ -21,14 +21,14 @@
             }
 
             amazonPayButton = amazon.Pay.renderButton('#amazonpay-button', {
-                merchantId: '@Html.Raw(Model.SellerId)',
-                publicKeyId: '@Html.Raw(Model.PublicKeyId)',
-                ledgerCurrency: '@Model.LedgerCurrency',
-                checkoutLanguage: '@Model.CheckoutLanguage',
-                productType: '@Model.ButtonType',
-                placement: '@Model.ButtonPlacement',
-                buttonColor: '@Model.ButtonColor',
-                sandbox: @(Model.UseSandbox.ToString().ToLower())
+                merchantId: @Json.Serialize(Model.SellerId),
+                publicKeyId: @Json.Serialize(Model.PublicKeyId),
+                ledgerCurrency: @Json.Serialize(Model.LedgerCurrency),
+                checkoutLanguage: @Json.Serialize(Model.CheckoutLanguage),
+                productType: @Json.Serialize(Model.ButtonType),
+                placement: @Json.Serialize(Model.ButtonPlacement),
+                buttonColor: @Json.Serialize(Model.ButtonColor),
+                sandbox: @Json.Serialize(Model.UseSandbox)
             });
 
             amazonPayButton.onClick(function () {
@@ -36,7 +36,7 @@
                 // by creating and signing the payload later using AJAX to reduce net traffic.
                 $.ajax({
                     type: 'POST',
-                    url: '@Url.Action("CreateCheckoutSession", "AmazonPay")',
+                    url: @Json.Serialize(Url.Action("CreateCheckoutSession", "AmazonPay")),
                     data: form.serialize(),
 			        success: function (response) {
                         if (response.success) {
@@ -45,7 +45,7 @@
                                 createCheckoutSessionConfig: {
                                     payloadJSON: response.payload,
                                     signature: response.signature,
-                                    publicKeyId: '@Html.Raw(Model.PublicKeyId)'
+                                    publicKeyId: @Json.Serialize(Model.PublicKeyId)
                                 }
                             });
 				        }
@@ -61,7 +61,7 @@
         {
             <text>
             $(document).on('change.amazonpay', 'input[name="paymentmethod"]', () => {
-                const isAmazonPaySelected = $('input[name="paymentmethod"]:checked').val() === '@AmazonPayProvider.SystemName';
+                const isAmazonPaySelected = $('input[name="paymentmethod"]:checked').val() === @Json.Serialize(AmazonPayProvider.SystemName);
                 btnNext.toggleClass('d-none', isAmazonPaySelected);
                 btnContainer.toggle(isAmazonPaySelected);
 
@@ -89,7 +89,7 @@
         var elem = document.createElement('script');
         elem.type = 'text/javascript';
         elem.async = true;
-        elem.src = '@Html.Raw(Model.CheckoutScriptUrl)';
+        elem.src = @Json.Serialize(Model.CheckoutScriptUrl);
 
         elem.addEventListener('load', callback, false);
 
