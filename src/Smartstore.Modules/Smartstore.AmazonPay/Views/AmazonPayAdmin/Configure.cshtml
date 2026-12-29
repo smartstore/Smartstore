@@ -340,10 +340,6 @@
 <form id="register-now-form" method="POST" action="@Model.RegisterUrl" target="_blank">
     <input type="hidden" name="spId" value="@Model.PlatformId" />
 
-    @*Not available for europe at the moment:*@
-    @*<input type="hidden" name="publicKey" value="@Model.PublicKey" />*@
-
-    <input type="hidden" name="keyShareURL" value="@Model.KeyShareUrl" />
     <input type="hidden" name="locale" value="@Model.LanguageLocale" />
     <input type="hidden" name="merchantCountry" value="@Model.MerchantCountry" />
     @foreach (var item in Model.MerchantLoginDomains)

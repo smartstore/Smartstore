@@ -601,29 +601,6 @@ public class AmazonPayController : PublicController
         }
     }
 
-    /// <summary>
-    /// The merchant is redirected to this action method after he clicked the "smart registration" button on AmazonPay configuration page.
-    /// As a result of this registration, AmazonPay provides here JSON formatted API access keys.
-    /// </summary>
-    public async Task<IActionResult> ShareKey(string payload)
-    {
-        Response.Headers["Access-Control-Allow-Origin"] = "https://payments.amazon.com";
-        Response.Headers["Access-Control-Allow-Methods"] = "GET, POST";
-        Response.Headers["Access-Control-Allow-Headers"] = "Content-Type";
-
-        try
-        {
-            await _amazonPayService.UpdateAccessKeysAsync(payload, 0);
-        }
-        catch (Exception ex)
-        {
-            Response.StatusCode = 400;
-            return Json(new { result = "error", message = ex.Message });
-        }
-
-        return Json(new { result = "success" });
-    }
-
     #region Authentication\Sign-in
 
     /// <summary>
