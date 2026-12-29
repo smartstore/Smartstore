@@ -193,7 +193,8 @@ public partial class AddressService : AsyncDbSaveHook<Address>, IAddressService
 
         if (newLineToBr)
         {
-            result = HtmlUtility.SanitizeHtml(HtmlUtility.ConvertPlainTextToHtml(result), true);
+            // Encode customer input before adding line breaks so address fields cannot inject HTML.
+            result = HtmlUtility.ConvertPlainTextToHtml(result.HtmlEncode());
         }
 
         return result;
@@ -205,8 +206,7 @@ public partial class AddressService : AsyncDbSaveHook<Address>, IAddressService
 
         template = template.NullEmpty() ?? Address.DefaultAddressFormat;
 
-        var result = await _templateEngine
-            .RenderAsync(template, address, formatProvider);
+        var result = await _templateEngine.RenderAsync(template, address, formatProvider);
 
         return result.Compact(true);
     }
