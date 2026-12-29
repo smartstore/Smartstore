@@ -19,7 +19,7 @@
 </p>
 <p>
   <b>Email:</b><br />
-  <a href="mailto:{{ Customer.Email }}">{{ Customer.Email }}</span>
+  <a href="mailto:{{ Customer.Email | Escape }}">{{ Customer.Email | Escape }}</a>
 </p>
 
 <p class="mt-4 mb-4 text-center">
