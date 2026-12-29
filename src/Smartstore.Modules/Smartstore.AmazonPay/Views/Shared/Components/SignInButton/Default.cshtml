@@ -5,35 +5,35 @@
 <script sm-consent-type="Required" data-origin="amazonpay-signin-button">
     loadAmazonPayScript(function () {
         var amazonPaySignInButton = amazon.Pay.renderButton('#amazonpay-signin-button', {
-            merchantId: '@Html.Raw(Model.SellerId)',
-            publicKeyId: '@Html.Raw(Model.PublicKeyId)',
-            ledgerCurrency: '@Model.LedgerCurrency',
-            checkoutLanguage: '@Model.CheckoutLanguage',
-            productType: '@Model.ButtonType',
-            placement: '@Model.ButtonPlacement',
-            buttonColor: '@Model.ButtonColor',
-            sandbox: @(Model.UseSandbox.ToString().ToLower())
+            merchantId: @Json.Serialize(Model.SellerId),
+            publicKeyId: @Json.Serialize(Model.PublicKeyId),
+            ledgerCurrency: @Json.Serialize(Model.LedgerCurrency),
+            checkoutLanguage: @Json.Serialize(Model.CheckoutLanguage),
+            productType: @Json.Serialize(Model.ButtonType),
+            placement: @Json.Serialize(Model.ButtonPlacement),
+            buttonColor: @Json.Serialize(Model.ButtonColor),
+            sandbox: @Json.Serialize(Model.UseSandbox)
         });
 
         amazonPaySignInButton.onClick(function () {
             $.ajax({
                 type: 'POST',
-                url: '@Url.Action("CreateSignInSession", "AmazonPay", new { returnUrl = Url.Referrer() })',
+                url: @Json.Serialize(Url.Action("CreateSignInSession", "AmazonPay", new { returnUrl = Url.Referrer() })),
 			    success: function (response) {
                     if (response.success) {
                         amazon.Pay.initCheckout({
-                            merchantId: '@Html.Raw(Model.SellerId)',
-                            publicKeyId: '@Html.Raw(Model.PublicKeyId)',
-                            ledgerCurrency: '@Model.LedgerCurrency',
-                            checkoutLanguage: '@Model.CheckoutLanguage',
-                            productType: '@Model.ButtonType',
-                            placement: '@Model.ButtonPlacement',
-                            buttonColor: '@Model.ButtonColor',
-                            sandbox: @(Model.UseSandbox.ToString().ToLower()),
+                            merchantId: @Json.Serialize(Model.SellerId),
+                            publicKeyId: @Json.Serialize(Model.PublicKeyId),
+                            ledgerCurrency: @Json.Serialize(Model.LedgerCurrency),
+                            checkoutLanguage: @Json.Serialize(Model.CheckoutLanguage),
+                            productType: @Json.Serialize(Model.ButtonType),
+                            placement: @Json.Serialize(Model.ButtonPlacement),
+                            buttonColor: @Json.Serialize(Model.ButtonColor),
+                            sandbox: @Json.Serialize(Model.UseSandbox),
                             signInConfig: {
                                 payloadJSON: response.payload,
                                 signature: response.signature,
-                                publicKeyId: '@Html.Raw(Model.PublicKeyId)'
+                                publicKeyId: @Json.Serialize(Model.PublicKeyId)
                             }
                         });
 				    }
@@ -54,7 +54,7 @@
         var elem = document.createElement('script');
         elem.type = 'text/javascript';
         elem.async = true;
-        elem.src = '@Html.Raw(Model.CheckoutScriptUrl)';
+        elem.src = @Json.Serialize(Model.CheckoutScriptUrl);
 
         elem.addEventListener('load', callback, false);
 
