@@ -1,4 +1,5 @@
 cd "$(dirname "$0")/.." || exit 1
 . ./build/compose.env.sh
 docker-compose up -d
-echo 'Press enter to exit...'; read dummy;
+exitcode=$?
+echo 'Press enter to exit...'; read dummy; exit "$exitcode"
