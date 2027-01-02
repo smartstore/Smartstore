@@ -2,6 +2,11 @@
 
 public static partial class SystemCustomerAttributeNames
 {
+    public static IReadOnlyList<string> ProtectedKeys { get; } =
+    [
+        WebApiUserData, PasswordRecoveryToken, AccountActivationToken, SecurityStamp, ImpersonatedCustomerId
+    ];
+
     // Form fields
     public static string StreetAddress => "StreetAddress";
     public static string StreetAddress2 => "StreetAddress2";
@@ -29,6 +34,7 @@ public static partial class SystemCustomerAttributeNames
     public static string HasConsentedToGdpr => "HasConsentedToGdpr";
     public static string CookieConsent => "CookieConsent";
     public static string HasEarnedNewsletterRewardPoints => "HasEarnedNewsletterRewardPoints";
+    public static string WebApiUserData => "WebApiUserData";
 
     // Checkout
     public static string DefaultBillingAddressId => "DefaultBillingAddressId";

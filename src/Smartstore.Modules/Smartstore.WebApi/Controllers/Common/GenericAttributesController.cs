@@ -14,15 +14,6 @@ namespace Smartstore.Web.Api.Controllers;
 [WebApiGroup(WebApiGroupNames.Common)]
 public class GenericAttributesController : WebApiController<GenericAttribute>
 {
-    private static readonly string[] _forbiddenCustomerAttributes =
-    [
-        WebApiService.AttributeUserDataKey,
-        SystemCustomerAttributeNames.PasswordRecoveryToken,
-        SystemCustomerAttributeNames.AccountActivationToken,
-        SystemCustomerAttributeNames.SecurityStamp,
-        SystemCustomerAttributeNames.ImpersonatedCustomerId
-    ];
-
     [HttpGet("GenericAttributes"), ApiQueryable]
     [Permission(Permissions.Customer.Read)]
     public IQueryable<GenericAttribute> Get()
@@ -104,7 +95,7 @@ public class GenericAttributesController : WebApiController<GenericAttribute>
     {
         return Entities
             .AsNoTracking()
-            .Where(x => !(x.KeyGroup == nameof(Customer) && _forbiddenCustomerAttributes.Contains(x.Key)));
+            .ApplyProtectionFilter();
     }
 
     /// <summary>
@@ -118,7 +109,7 @@ public class GenericAttributesController : WebApiController<GenericAttribute>
     {
         if (entity != null
             && entity.KeyGroup.EqualsNoCase(nameof(Customer))
-            && _forbiddenCustomerAttributes.Contains(entity.Key, StringComparer.OrdinalIgnoreCase))
+            && SystemCustomerAttributeNames.ProtectedKeys.Contains(entity.Key, StringComparer.OrdinalIgnoreCase))
         {
             throw new ODataErrorException(ODataHelper.CreateError($"It is not allowed to add, modify or delete a generic attribute of key '{entity.Key}'.", Status403Forbidden));
         }

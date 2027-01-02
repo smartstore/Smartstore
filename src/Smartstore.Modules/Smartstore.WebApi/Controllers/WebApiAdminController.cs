@@ -123,7 +123,7 @@ public class WebApiAdminController : AdminController
             join a in
             (
                 from a in _db.GenericAttributes
-                where a.KeyGroup == nameof(Customer) && a.Key == WebApiService.AttributeUserDataKey
+                where a.KeyGroup == nameof(Customer) && a.Key == SystemCustomerAttributeNames.WebApiUserData
                 select a
             )
             on c.Id equals a.EntityId into ga
@@ -239,7 +239,7 @@ public class WebApiAdminController : AdminController
                         {
                             EntityId = customerId,
                             KeyGroup = nameof(Customer),
-                            Key = WebApiService.AttributeUserDataKey,
+                            Key = SystemCustomerAttributeNames.WebApiUserData,
                             Value = apiUser.ToString()
                         });
 
@@ -319,7 +319,7 @@ public class WebApiAdminController : AdminController
         if (customerId != 0)
         {
             return await _db.GenericAttributes
-                .Where(x => x.EntityId == customerId && x.KeyGroup == nameof(Customer) && x.Key == WebApiService.AttributeUserDataKey)
+                .Where(x => x.EntityId == customerId && x.KeyGroup == nameof(Customer) && x.Key == SystemCustomerAttributeNames.WebApiUserData)
                 .ExecuteDeleteAsync();
         }
 

@@ -38,6 +38,7 @@ public class GenericAttributeController : AdminController
                 var allAttributes = _genericAttributeService.GetAttributesForEntity(entityName, entityId).UnderlyingEntities;
                 var attributes = allAttributes
                     .AsQueryable()
+                    .ApplyProtectionFilter()
                     .Where(x => x.StoreId == storeId || x.StoreId == 0)
                     .ApplyGridCommand(command, true);
 
@@ -75,7 +76,10 @@ public class GenericAttributeController : AdminController
         {
             var storeId = Services.StoreContext.CurrentStore.Id;
             var (readPermission, updatePermission) = GetPermissionNames(entityName);
-            if (entityId <= 0 || entityName.IsEmpty())
+
+            if (entityId <= 0 
+                || entityName.IsEmpty()
+                || (entityName.EqualsNoCase(nameof(Customer)) && SystemCustomerAttributeNames.ProtectedKeys.Contains(model.Key, StringComparer.OrdinalIgnoreCase)))
             {
                 return Json(new { success = false });
             }
@@ -132,12 +136,15 @@ public class GenericAttributeController : AdminController
             // The submitted group may differ from the group that owns the attribute.
             var attr = await _db.GenericAttributes.FindByIdAsync(model.Id);
             var storeId = Services.StoreContext.CurrentStore.Id;
+            var protectedKeys = SystemCustomerAttributeNames.ProtectedKeys;
 
             if (attr == null 
                 || entityId <= 0 
                 || attr.EntityId != entityId 
                 || attr.KeyGroup != entityName
-                || (attr.StoreId != storeId && !(attr.StoreId == 0 && GetActiveStoreScopeConfiguration() == 0)))
+                || (attr.KeyGroup.EqualsNoCase(nameof(Customer))
+                    && (protectedKeys.Contains(attr.Key, StringComparer.OrdinalIgnoreCase) || protectedKeys.Contains(model.Key, StringComparer.OrdinalIgnoreCase)))
+                || (attr.StoreId != 0 && attr.StoreId != storeId))
             {
                 return Json(new { success = false });
             }
@@ -194,11 +201,11 @@ public class GenericAttributeController : AdminController
             }
 
             var storeId = Services.StoreContext.CurrentStore.Id;
-            var includeGlobal = GetActiveStoreScopeConfiguration() == 0;
 
             numDeleted = await _db.GenericAttributes
                 .Where(x => ids.Contains(x.Id) && x.KeyGroup == entityName && x.EntityId == entityId)
-                .Where(x => x.StoreId == storeId || (includeGlobal && x.StoreId == 0))
+                .Where(x => x.StoreId == 0 || x.StoreId == storeId)
+                .ApplyProtectionFilter()
                 .ExecuteDeleteAsync();
         }
 

@@ -23,7 +23,6 @@ public partial class WebApiService : IWebApiService
     internal const string StatePatternKey = "smartstore.webapi:state-*";
 
     internal const string UsersKey = "smartstore.webapi:users";
-    internal const string AttributeUserDataKey = "WebApiUserData";
 
     private readonly SmartDbContext _db;
     private readonly IStoreContext _storeContext;
@@ -118,7 +117,7 @@ public partial class WebApiService : IWebApiService
         var attributesQuery =
             from a in _db.GenericAttributes
             join c in _db.Customers on a.EntityId equals c.Id
-            where !c.Deleted && c.Active && a.KeyGroup == nameof(Customer) && a.Key == AttributeUserDataKey
+            where !c.Deleted && c.Active && a.KeyGroup == nameof(Customer) && a.Key == SystemCustomerAttributeNames.WebApiUserData
             select new
             {
                 a.Id,
