@@ -33,7 +33,9 @@ public class PayPalAdminController : ModuleController
         _localizedEntityService = localizedEntityService;
     }
 
-    [LoadSetting, AuthorizeAdmin]
+    [LoadSetting]
+    [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult Configure(int storeId, PayPalSettings settings)
     {
         var model = MiniMapper.Map<PayPalSettings, ConfigurationModel>(settings);
@@ -72,7 +74,9 @@ public class PayPalAdminController : ModuleController
         return View(model);
     }
 
-    [HttpPost, SaveSetting, AuthorizeAdmin]
+    [HttpPost, SaveSetting]
+    [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> Configure(int storeId, ConfigurationModel model, PayPalSettings settings)
     {
         if (!ModelState.IsValid)
@@ -106,8 +110,9 @@ public class PayPalAdminController : ModuleController
     }
 
     [HttpPost]
-    [AuthorizeAdmin]
     [FormValueRequired("createwebhook"), ActionName("Configure")]
+    [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> CreateWebhook(ConfigurationModel model)
     {
         var storeScope = GetActiveStoreScopeConfiguration();
@@ -130,7 +135,9 @@ public class PayPalAdminController : ModuleController
         return RedirectToAction(nameof(Configure));
     }
 
-    [LoadSetting, AuthorizeAdmin]
+    [LoadSetting]
+    [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public async Task<IActionResult> SupportTools(PayPalSettings settings)
     {
         var model = new MerchantStatusModel();
@@ -177,6 +184,7 @@ public class PayPalAdminController : ModuleController
     /// </summary>
     [HttpPost]
     [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> GetCredentials(string authCode, string sharedId, string sellerNonce)
     {
         var success = false;
@@ -236,6 +244,7 @@ public class PayPalAdminController : ModuleController
     /// </summary>
     [HttpPost]
     [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public async Task<IActionResult> GetStatus()
     {
         var success = false;

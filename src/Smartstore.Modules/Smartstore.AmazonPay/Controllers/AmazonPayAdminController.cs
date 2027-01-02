@@ -7,6 +7,7 @@ using Smartstore.ComponentModel;
 using Smartstore.Core.Common.Configuration;
 using Smartstore.Core.Content.Menus;
 using Smartstore.Core.Data;
+using Smartstore.Core.Security;
 using Smartstore.Core.Stores;
 using Smartstore.Engine.Modularity;
 using Smartstore.Http;
@@ -36,6 +37,7 @@ public class AmazonPayAdminController : AdminController
     }
 
     [LoadSetting]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public async Task<IActionResult> Configure(AmazonPaySettings settings)
     {
         var language = Services.WorkContext.WorkingLanguage;
@@ -161,6 +163,7 @@ public class AmazonPayAdminController : AdminController
     }
 
     [HttpPost, SaveSetting]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> Configure(ConfigurationModel model, AmazonPaySettings settings)
     {
         if (!ModelState.IsValid)
@@ -181,6 +184,7 @@ public class AmazonPayAdminController : AdminController
     }
 
     [HttpPost]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> UpdateAccessKeys(string accessData)
     {
         try
@@ -199,6 +203,7 @@ public class AmazonPayAdminController : AdminController
     }
 
     [HttpPost]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> UploadPrivateKey()
     {
         if (!Request.Form.Files.Any())
@@ -222,6 +227,7 @@ public class AmazonPayAdminController : AdminController
     }
 
     [HttpPost]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> RemovePrivateKey()
     {
         var storeScope = GetActiveStoreScopeConfiguration();

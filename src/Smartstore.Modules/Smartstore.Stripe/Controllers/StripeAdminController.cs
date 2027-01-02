@@ -31,7 +31,9 @@ public class StripeAdminController : ModuleController
         _stripeHelper = stripeHelper;
     }
 
-    [LoadSetting, AuthorizeAdmin]
+    [LoadSetting]
+    [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult Configure(StripeSettings settings)
     {
         ViewBag.Provider = _providerManager.GetProvider(StripeElementsProvider.SystemName).Metadata;
@@ -71,7 +73,9 @@ public class StripeAdminController : ModuleController
         return View(model);
     }
 
-    [HttpPost, SaveSetting, AuthorizeAdmin]
+    [HttpPost, SaveSetting]
+    [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult Configure(ConfigurationModel model, StripeSettings settings)
     {
         if (!ModelState.IsValid)
@@ -87,8 +91,9 @@ public class StripeAdminController : ModuleController
     }
 
     [HttpPost]
-    [AuthorizeAdmin]
     [FormValueRequired("createwebhook"), ActionName("Configure")]
+    [AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public async Task<IActionResult> CreateWebhook(ConfigurationModel model)
     {
         var storeScope = GetActiveStoreScopeConfiguration();

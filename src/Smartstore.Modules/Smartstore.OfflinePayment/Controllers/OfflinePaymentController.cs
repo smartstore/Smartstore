@@ -22,6 +22,7 @@ public class OfflinePaymentController : AdminController
     #region CashOnDelivery
 
     [LoadSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult CashOnDeliveryConfigure(CashOnDeliveryPaymentSettings settings)
     {
         var model = MiniMapper.Map<CashOnDeliveryPaymentSettings, CashOnDeliveryConfigurationModel>(settings);
@@ -33,6 +34,7 @@ public class OfflinePaymentController : AdminController
     }
 
     [HttpPost, SaveSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult CashOnDeliveryConfigure(CashOnDeliveryConfigurationModel model, CashOnDeliveryPaymentSettings settings)
     {
         if (!ModelState.IsValid)
@@ -51,6 +53,7 @@ public class OfflinePaymentController : AdminController
     #region Invoice
 
     [LoadSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult InvoiceConfigure(InvoicePaymentSettings settings)
     {
         var model = MiniMapper.Map<InvoicePaymentSettings, InvoiceConfigurationModel>(settings);
@@ -62,6 +65,7 @@ public class OfflinePaymentController : AdminController
     }
 
     [HttpPost, SaveSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult InvoiceConfigure(InvoiceConfigurationModel model, InvoicePaymentSettings settings)
     {
         if (!ModelState.IsValid)
@@ -80,6 +84,7 @@ public class OfflinePaymentController : AdminController
     #region PayInStore
 
     [LoadSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult PayInStoreConfigure(PayInStorePaymentSettings settings)
     {
         var model = MiniMapper.Map<PayInStorePaymentSettings, PayInStoreConfigurationModel>(settings);
@@ -91,6 +96,7 @@ public class OfflinePaymentController : AdminController
     }
 
     [HttpPost, SaveSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult PayInStoreConfigure(PayInStoreConfigurationModel model, PayInStorePaymentSettings settings)
     {
         if (!ModelState.IsValid)
@@ -109,6 +115,7 @@ public class OfflinePaymentController : AdminController
     #region Prepayment
 
     [LoadSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult PrepaymentConfigure(PrepaymentPaymentSettings settings)
     {
         var model = MiniMapper.Map<PrepaymentPaymentSettings, PrepaymentConfigurationModel>(settings);
@@ -120,6 +127,7 @@ public class OfflinePaymentController : AdminController
     }
 
     [HttpPost, SaveSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult PrepaymentConfigure(PrepaymentConfigurationModel model, PrepaymentPaymentSettings settings)
     {
         if (!ModelState.IsValid)
@@ -138,6 +146,7 @@ public class OfflinePaymentController : AdminController
     #region DirectDebit
 
     [LoadSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult DirectDebitConfigure(DirectDebitPaymentSettings settings)
     {
         var model = MiniMapper.Map<DirectDebitPaymentSettings, DirectDebitConfigurationModel>(settings);
@@ -149,6 +158,7 @@ public class OfflinePaymentController : AdminController
     }
 
     [HttpPost, SaveSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult DirectDebitConfigure(DirectDebitConfigurationModel model, DirectDebitPaymentSettings settings)
     {
         if (!ModelState.IsValid)
@@ -167,6 +177,7 @@ public class OfflinePaymentController : AdminController
     #region PurchaseOrderNumber
 
     [LoadSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult PurchaseOrderNumberConfigure(PurchaseOrderNumberPaymentSettings settings)
     {
         var model = MiniMapper.Map<PurchaseOrderNumberPaymentSettings, PurchaseOrderNumberConfigurationModel>(settings);
@@ -178,6 +189,7 @@ public class OfflinePaymentController : AdminController
     }
 
     [HttpPost, SaveSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult PurchaseOrderNumberConfigure(PurchaseOrderNumberConfigurationModel model, PurchaseOrderNumberPaymentSettings settings)
     {
         if (!ModelState.IsValid)
@@ -196,6 +208,7 @@ public class OfflinePaymentController : AdminController
     #region Manual
 
     [LoadSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Read)]
     public IActionResult ManualConfigure(ManualPaymentSettings settings)
     {
         var model = MiniMapper.Map<ManualPaymentSettings, ManualConfigurationModel>(settings);
@@ -216,6 +229,7 @@ public class OfflinePaymentController : AdminController
     }
 
     [HttpPost, SaveSetting, AuthorizeAdmin]
+    [Permission(Permissions.Configuration.PaymentMethod.Update)]
     public IActionResult ManualConfigure(ManualConfigurationModel model, ManualPaymentSettings settings)
     {
         if (!ModelState.IsValid)
